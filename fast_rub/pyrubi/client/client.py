@@ -151,6 +151,8 @@ class Client:
         self.on_live = self.methods.on_live
         self.before_run = self.methods.before_run
         self.after_run = self.methods.after_run
+        self.before_send = self.methods.before_send
+        self.after_send = self.methods.after_send
         await self.methods._process_on_start()
         await self.methods._process_on_ready()
 

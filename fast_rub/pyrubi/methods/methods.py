@@ -14,6 +14,7 @@ from ..exceptions import (
     InvalidInput
 )
 import asyncio
+from inspect import signature, Parameter
 from typing import Literal
 
 from ...core.background import BackgroundManager
@@ -23,6 +24,7 @@ from ..filters import Filter
 
 from ...utils.text_parser import TextParser
 from ...utils.template import TemplateEngine
+from ...utils.utils import Utils as UtilsFastRub
 from ..types import Message
 
 from typing import (
@@ -97,28 +99,141 @@ def cached( # pyright: ignore[reportInconsistentOverload]
     else:
         return decorator
 
-def with_wait(
-    channel: Literal[
-        "sending", "banning", "forwarding",
-        "uploading", "editing", "deleting"
-    ] = "sending"
-):
-    """
-    دکوراتور برای اعمال `wait_manager` و `defult_wait` روی متودهای ارسال پیام.
+def _parameter_layout(func: Callable[..., Any]) -> tuple[dict[str, int], dict[str, Any]]:
+    """Cache positional parameter slots and defaults when a method is decorated"""
+    positions: dict[str, int] = {}
+    defaults: dict[str, Any] = {}
+    positional_index = 0
 
-    قبل از اجرای متود، ترافیک را در کانال مشخص ثبت می‌کند و مقدار wait مناسب
-    را از WaitManager می‌گیرد و در صورت صفر بودن، از defult_wait استفاده می‌کند.
-    """
-    def decorator(func):
+    for parameter in signature(func).parameters.values():
+        if parameter.name == "self":
+            continue
+        if parameter.kind in (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD):
+            positions[parameter.name] = positional_index
+            positional_index += 1
+        if parameter.default is not Parameter.empty:
+            defaults[parameter.name] = parameter.default
+
+    return positions, defaults
+
+
+def _managed_action(
+    *,
+    channel: Literal["sending", "banning", "forwarding", "uploading", "editing", "deleting"],
+    tracked: dict[str, str],
+    hooks: dict[str, str] | None = None,
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Manage wait, traffic tracking and before/after hooks for Methods actions"""
+    def decorate(func: Callable[..., Any]) -> Callable[..., Any]:
+        positions, defaults = _parameter_layout(func)
+        return_position = positions.get("return_task")
+        wait_position = positions.get("wait_send")
+        wait_default = defaults.get("wait_send")
+
+        tracked_slots = tuple(
+            (alias, name, positions.get(name), defaults.get(name))
+            for alias, name in tracked.items()
+        )
+        hook_slots = tuple(
+            (alias, name, positions.get(name), defaults.get(name))
+            for alias, name in (hooks or {}).items()
+        )
+        chat_slot = next((slot for slot in tracked_slots if slot[0] == "chat_id"), None)
+        to_chat_slot = next((slot for slot in tracked_slots if slot[0] == "to_chat_id"), None)
+
         @functools.wraps(func)
-        async def wrapper(self, *args, **kwargs):
-            object_guid = kwargs.get("objectGuid")
-            if object_guid is None and args:
-                object_guid = args[0]
-            await self._wait_send(channel=channel, chat_id=object_guid)
-            return await func(self, *args, **kwargs)
+        async def wrapper(self: Methods, *args: Any, **kwargs: Any) -> Any:
+            # Preserve the optional return_task behavior used by newer Methods APIs
+            return_task = kwargs["return_task"] if "return_task" in kwargs else (
+                args[return_position]
+                if return_position is not None and return_position < len(args)
+                else defaults.get("return_task", False)
+            )
+            if return_task:
+                if "return_task" in kwargs:
+                    task_kwargs = dict(kwargs)
+                    task_kwargs["return_task"] = False
+                    return asyncio.create_task(wrapper(self, *args, **task_kwargs))
+                if return_position is not None and return_position < len(args):
+                    task_args = args[:return_position] + (False,) + args[return_position + 1:]
+                    return asyncio.create_task(wrapper(self, *task_args, **kwargs))
+                task_kwargs = dict(kwargs)
+                task_kwargs["return_task"] = False
+                return asyncio.create_task(wrapper(self, *args, **task_kwargs))
+
+            # Resolve hook arguments from cached slots, without binding a Signature
+            # or rebuilding a complete argument dictionary on every call
+            hook_values = None
+            if hook_slots:
+                hook_values = {}
+                for alias, name, position, default in hook_slots:
+                    value = (
+                        kwargs[name]
+                        if name in kwargs
+                        else args[position]
+                        if position is not None and position < len(args)
+                        else default
+                    )
+                    hook_values[alias] = value
+
+                if hook_values.get("text") is not None:
+                    if not await self._trigger_before_send(**hook_values):
+                        return None
+
+            # Resolve the chat used for per-chat waiting/tracking
+            chat_id = None
+            to_chat_id = None
+            if chat_slot is not None:
+                _alias, name, position, default = chat_slot
+                chat_id = (
+                    kwargs[name]
+                    if name in kwargs
+                    else args[position]
+                    if position is not None and position < len(args)
+                    else default
+                )
+            if to_chat_slot is not None:
+                _alias, name, position, default = to_chat_slot
+                to_chat_id = (
+                    kwargs[name]
+                    if name in kwargs
+                    else args[position]
+                    if position is not None and position < len(args)
+                    else default
+                )
+            target_chat_id = chat_id if chat_id is not None else to_chat_id
+
+            wait = (
+                kwargs["wait_send"]
+                if "wait_send" in kwargs
+                else args[wait_position]
+                if wait_position is not None and wait_position < len(args)
+                else wait_default
+            )
+            # Methods already centralizes WaitManager/default-wait behavior here
+            await self._wait_send(
+                channel=channel,
+                chat_id=target_chat_id,
+                wait_send=wait,
+            )
+
+            result = await func(self, *args, **kwargs)
+
+            if hook_values is not None and hook_values.get("text") is not None:
+                await self._trigger_after_send(result=result, **hook_values)
+            return result
+
         return wrapper
-    return decorator
+
+    return decorate
+
+
+def with_wait(
+    channel: Literal["sending", "banning", "forwarding", "uploading", "editing", "deleting"] = "sending",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Backward-compatible shorthand for Methods methods using ``objectGuid``"""
+    return _managed_action(channel=channel, tracked={"chat_id": "objectGuid"})
+
 
 class Methods:
     def __init__(
@@ -169,7 +284,9 @@ class Methods:
             auth=sessionData["auth"],
             private_key=sessionData["private_key"]
         ) if sessionData else Cryption(auth=Utils.randomTmpSession())
-        self.template = TemplateEngine(None)
+        self.template = TemplateEngine()
+        self._before_send_handlers = []
+        self._after_send_handlers = []
         self.network = Network(
             methods=self,
             max_retries=max_retries,
@@ -506,7 +623,7 @@ class Methods:
         )
 
 
-    @with_wait("banning")
+    @_managed_action(channel="banning", tracked={"chat_id": "objectGuid"})
     async def banChatMember(self, objectGuid:str, memberGuid:str, action:str) -> dict:
         chatType = Utils.getChatTypeByGuid(objectGuid=objectGuid)
 
@@ -1173,7 +1290,7 @@ class Methods:
 
     # Message methods
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"}, hooks={"chat_id": "objectGuid", "text": "text"})
     async def sendText(
         self,
         objectGuid: str,
@@ -1288,7 +1405,7 @@ class Methods:
         raise ValueError("Please Write The Args !")
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def baseSendFileInline(
         self,
         objectGuid: str,
@@ -1588,7 +1705,7 @@ class Methods:
         )
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendLocation(self, objectGuid:str, latitude:int, longitude:int, messageId:str | None) -> dict:
         return await self.network.request(
             method="sendMessage",
@@ -1604,7 +1721,7 @@ class Methods:
         )
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendMessageAPICall(self, objectGuid:str, text:str, messageId:str, buttonId:str) -> dict:
         return await self.network.request(
             method="sendMessageAPICall",
@@ -1617,7 +1734,7 @@ class Methods:
         )
 
 
-    @with_wait("editing")
+    @_managed_action(channel="editing", tracked={"chat_id": "objectGuid"})
     async def editMessage(
         self,
         objectGuid: str,
@@ -1663,7 +1780,7 @@ class Methods:
         )
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid", "to_chat_id": "toObjectGuid"})
     async def resendMessage(
         self,
         objectGuid: str | None = None,
@@ -1725,7 +1842,7 @@ class Methods:
         return await self.network.request(method="sendMessage", input=input)
 
 
-    @with_wait("forwarding")
+    @_managed_action(channel="forwarding", tracked={"chat_id": "objectGuid", "to_chat_id": "toObjectGuid"})
     async def forwardMessages(self, objectGuid:str, messageIds:list, toObjectGuid:str) -> dict:
         return await self.network.request(
             method="forwardMessages",
@@ -1738,7 +1855,7 @@ class Methods:
         )
 
 
-    @with_wait("deleting")
+    @_managed_action(channel="deleting", tracked={"chat_id": "objectGuid"})
     async def deleteMessages(self, objectGuid:str, messageIds:list, deleteForAll: bool = True) -> dict:
         return await self.network.request(
             method="deleteMessages",
@@ -1881,7 +1998,7 @@ class Methods:
     # Contact methods
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendContact(self, objectGuid:str, firstName:str, lastName:str, phoneNumber:str, userGuid:str, messageId:str | None) -> dict:
         return await self.network.request(
             method="sendMessage",
@@ -1947,7 +2064,7 @@ class Methods:
     # Sticker methods
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendSticker(self, objectGuid:str, emoji:str | None, messageId:str | None, stickerData:str | None) -> dict:
         data = {
             "sticker": (stickerData or choice((await self.getStickersByEmoji(emoji))["stickers"])) if emoji else None,
@@ -2047,7 +2164,7 @@ class Methods:
     # Poll methods
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendPoll(
         self,
         objectGuid: str,
@@ -2120,7 +2237,7 @@ class Methods:
     # Live methods
 
 
-    @with_wait("sending")
+    @_managed_action(channel="sending", tracked={"chat_id": "objectGuid"})
     async def sendLive(self, objectGuid:str, thumbInline:bytes |str) -> dict:
         if isinstance(thumbInline,bytes):
             by = thumbInline
@@ -2689,16 +2806,30 @@ class Methods:
     # on_close = on_shutdown
 
     def before_run(self):
-        """دکوراتور برای ثبت handler قبل از اجرای run"""
+        """دکوراتور برای ثبت هندلر قبل از اجرای run"""
         def decorator(func):
             self._before_run_handlers.append(func)
             return func
         return decorator
 
     def after_run(self):
-        """دکوراتور برای ثبت handler بعد از اجرای run"""
+        """دکوراتور برای ثبت هندلر بعد از اجرای run"""
         def decorator(func):
             self._after_run_handlers.append(func)
+            return func
+        return decorator
+    
+    def before_send(self):
+        """دکوراتور برای ثبت هندلر قبل ار ارسال پیام"""
+        def decorator(func):
+            self._before_send_handlers.append(func)
+            return func
+        return decorator
+    
+    def after_send(self):
+        """دکوراتور برای ثبت هندلر بعد ار ارسال پیام"""
+        def decorator(func):
+            self._after_send_handlers.append(func)
             return func
         return decorator
 
@@ -2793,6 +2924,18 @@ class Methods:
     #         except Exception as e:
     #             # self.logger.error(f"on_shutdown error : {e}")
     #             raise e
+
+    async def _trigger_before_send(self, **kwargs) -> bool:
+        for handler in self._before_send_handlers:
+            result = await UtilsFastRub.run_handler(handler, **kwargs) # Exceptions intentionally propagate so handler errors remain visible to the developer
+            if result is False:
+                return False
+        return True
+    
+    async def _trigger_after_send(self, result: Any, **kwargs):
+        kwargs["result"] = result
+        for handler in self._after_send_handlers:
+            await UtilsFastRub.run_handler(handler, **kwargs) # Exceptions intentionally propagate so handler errors remain visible to the developer
 
     def add_handler(self, func, filters: list[Filter] | list[str] | Filter | None = None) -> None:
         self.socket.add_handler(

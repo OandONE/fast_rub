@@ -916,7 +916,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | config در یوزربات(پایروبی) |
 | DataForm & Classic Conversion در یوزربات(پایروبی) |
 | پشتیبانی از middleware در یوزربات(پایروبی) |
-| دکوراتور های before_send, after_send - before_run, after_run در یوزربات(پایروبی) |
+| دکوراتور های before_run, after_run - before_request, after_request در یوزربات(پایروبی) |
 | add handler در یوزربات(پایروبی) |
 | add_background_task در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
@@ -924,6 +924,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | Plug Hub |
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |
+| مهاجرت به httpx2 و تغییرات بزرگ برای نسخه 7|
 
 > هر قابلیتی اضافه شود/مشکلی دیباگ شود از این رودمپ حذف خواهد شد.
 

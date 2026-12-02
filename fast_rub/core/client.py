@@ -3533,7 +3533,7 @@ class Client:
     async def _trigger_after_send(self, result: Any, **kwargs):
         kwargs["result"] = result
         for handler in self._after_send_handlers:
-            result = await Utils.run_handler(handler, **kwargs) # Exceptions intentionally propagate so handler errors remain visible to the developer
+            await Utils.run_handler(handler, **kwargs) # Exceptions intentionally propagate so handler errors remain visible to the developer
 
     async def _process_before_run(self):
         for handler in self._before_run_handlers:
