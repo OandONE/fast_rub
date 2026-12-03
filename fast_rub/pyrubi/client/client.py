@@ -9,6 +9,7 @@ import asyncio
 from ...core.async_sync import wrap_all_async_methods
 from ..filters import Filter
 from .plugins import PluginManager
+from .middleware import MiddlewareManager
 from collections.abc import Callable
 from random import randint
 from ..network import Network, Socket
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from ..utils.antispam import AntiSpam
 P = ParamSpec('P')
 R = TypeVar('R')
+
 
 @overload
 def cached(func: Callable[Concatenate[Any, P], Awaitable[R]]) -> Callable[Concatenate[Any, P], Awaitable[R]]:
@@ -184,6 +186,22 @@ class Client:
         self.defult_wait = defult_wait
         self.antispam = antispam
         self.session_data: dict = {}
+        self._middleware_manager = MiddlewareManager(self)
+        self._message_handlers: list[tuple[Callable[..., Any], Any]] = []
+
+        # Event and request hooks are initialized before start() so decorators
+        # can safely be used with run_start=False and survive re-initialization.
+        self._on_ready_handlers = []
+        self._on_start_handlers = []
+        self._on_run_handlers = []
+        self._on_error_handlers = []
+        self._on_live_handlers = []
+        self._before_run_handlers = []
+        self._after_run_handlers = []
+        self._before_send_handlers = []
+        self._after_send_handlers = []
+        self._before_send_request_handlers = []
+        self._after_send_request_handlers = []
         if antispam is not None and (not hasattr(antispam, 'inspect')):
             raise TypeError("antispam باید نمونهای از fast_rub.pyrubi.AntiSpam باشد (نسخهٔ مخصوص یوزربات). برای یوزربات از 'from fast_rub.pyrubi import AntiSpam' استفاده کنید")
         self._loaded_plugins = []
@@ -820,11 +838,21 @@ class Client:
             self._loaded_plugins.append(filepath)
         return PluginManager.load_single(self, filepath)
 
-    def on_message(self, filters: list[Filter] | list[str] | Filter | None=None):
+    def on_message(self, filters: list[Filter] | list[str] | Filter | None = None):
+        """Register a message handler, optionally limited by message filters."""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, filters=filters)
+        return decorator
 
-        def handler(func):
-            self.add_handler(func=func, filters=filters)
-        return handler
+    def middleware(self, filters: list[Filter] | list[str] | Filter | None = None):
+        """Register middleware that can process a message before its handlers."""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(
+                func=func,
+                type_handler="middleware",
+                filters=filters,
+            )
+        return decorator
 
     async def run(self) -> None:
         if not self._is_started:
@@ -837,21 +865,12 @@ class Client:
         if self.platform not in ['android', 'web', 'rubx', 'rubikax', 'rubino', 'PWA']:
             raise ValueError(f'The "{self.platform}" is not a valid platform. Choose these one -> (web, android, rubx, PWA)')
         self._background = BackgroundManager()
-        self._on_ready_handlers = []
-        self._on_start_handlers = []
-        self._on_run_handlers = []
-        self._on_error_handlers = []
-        self._on_live_handlers = []
-        self._after_run_handlers = []
-        self._before_run_handlers = []
         self.crypto = Cryption(auth=session_data['auth'], private_key=session_data['private_key']) if session_data else Cryption(auth=Utils.randomTmpSession())
         self.template = TemplateEngine()
-        self._before_send_handlers = []
-        self._after_send_handlers = []
-        self._before_send_request_handlers = []
-        self._after_send_request_handlers = []
         self.network = Network(client=self, max_retries=self.max_retries, max_retries_upload=self.max_retries_upload, max_retries_download=self.max_retries_download)
         self.socket = Socket(client=self)
+        for handler, handler_filters in self._message_handlers:
+            self.socket.add_handler(func=handler, filters=handler_filters)
 
     async def _wait_send(self, channel: Literal['sending', 'banning', 'forwarding', 'uploading', 'editing', 'deleting']='sending', chat_id: str | None=None, wait_send: float | None=None) -> None:
         """
@@ -1812,91 +1831,81 @@ class Client:
             raise ImportError("The aiortc library is not installed! for install: 'pip install aiortc' or 'pip install fastrub[pyrubi-aiortc]'")
 
     def on_ready(self):
-        """when client read for sending requests and no has problem for sending requests / زمانی که کلاینت آماده برای ارسال درخواست ها شده و مشکلی برای ارسال درخواست ها ندارد"""
-
-        def decorator(func):
-            self._on_ready_handlers.append(func)
-            return func
+        """Run a callback when the client is ready to make requests"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="ready")
         return decorator
 
     def on_start(self):
-        """when client read for sending requests / زمانی که کلاینت آماده برای ارسال درخواست ها شد"""
-
-        def decorator(func):
-            self._on_start_handlers.append(func)
-            return func
+        """Run a callback when client startup has completed"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="start")
         return decorator
 
     def on_run(self):
-        """when start getting messages / زمانی که گرفتن پیام ها شروع می شود"""
-
-        def decorator(func):
-            self._on_run_handlers.append(func)
-            return func
+        """Run a callback when message receiving starts"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="run")
         return decorator
 
     def on_error(self, error_detail: Literal['full', 'message', 'type']='message'):
-        """Manage errors in handlers / مدیریت خطا های پیش بینی نشده در هندلر ها"""
-
-        def decorator(func):
-            self._on_error_handlers.append({'handler': func, 'error_detail': error_detail})
-            return func
+        """Register an error callback"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(
+                func=func,
+                type_handler="error",
+                error_detail=error_detail,
+            )
         return decorator
 
     def on_live(self):
-        """when socket , connected / زمانی که سوکت وصل شود"""
-
-        def decorator(func):
-            self._on_live_handlers.append(func)
-            return func
+        """Run a callback when the WebSocket connection is established"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="live")
         return decorator
 
     def before_run(self):
-        """دکوراتور برای ثبت هندلر قبل از اجرای run"""
-
-        def decorator(func):
-            self._before_run_handlers.append(func)
-            return func
+        """Register a callback that runs before the WebSocket starts"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="before_run")
         return decorator
 
     def after_run(self):
-        """دکوراتور برای ثبت هندلر بعد از اجرای run"""
-
-        def decorator(func):
-            self._after_run_handlers.append(func)
-            return func
+        """Register a callback that runs after the WebSocket loop ends"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="after_run")
         return decorator
 
     def before_send(self):
-        """دکوراتور برای ثبت هندلر قبل ار ارسال پیام"""
-
-        def decorator(func):
-            self._before_send_handlers.append(func)
-            return func
+        """Register a callback that runs before sending a message"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="before_send")
         return decorator
 
     def after_send(self):
-        """دکوراتور برای ثبت هندلر بعد ار ارسال پیام"""
-
-        def decorator(func):
-            self._after_send_handlers.append(func)
-            return func
+        """Register a callback that runs after sending a message"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="after_send")
         return decorator
 
     def before_send_request(self, filters: RequestFilter | None=None):
-        """یک هوک پیشدرخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
-
-        def decorator(func):
-            self._before_send_request_handlers.append({'filters': filters, 'handler': func})
-            return func
+        """Register a filtered hook before an API request is sent"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(
+                func=func,
+                type_handler="before_send_request",
+                filters=filters,
+            )
         return decorator
 
     def after_send_request(self, filters: RequestFilter | None=None):
-        """یک هوک پسازدرخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
-
-        def decorator(func):
-            self._after_send_request_handlers.append({'filters': filters, 'handler': func})
-            return func
+        """Register a filtered hook after an API request completes"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(
+                func=func,
+                type_handler="after_send_request",
+                filters=filters,
+            )
         return decorator
 
     async def _process_on_ready(self):
@@ -2029,8 +2038,127 @@ class Client:
                 handler_kwargs = context if accepts_kwargs else {name: value for name, value in context.items() if name in parameters and parameters[name].kind in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY)}
             await UtilsFastRub.run_handler(handler, **handler_kwargs)
 
-    def add_handler(self, func, filters: list[Filter] | list[str] | Filter | None=None) -> None:
-        self.socket.add_handler(func=func, filters=filters)
+    def add_handler(
+        self,
+        func: Callable[..., Any] | None = None,
+        type_handler: Literal[
+            "message",
+            "middleware",
+            "ready",
+            "start",
+            "run",
+            "live",
+            "error",
+            "before_run",
+            "after_run",
+            "before_send",
+            "after_send",
+            "before_send_request",
+            "after_send_request",
+        ] | Filter | list[Filter] | list[str] | None = "message",
+        filters: Filter | list[Filter] | list[str] | RequestFilter | None = None,
+        **values: Any,
+    ) -> Callable[..., Any]:
+        """Register a Pyrubi message handler, middleware, or lifecycle hook.
+
+        Both ``add_handler(func, ...)`` and ``add_handler(handler=func, ...)``
+        are accepted. For backward compatibility, ``add_handler(func, filters)``
+        continues to register a message handler with those filters.
+        """
+        # Accept the same ``handler=`` keyword used by the main Client API.
+        alias_handler = values.pop("handler", None)
+        if func is None:
+            func = alias_handler
+        elif alias_handler is not None:
+            raise TypeError("Pass the callback as either 'func' or 'handler', not both")
+
+        if not callable(func):
+            raise TypeError("handler must be callable")
+
+        # Backward-compatible: the second positional argument may be a filter
+        if type_handler is None or not isinstance(type_handler, str):
+            if filters is not None:
+                raise TypeError("filters must be passed only once")
+            if isinstance(type_handler, (Filter, list)) or type_handler is None:
+                filters = type_handler
+                type_handler = "message"
+            else:
+                raise TypeError("type_handler must be a supported handler type or a filter")
+
+        if type_handler == "message":
+            if isinstance(filters, RequestFilter):
+                raise TypeError("filters for message handlers must be message filters, not RequestFilter")
+            if filters is not None and not isinstance(filters, (Filter, list)):
+                raise TypeError("filters for message handlers must be a Filter, list, or None")
+            if isinstance(filters, list) and any(not isinstance(item, (Filter, str)) for item in filters):
+                raise TypeError("message filter lists may contain only Filter instances or legacy strings")
+
+            async def wrapped(message: Message) -> Any:
+                async def run_handler(update: Message) -> Any:
+                    try:
+                        return await UtilsFastRub.run_handler(func, update)
+                    except Exception as error:
+                        await self._process_on_error(e=error, update=update)
+                        return None
+
+                if self._middleware_manager.count:
+                    return await self._middleware_manager.execute(message, run_handler)
+                return await run_handler(message)
+
+            self._message_handlers.append((wrapped, filters))
+            socket = getattr(self, "socket", None)
+            if socket is not None:
+                socket.add_handler(func=wrapped, filters=filters)
+            return func
+
+        if type_handler == "middleware":
+            if isinstance(filters, RequestFilter):
+                raise TypeError("filters for middleware must be message filters, not RequestFilter")
+            return self._middleware_manager.add(func, filters)
+
+        if type_handler == "ready":
+            self._on_ready_handlers.append(func)
+        elif type_handler == "start":
+            self._on_start_handlers.append(func)
+        elif type_handler == "run":
+            self._on_run_handlers.append(func)
+        elif type_handler == "live":
+            self._on_live_handlers.append(func)
+        elif type_handler == "error":
+            error_detail = values.pop("error_detail", "message")
+            if error_detail not in ("full", "message", "type"):
+                raise ValueError("error_detail must be 'full', 'message', or 'type'")
+            self._on_error_handlers.append({
+                "handler": func,
+                "error_detail": error_detail,
+            })
+        elif type_handler == "before_run":
+            self._before_run_handlers.append(func)
+        elif type_handler == "after_run":
+            self._after_run_handlers.append(func)
+        elif type_handler == "before_send":
+            self._before_send_handlers.append(func)
+        elif type_handler == "after_send":
+            self._after_send_handlers.append(func)
+        elif type_handler in ("before_send_request", "after_send_request"):
+            if filters is not None and not isinstance(filters, RequestFilter):
+                raise TypeError(f"filters for {type_handler} must be a RequestFilter or None")
+            target = (
+                self._before_send_request_handlers
+                if type_handler == "before_send_request"
+                else self._after_send_request_handlers
+            )
+            target.append({"handler": func, "filters": filters})
+        else:
+            supported = (
+                "message", "middleware", "ready", "start", "run", "live", "error",
+                "before_run", "after_run", "before_send", "after_send",
+                "before_send_request", "after_send_request",
+            )
+            raise ValueError(
+                f"Unsupported handler type: {type_handler!r}. Supported types: {', '.join(supported)}"
+            )
+
         return func
 
     async def _api_run(self) -> None:

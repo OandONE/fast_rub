@@ -915,14 +915,11 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | پشتیبانی از logger در یوزربات(پایروبی) |
 | config در یوزربات(پایروبی) |
 | DataForm & Classic Conversion در یوزربات(پایروبی) |
-| پشتیبانی از middleware در یوزربات(پایروبی) |
-| add handler در یوزربات(پایروبی) |
-| add_background_task در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
 | Plug Hub |
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |
-| مهاجرت به httpx2 و تغییرات بزرگ برای نسخه 7|
+| مهاجرت به httpx2 و تغییرات بزرگ برای نسخه 7 پایدار|
 
 > هر قابلیتی اضافه شود/مشکلی دیباگ شود از این رودمپ حذف خواهد شد.
 

@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from .inline_filters import InlineFilter
     from ..types import Update, UpdateButton
     from ..button import KeyPad
+    from ..pyrubi.filters import Filter as FilterUserBot
+    from ..pyrubi.types import Message as MessageUserBot
 
 DATA_SUFFIXS = {
     "Image": ("png", "jpg", "gif", "jpeg", "webp", "svg", "ico"),
@@ -308,8 +310,8 @@ class Utils:
 
     @staticmethod
     async def run_filter(
-        filters: "Filter | InlineFilter | None",
-        update: "Update | UpdateButton"
+        filters: "Filter | InlineFilter | FilterUserBot | None",
+        update: "Update | UpdateButton | MessageUserBot"
     ):
         if filters is not None:
             try:
