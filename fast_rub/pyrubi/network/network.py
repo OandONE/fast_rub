@@ -184,7 +184,14 @@ class Network:
                             pbar.close()
                         if not result.get('data'):
                             raise Exception('Upload response missing data')
-                        return {'file': file, 'access_hash_rec': result['data']['access_hash_rec'], 'file_name': file_name, 'mime': mime, 'size': len(file)}
+                        return {
+                            **slot,
+                            "file": file,
+                            "access_hash_rec": result["data"]["access_hash_rec"],
+                            "file_name": file_name,
+                            "mime": mime,
+                            "size": len(file),
+                        }
                 if pbar:
                     pbar.close()
                 return None
