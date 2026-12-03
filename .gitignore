@@ -26,6 +26,7 @@ requirements.txt
 v7.txt
 _*.jpg
 _*.png
+fast_rub.zip
 snapshots/
 
 # built docs output

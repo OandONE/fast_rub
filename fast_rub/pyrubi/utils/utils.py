@@ -74,7 +74,7 @@ class Utils:
         return phone_number
 
     @staticmethod
-    def getChatTypeByGuid(objectGuid: str) -> str:
+    def getChatTypeByGuid(object_guid: str) -> str:
         for chatType in [
             ("u0", "User"),
             ("g0", "Group"),
@@ -82,7 +82,7 @@ class Utils:
             ("s0", "Service"),
             ("b0", "Bot")
         ]:
-            if objectGuid.startswith(chatType[0]):
+            if object_guid.startswith(chatType[0]):
                 return chatType[1]
         return "Unknown"
 
@@ -154,7 +154,7 @@ class Utils:
                 conflict += 4
             else:
                 mentionObjects = [i.group(1) for i in finditer(r"\@\(([^(]*)\)", text)]
-                mentionType = Utils.getChatTypeByGuid(objectGuid=mentionObjects[mentionObjectIndex]) or "Link"
+                mentionType = Utils.getChatTypeByGuid(object_guid=mentionObjects[mentionObjectIndex]) or "Link"
 
                 if mentionType == "Link":
                     result.append(

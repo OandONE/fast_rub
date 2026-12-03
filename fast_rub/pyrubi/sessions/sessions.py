@@ -5,74 +5,61 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..client import Client
 
+
 class Sessions:
     def __init__(self, client: "Client") -> None:
         self.client = client
 
-    def cheackSessionExists(self):
+    def check_session_exists(self) -> bool:
         return exists(f"{self.client.session}.pyrubi")
-    
-    def loadSessionData(self):
-        return loads(open(f"{self.client.session}.pyrubi", encoding="UTF-8").read())
-        
-    async def createSession(self):
-        from ..methods import Methods
-        methods: object = Methods(
-            sessionData={},
-            platform=self.client.platform,
-            apiVersion=6,
-            proxy=self.client.proxy,
-            timeOut=self.client.timeOut,
-            showProgressBar=True
-        )
 
+    def load_session_data(self) -> dict:
+        with open(f"{self.client.session}.pyrubi", encoding="UTF-8") as file:
+            return loads(file.read())
+
+    async def create_session(self) -> dict:
         while True:
-            phoneNumber:str = input("Enter the phone number » ")
+            phone_number = input("Enter the phone number » ")
             try:
-                sendCodeData: dict = await methods.sendCode(phoneNumber=phoneNumber)
-            except:
+                send_code_data = await self.client.send_code(phone_number=phone_number)
+            except Exception:
                 print("The phone number is invalid! Please try again.")
                 continue
 
-            if sendCodeData['status'] == 'SendPassKey':
+            if send_code_data["status"] == "SendPassKey":
                 while True:
-                    passKey:str = input(f'\nEnter the pass key [{sendCodeData["hint_pass_key"]}]  » ')
-                    sendCodeData: dict = await methods.sendCode(phoneNumber=phoneNumber, passKey=passKey)
-                    
-                    if sendCodeData['status'] == 'InvalidPassKey':
-                        print(f'\nThe pass key({sendCodeData["hint_pass_key"]}) is invalid! Please try again.')
+                    pass_key = input(f'\nEnter the pass key [{send_code_data["hint_pass_key"]}]  » ')
+                    send_code_data = await self.client.send_code(phone_number=phone_number, pass_key=pass_key)
+                    if send_code_data["status"] == "InvalidPassKey":
+                        print(f'\nThe pass key({send_code_data["hint_pass_key"]}) is invalid! Please try again.')
                         continue
                     break
-            
+
             while True:
-                phoneCode:str = input("\nEnter the code » ").strip()
-                signInData: dict = await methods.signIn(phoneNumber=phoneNumber, phoneCodeHash=sendCodeData['phone_code_hash'], phoneCode=phoneCode)
-                if signInData['status'] != 'OK':
+                phone_code = input("\nEnter the code » ").strip()
+                sign_in_data = await self.client.sign_in(
+                    phone_number=phone_number,
+                    phone_code_hash=send_code_data["phone_code_hash"],
+                    phone_code=phone_code,
+                )
+                if sign_in_data["status"] != "OK":
                     print("The code is invalid! Please try again.")
                     continue
                 break
-            
-            from ..crypto import Cryption
 
-            sessionData = {
-                'auth': Cryption.decryptRsaOaep(signInData["private_key"], signInData['auth']),
-                'private_key': signInData["private_key"],
-                'user': signInData['user'],
+            from ..crypto import Cryption
+            session_data = {
+                "auth": Cryption.decryptRsaOaep(sign_in_data["private_key"], sign_in_data["auth"]),
+                "private_key": sign_in_data["private_key"],
+                "user": sign_in_data["user"],
             }
 
             with open(f"{self.client.session}.pyrubi", "w", encoding="UTF-8") as file:
-                file.write(dumps(sessionData, indent=4))
+                file.write(dumps(session_data, indent=4))
 
-            save = Methods(
-                sessionData=sessionData,
-                platform=self.client.platform,
-                apiVersion=6,
-                proxy=self.client.proxy,
-                timeOut=self.client.timeOut,
-                showProgressBar=True
-            )
-            await save.registerDevice(deviceModel=f"{self.client.session}")
-            print(f"\nSign in as \"{self.client.session}\" was successful.")
+            return session_data
 
-            return sessionData
-
+    # Backward-compatible method names.
+    cheackSessionExists = check_session_exists
+    loadSessionData = load_session_data
+    createSession = create_session
