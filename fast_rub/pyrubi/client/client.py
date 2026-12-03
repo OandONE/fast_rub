@@ -17,7 +17,9 @@ from ..crypto import Cryption
 from ..utils import Utils
 from random import choice
 from traceback import format_exc
-from time import sleep
+from time import sleep, perf_counter
+import contextvars
+import logging
 from ..exceptions import InvalidAuth, InvalidInput
 from inspect import signature, Parameter
 from typing import Literal
@@ -147,6 +149,21 @@ def with_wait(channel: Literal['sending', 'banning', 'forwarding', 'uploading', 
     """Backward-compatible shorthand for Client methods using ``object_guid``"""
     return _managed_action(channel=channel, tracked={'chat_id': 'object_guid'})
 
+class _ClientLogHandler(logging.Handler):
+    """Forward log records to the owning Pyrubi client's on_log handlers"""
+
+    def __init__(self, client: "Client") -> None:
+        super().__init__(level=logging.NOTSET)
+        self.client = client
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.client._dispatch_log(record)
+        except Exception:
+            # Logging must never interrupt an API request or client lifecycle
+            self.handleError(record)
+
+
 class Client:
     def __init__(
         self,
@@ -166,7 +183,12 @@ class Client:
         max_retries_download: int | None = None,
         wait_manager: WaitManager | None = None,
         defult_wait: float | None = None,
-        antispam: 'AntiSpam | None' = None
+        antispam: 'AntiSpam | None' = None,
+        save_logs: bool = False,
+        view_logs: bool = False,
+        log_file: str | None = None,
+        log_level: int = logging.INFO,
+        logger: logging.Logger | None = None,
     ):
         self.session = session
         self.platform = platform
@@ -185,6 +207,10 @@ class Client:
         self.wait_manager = wait_manager
         self.defult_wait = defult_wait
         self.antispam = antispam
+        self.save_logs = save_logs
+        self.view_logs = view_logs
+        self.log_file = log_file or "pyrubi.log"
+        self.log_level = log_level
         self.session_data: dict = {}
         self._middleware_manager = MiddlewareManager(self)
         self._message_handlers: list[tuple[Callable[..., Any], Any]] = []
@@ -202,11 +228,87 @@ class Client:
         self._after_send_handlers = []
         self._before_send_request_handlers = []
         self._after_send_request_handlers = []
+        self._log_handlers: list[Callable[..., Any]] = []
+        self._request_log_sequence = 0
+        self._request_log_context: contextvars.ContextVar[tuple[str, float] | None] = (
+            contextvars.ContextVar(
+                f"pyrubi_request_log_{id(self)}",
+                default=None,
+            )
+        )
+        self._logger_owned = logger is None
+        self.logger = logger or logging.Logger(
+            name=f"pyrubi.client.{id(self):x}",
+            level=log_level,
+        )
+        if self._logger_owned:
+            self.logger.propagate = False
+        self._configure_logging()
         if antispam is not None and (not hasattr(antispam, 'inspect')):
             raise TypeError("antispam باید نمونهای از fast_rub.pyrubi.AntiSpam باشد (نسخهٔ مخصوص یوزربات). برای یوزربات از 'from fast_rub.pyrubi import AntiSpam' استفاده کنید")
         self._loaded_plugins = []
         if run_start:
             asyncio.run(self.start())
+
+    def _configure_logging(self) -> None:
+        """Configure logging for this Pyrubi instance without touching root handlers"""
+        formatter = logging.Formatter(
+            "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+        )
+
+        if self._logger_owned:
+            self.logger.setLevel(self.log_level)
+
+        if self.save_logs:
+            file_handler = logging.FileHandler(self.log_file, encoding="utf-8")
+            file_handler.setLevel(self.log_level)
+            file_handler.setFormatter(formatter)
+            self.logger.addHandler(file_handler)
+
+        if self.view_logs:
+            console_handler = logging.StreamHandler()
+            console_handler.setLevel(self.log_level)
+            console_handler.setFormatter(formatter)
+            self.logger.addHandler(console_handler)
+
+        self._log_callback_handler = _ClientLogHandler(self)
+        self._log_callback_handler.setFormatter(formatter)
+        self.logger.addHandler(self._log_callback_handler)
+
+    def _dispatch_log(self, record: logging.LogRecord) -> None:
+        """Dispatch one structured log entry to registered callbacks"""
+        if not self._log_handlers:
+            return
+
+        exception = None
+        if record.exc_info:
+            exception = logging.Formatter().formatException(record.exc_info)
+
+        log_entry = {
+            "level": record.levelname,
+            "levelno": record.levelno,
+            "message": self._log_callback_handler.format(record),
+            "time": record.created,
+            "name": record.name,
+            "module": record.module,
+            "function": record.funcName,
+            "line": record.lineno,
+            "exception": exception,
+        }
+        request_context = self._request_log_context.get()
+        if request_context is not None:
+            log_entry["request_id"] = request_context[0]
+        for handler in tuple(self._log_handlers):
+            try:
+                result = handler(log_entry)
+                if asyncio.iscoroutine(result):
+                    try:
+                        asyncio.get_running_loop().create_task(result)
+                    except RuntimeError:
+                        asyncio.run(result)
+            except Exception:
+                # A user callback must not break logging or client operations
+                continue
 
     @classmethod
     async def from_config(
@@ -244,6 +346,11 @@ class Client:
         return self.private
 
     async def start(self):
+        self.logger.info(
+            "Starting Pyrubi client (platform=%s, api_version=%s)",
+            self.platform,
+            self.api_version,
+        )
         self._is_started = True
         created_session = False
         if self.session:
@@ -251,11 +358,14 @@ class Client:
             self.sessions = Sessions(self)
             if self.sessions.check_session_exists():
                 self.session_data = self.sessions.load_session_data()
+                self.logger.info("Session loaded from %s.pyrubi", self.session)
             else:
+                self.logger.info("No saved session found; starting authentication")
                 self.session_data = {}
                 self._initialize_api(self.session_data)
                 self.session_data = await self.sessions.create_session()
                 created_session = True
+                self.logger.info("Authentication completed and session was created")
         else:
             from ..utils import Utils
             self.session_data = {'auth': self.auth, 'private_key': Utils.privateParse(private=self.private) if self.private else None}
@@ -269,6 +379,7 @@ class Client:
             print(f'\nSign in as "{self.session}" was successful.')
         await self._process_on_start()
         await self._process_on_ready()
+        self.logger.info("Pyrubi client is ready")
 
     def _extract_message_id(self, result: dict) -> str | None:
         if not isinstance(result, dict):
@@ -867,7 +978,14 @@ class Client:
         self._background = BackgroundManager()
         self.crypto = Cryption(auth=session_data['auth'], private_key=session_data['private_key']) if session_data else Cryption(auth=Utils.randomTmpSession())
         self.template = TemplateEngine()
-        self.network = Network(client=self, max_retries=self.max_retries, max_retries_upload=self.max_retries_upload, max_retries_download=self.max_retries_download)
+        self.network = Network(
+            client=self,
+            max_retries=self.max_retries,
+            max_retries_upload=self.max_retries_upload,
+            max_retries_download=self.max_retries_download,
+            logger=self.logger,
+        )
+        self.logger.debug("Pyrubi network layer initialized")
         self.socket = Socket(client=self)
         for handler, handler_filters in self._message_handlers:
             self.socket.add_handler(func=handler, filters=handler_filters)
@@ -1858,6 +1976,12 @@ class Client:
             )
         return decorator
 
+    def on_log(self):
+        """Register a callback that receives structured log entries"""
+        def decorator(func: Callable[..., Any]):
+            return self.add_handler(func=func, type_handler="log")
+        return decorator
+
     def on_live(self):
         """Run a callback when the WebSocket connection is established"""
         def decorator(func: Callable[..., Any]):
@@ -1911,9 +2035,11 @@ class Client:
     async def _process_on_ready(self):
         if self._on_ready_handlers:
             try:
-                me = await self._api_get_me()
+                await self._api_get_me()
                 is_ok = True
-            except:
+                self.logger.info("Pyrubi API authentication check succeeded")
+            except Exception:
+                self.logger.exception("Pyrubi API authentication check failed")
                 is_ok = False
             if is_ok:
                 for handler in self._on_ready_handlers:
@@ -1932,6 +2058,11 @@ class Client:
                 raise e
 
     async def _process_on_error(self, e: Exception, update: Message | None=None):
+        self.logger.error(
+            "Pyrubi handler error: %s",
+            e,
+            exc_info=(type(e), e, e.__traceback__),
+        )
         if self._on_error_handlers:
             for handler_info in self._on_error_handlers:
                 try:
@@ -1953,6 +2084,7 @@ class Client:
             print(f'Handler error : {e}')
 
     async def _process_on_live(self):
+        self.logger.info("Pyrubi websocket connection established")
         for handler in self._on_live_handlers:
             try:
                 await handler()
@@ -1991,6 +2123,17 @@ class Client:
 
     async def _trigger_before_send_request(self, *, method: str, data: dict[str, Any], url: str, api_method: str | None=None) -> dict[str, Any]:
         """Run request-payload hooks in order and return the final payload"""
+        self._request_log_sequence += 1
+        request_id = f"{id(self):x}-{self._request_log_sequence}"
+        started_at = perf_counter()
+        self._request_log_context.set((request_id, started_at))
+        # Never log encrypted payloads, auth values, private keys, or request data
+        self.logger.debug(
+            "API request started | id=%s | http_method=%s | api_method=%s",
+            request_id,
+            method,
+            api_method or "unknown",
+        )
         payload = data
         context = {'method': method, 'http_method': method, 'api_method': api_method, 'data': payload, 'url': url, 'client': self}
         for handler_info in self._before_send_request_handlers:
@@ -2019,6 +2162,17 @@ class Client:
 
     async def _trigger_after_send_request(self, *, method: str, data: dict, url: str, result: Any, api_method: str | None=None) -> None:
         """Run matching post-request hooks after a successful API response"""
+        request_context = self._request_log_context.get()
+        if request_context is not None:
+            request_id, started_at = request_context
+            duration_ms = (perf_counter() - started_at) * 1000
+            self.logger.info(
+                "API request completed | id=%s | api_method=%s | duration_ms=%.2f",
+                request_id,
+                api_method or "unknown",
+                duration_ms,
+            )
+            self._request_log_context.set(None)
         context = {'method': method, 'http_method': method, 'api_method': api_method, 'data': data, 'url': url, 'result': result, 'client': self}
         for handler_info in self._after_send_request_handlers:
             if isinstance(handler_info, dict):
@@ -2055,6 +2209,7 @@ class Client:
             "after_send",
             "before_send_request",
             "after_send_request",
+            "log",
         ] | Filter | list[Filter] | list[str] | None = "message",
         filters: Filter | list[Filter] | list[str] | RequestFilter | None = None,
         **values: Any,
@@ -2140,6 +2295,8 @@ class Client:
             self._before_send_handlers.append(func)
         elif type_handler == "after_send":
             self._after_send_handlers.append(func)
+        elif type_handler == "log":
+            self._log_handlers.append(func)
         elif type_handler in ("before_send_request", "after_send_request"):
             if filters is not None and not isinstance(filters, RequestFilter):
                 raise TypeError(f"filters for {type_handler} must be a RequestFilter or None")
@@ -2153,7 +2310,7 @@ class Client:
             supported = (
                 "message", "middleware", "ready", "start", "run", "live", "error",
                 "before_run", "after_run", "before_send", "after_send",
-                "before_send_request", "after_send_request",
+                "before_send_request", "after_send_request", "log",
             )
             raise ValueError(
                 f"Unsupported handler type: {type_handler!r}. Supported types: {', '.join(supported)}"
@@ -2162,7 +2319,14 @@ class Client:
         return func
 
     async def _api_run(self) -> None:
-        await self.socket.connect()
+        self.logger.info("Connecting Pyrubi websocket")
+        try:
+            await self.socket.connect()
+        except Exception:
+            self.logger.exception("Pyrubi websocket connection failed")
+            raise
+    
+
     sendCode = _api_send_code
     signIn = _api_sign_in
     registerDevice = _api_register_device

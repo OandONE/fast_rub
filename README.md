@@ -912,7 +912,6 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 
 | قابلیت / باگ |
 |---------|
-| پشتیبانی از logger در یوزربات(پایروبی) |
 | config در یوزربات(پایروبی) |
 | DataForm & Classic Conversion در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
