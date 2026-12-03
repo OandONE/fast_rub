@@ -33,6 +33,7 @@ import functools
 import httpx
 from random import randint, choice
 from typing import Any, Awaitable, Optional, ParamSpec, TypeVar, Concatenate, overload
+from ..utils.generate_device_name import generate_device_name
 if TYPE_CHECKING:
     from ..utils.antispam import AntiSpam
 P = ParamSpec('P')
@@ -191,7 +192,7 @@ class Client:
         logger: logging.Logger | None = None,
     ):
         self.session = session
-        self.platform = platform
+        self.platform: Literal['web', 'rubx', 'android', 'PWA'] = platform
         self.api_version = api_version
         self.proxy = proxy
         self.time_out = time_out
@@ -375,7 +376,7 @@ class Client:
             await self.network.close()
         self._initialize_api(self.session_data)
         if created_session:
-            await self.register_device(device_model=self.session)
+            await self.register_device(device_model=generate_device_name(platform=self.platform))
             print(f'\nSign in as "{self.session}" was successful.')
         await self._process_on_start()
         await self._process_on_ready()
@@ -972,8 +973,7 @@ class Client:
 
     def _initialize_api(self, session_data: dict) -> None:
         self.session_data = session_data
-        self.platform = self.platform.lower()
-        if self.platform not in ['android', 'web', 'rubx', 'rubikax', 'rubino', 'PWA']:
+        if self.platform.lower() not in ['android', 'web', 'rubx', 'rubikax', 'rubino', 'pwa']:
             raise ValueError(f'The "{self.platform}" is not a valid platform. Choose these one -> (web, android, rubx, PWA)')
         self._background = BackgroundManager()
         self.crypto = Cryption(auth=session_data['auth'], private_key=session_data['private_key']) if session_data else Cryption(auth=Utils.randomTmpSession())
