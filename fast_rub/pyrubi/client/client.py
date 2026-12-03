@@ -153,6 +153,8 @@ class Client:
         self.after_run = self.methods.after_run
         self.before_send = self.methods.before_send
         self.after_send = self.methods.after_send
+        self.before_send_request = self.methods.before_send_request
+        self.after_send_request = self.methods.after_send_request
         await self.methods._process_on_start()
         await self.methods._process_on_ready()
 

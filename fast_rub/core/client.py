@@ -2777,7 +2777,7 @@ class Client:
         return decorator
 
     def before_send_request(self, filters: RequestFilter | None = None):
-        """Register a pre-request hook, optionally limited by a RequestFilter."""
+        """یک هوک پیش‌درخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
         if filters is not None and not isinstance(filters, RequestFilter):
             raise TypeError("filters باید از نوع RequestFilter یا None باشد")
 
@@ -2787,7 +2787,7 @@ class Client:
         return decorator
 
     def after_send_request(self, filters: RequestFilter | None = None):
-        """Register a post-request hook, optionally limited by a RequestFilter."""
+        """یک هوک پس‌از‌درخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
         if filters is not None and not isinstance(filters, RequestFilter):
             raise TypeError("filters باید از نوع RequestFilter یا None باشد")
 

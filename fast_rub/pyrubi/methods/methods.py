@@ -25,6 +25,7 @@ from ..filters import Filter
 from ...utils.text_parser import TextParser
 from ...utils.template import TemplateEngine
 from ...utils.utils import Utils as UtilsFastRub
+from ...utils.request_filter import RequestFilter
 from ..types import Message
 
 from typing import (
@@ -287,6 +288,8 @@ class Methods:
         self.template = TemplateEngine()
         self._before_send_handlers = []
         self._after_send_handlers = []
+        self._before_send_request_handlers = []
+        self._after_send_request_handlers = []
         self.network = Network(
             methods=self,
             max_retries=max_retries,
@@ -2832,6 +2835,36 @@ class Methods:
             self._after_send_handlers.append(func)
             return func
         return decorator
+    
+    def before_send_request(
+        self,
+        filters: RequestFilter | None = None
+    ):
+        """یک هوک پیش‌درخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
+        def decorator(func):
+            self._before_send_request_handlers.append(
+                {
+                    "filters": filters,
+                    "handler": func
+                }
+            )
+            return func
+        return decorator
+    
+    def after_send_request(
+        self,
+        filters: RequestFilter | None = None
+    ):
+        """یک هوک پس‌از‌درخواست ثبت کنید که در صورت نیاز، با استفاده از یک RequestFilter محدود شود"""
+        def decorator(func):
+            self._after_send_request_handlers.append(
+                {
+                    "filters": filters,
+                    "handler": func
+                }
+            )
+            return func
+        return decorator
 
 
     async def _process_on_ready(self):
@@ -2936,6 +2969,121 @@ class Methods:
         kwargs["result"] = result
         for handler in self._after_send_handlers:
             await UtilsFastRub.run_handler(handler, **kwargs) # Exceptions intentionally propagate so handler errors remain visible to the developer
+
+    async def _trigger_before_send_request(
+        self,
+        *,
+        method: str,
+        data: dict[str, Any],
+        url: str,
+        api_method: str | None = None,
+    ) -> dict[str, Any]:
+        """Run request-payload hooks in order and return the final payload"""
+        payload = data
+        context = {
+            "method": method,
+            "http_method": method,
+            "api_method": api_method,
+            "data": payload,
+            "url": url,
+            "client": self,
+        }
+        for handler_info in self._before_send_request_handlers:
+            # Keep compatibility with a raw handler in case code registered one
+            # directly against this private list before filters were introduced
+            if isinstance(handler_info, dict):
+                handler = handler_info["handler"]
+                request_filter = handler_info.get("filters")
+            else:
+                handler = handler_info
+                request_filter = None
+
+            context["data"] = payload
+            if request_filter is not None and not request_filter.matches(**context):
+                continue
+
+            # Pass only supported named arguments for simple handler signatures
+            # (e.g. ``def hook(data)``), while preserving ``**kwargs`` support
+            try:
+                parameters = signature(handler).parameters
+            except (TypeError, ValueError):
+                handler_kwargs = context
+            else:
+                accepts_kwargs = any(
+                    parameter.kind is Parameter.VAR_KEYWORD
+                    for parameter in parameters.values()
+                )
+                handler_kwargs = context if accepts_kwargs else {
+                    name: value
+                    for name, value in context.items()
+                    if name in parameters and parameters[name].kind in (
+                        Parameter.POSITIONAL_OR_KEYWORD,
+                        Parameter.KEYWORD_ONLY,
+                    )
+                }
+            result = await UtilsFastRub.run_handler(handler, **handler_kwargs)
+            if result is not None:
+                if not isinstance(result, dict):
+                    raise TypeError(
+                        "before_send_request handlers must return None, dict; "
+                        f"got {type(result).__name__}"
+                    )
+                payload = result
+        return payload
+
+    async def _trigger_after_send_request(
+        self,
+        *,
+        method: str,
+        data: dict,
+        url: str,
+        result: Any,
+        api_method: str | None = None,
+    ) -> None:
+        """Run matching post-request hooks after a successful API response"""
+        context = {
+            "method": method,
+            "http_method": method,
+            "api_method": api_method,
+            "data": data,
+            "url": url,
+            "result": result,
+            "client": self,
+        }
+
+        for handler_info in self._after_send_request_handlers:
+            # Also accept a raw handler for compatibility with private-list users.
+            if isinstance(handler_info, dict):
+                handler = handler_info["handler"]
+                request_filter = handler_info.get("filters")
+            else:
+                handler = handler_info
+                request_filter = None
+
+            if request_filter is not None and not request_filter.matches(**context):
+                continue
+
+            try:
+                parameters = signature(handler).parameters
+            except (TypeError, ValueError):
+                handler_kwargs = context
+            else:
+                accepts_kwargs = any(
+                    parameter.kind is Parameter.VAR_KEYWORD
+                    for parameter in parameters.values()
+                )
+                handler_kwargs = context if accepts_kwargs else {
+                    name: value
+                    for name, value in context.items()
+                    if name in parameters and parameters[name].kind in (
+                        Parameter.POSITIONAL_OR_KEYWORD,
+                        Parameter.KEYWORD_ONLY,
+                    )
+                }
+
+            # Hook exceptions intentionally propagate; return values are ignored.
+            await UtilsFastRub.run_handler(handler, **handler_kwargs)
+
 
     def add_handler(self, func, filters: list[Filter] | list[str] | Filter | None = None) -> None:
         self.socket.add_handler(

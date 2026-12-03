@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 import os
-from typing import Any, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING, cast
 
 import aiofiles
 import httpx
@@ -181,6 +181,13 @@ class Network:
 
         if not tmpSession and api_version > 5:
             payload["sign"] = self.crypto.makeSignFromData(payload["data_enc"])
+        
+        payload = await self.methods._trigger_before_send_request(
+            method="POST",
+            data=cast(dict[str, Any], payload),
+            url=url,
+            api_method=method,
+        )
 
         client = await self._get_client()
 
@@ -189,6 +196,7 @@ class Network:
             try:
                 async with self._rate_sem:
                     resp = await client.post(url, headers=headers, json=payload)
+
                 resp.raise_for_status()
 
                 body = resp.json()
@@ -196,9 +204,17 @@ class Network:
                 result = json.loads(decrypted)
 
                 if result["status"] == "OK":
+                    data = result["data"]
                     if tmpSession:
-                        result["data"]["tmp_session"] = self.crypto.auth
-                    return result["data"]
+                        data["tmp_session"] = self.crypto.auth
+                    await self.methods._trigger_after_send_request(
+                        method="POST",
+                        data=cast(dict[str, Any], payload),
+                        url=url,
+                        api_method=method,
+                        result=data,
+                    )
+                    return data
 
                 raise Utils.raise_error(result)
 
