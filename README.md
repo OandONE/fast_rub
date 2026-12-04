@@ -52,7 +52,7 @@
 
 - ⚡ **HTTP/2 + Async-First** - سریع‌ترین فریم‌ورک روبیکا با `httpx & h2`
 - 🧠 **WaitManager** - مدیریت هوشمند Rate Limit (فقط به Client بدهید - بقیه خودکار)
-- 📋 **DataForm** - فرم‌های هوشمند با اعتبارسنجی، کیبورد و callbackهای شرطی
+- 📋 **DataForm** - فرم‌های هوشمند با اعتبارسنجی، کیبورد و callbackهای شرطی همراه با فرم های پویا در DataFormRunTime
 - 💬 **Conversation** - مکالمات چندمرحله‌ای با State Machine داخلی (کلاسیک + مدرن)
 - 🔍 **۲۰۰+ فیلتر** - فیلترهای آماده و ترکیبی (AND/OR/NOT) + Inline Filters
 - 🔄 **Hot Reload** - توسعهٔ سریع بدون توقف ربات
