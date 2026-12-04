@@ -1536,9 +1536,9 @@ class Client:
             if object_guid:
                 message_data: dict = await self._api_get_messages_by_id(object_guid=object_guid, message_ids=[message_id])
             else:
-                raise ValueError("You Shoud Write The 'fileInline' or (objectGuid, messageId) Args")
+                raise ValueError("You Shoud Write The 'file_inline' or (object_guid, message_id) Args")
         if not text and (not message_data):
-            raise ValueError("You Shoud Write The 'text' or (objectGuid, messageId) Args")
+            raise ValueError("You Shoud Write The 'text' or (object_guid, message_id) Args")
         text_: str = text or message_data['messages'][0]['text']
         metadata, _text = await self._prepare_text(text_, parse_mode, context, auto_escape)
         input = {'is_mute': False, 'object_guid': to_object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': reply_to_message_id, 'text': _text}

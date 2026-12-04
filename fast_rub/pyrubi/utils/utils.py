@@ -302,6 +302,32 @@ class Utils:
         }
         error = errors[status_det]
         raise error
+    
+    @staticmethod
+    def check_guid(guid: str) -> bool:
+        st = guid.startswith(("u", "g", "c", "s", "b"))
+        if st:
+            if len(guid) == 32:
+                for chr in guid:
+                    if (chr.isascii() and (chr.isalpha() and chr.isascii() or chr.isdigit())):
+                        return True
+        return False
+
+    @staticmethod
+    def check_guid_raise(guid: str):
+        if not Utils.check_guid(guid=guid):
+            from ..exceptions import InvalidGuid
+            raise InvalidGuid('Invalid Guid. The Guid must be 32 characters long and must also start with one of the letters "b", "u", "c", "g" or "s".')
+    
+    @staticmethod
+    def check_message_id(id: str) -> bool:
+        return id.isdigit() and len(id) == 19
+
+    @staticmethod
+    def check_message_id_raise(id: str):
+        if not Utils.check_message_id(id=id):
+            from ..exceptions import InvalidMessageId
+            raise InvalidMessageId('Invalid Message Id. The Message Id be 19 characters long and must also is number: 1234567890123456789')
 
 
 class Colors:
