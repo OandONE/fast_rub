@@ -221,6 +221,44 @@ class AdvancedForm(DataForm):
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
+### فرم‌های پویا (DataFormRunTime)
+
+وقتی ساختار فرم از قبل مشخص نیست و باید براساس پاسخ‌های قبلی، فیلدهای بعدی را در لحظه بسازید، از `DataFormRunTime` استفاده کنید. کلاس‌های `Text`، `Number` و `Choice` و تنظیمات اعتبارسنجی، تبدیل، callback و شرطی آن‌ها همان کلاس‌های `DataForm` هستند.
+
+```python
+from fast_rub.core.forms import DataFormRunTime, Text, Number, Choice
+
+async def register(update):
+    async with DataFormRunTime(update, allow_back=True, allow_skip=True) as form:
+        account_type = await form.ask(
+            "account_type",
+            Choice("نوع حساب؟", ["شخصی", "شرکتی"]),
+        )
+
+        if account_type == "شخصی":
+            name = await form.ask("name", Text("نام؟"), into="user.name")
+        else:
+            name = await form.ask("company", Text("نام شرکت؟"), into="user.company")
+
+        age = await form.ask("age", Number("سن؟", min=1, max=120))
+        form.set("user.age", age)
+        await update.reply(f"ثبت شد: {form.data}")
+```
+
+همچنین می‌توانید چرخهٔ عمر را دستی کنترل کنید:
+
+```python
+form = DataFormRunTime(update, allow_back=True)
+await form.start()  # در صورت نیاز ask() هم به‌صورت خودکار start را اجرا می‌کند
+name = await form.ask("name", Text("نام؟"))
+await form.finish()  # پایان موفق و اجرای on_finish
+# یا برای صرفاً آزاد کردن session: await form.close()
+```
+
+`ask()` پاسخ را برمی‌گرداند؛ `Number` مقدار `int` تحویل می‌دهد و `Choice` با `max_select > 1` می‌تواند چند مقدار جداشده با کاما را به‌صورت `list` برگرداند. با `into="user.profile.name"` مقدار در مسیر تو در تو ذخیره می‌شود؛ `form.data` هم دسترسی مستقیم به مسیرهای نقطه‌دار را پشتیبانی می‌کند. خروجی نهایی همچنان یک دیکشنری معمولی تو در تو است.
+
+دستورهای `/cancel`، `/back` و `/skip` مطابق `allow_back` و `allow_skip` مدیریت می‌شوند. در فرم پویا، `/back` پاسخ مرحلهٔ قبلی را دوباره می‌گیرد و `form.data` را به‌روز می‌کند؛ اما چون coroutine پایتون به عقب برنمی‌گردد، متغیر محلی‌ای که از `ask()` قبلی گرفته‌اید دوباره مقداردهی نمی‌شود. برای خواندن مقادیری که ممکن است با Back تغییر کنند، از `form.data` استفاده کنید.
+
 ---
 
 ## 💬 Conversation
@@ -724,6 +762,7 @@ fast_rub
 │   ├── forms # Forms for DataForm conversation
 │   │   ├── config.py # Config the DataForm
 │   │   ├── data_form.py # Config the DataForm
+│   │   ├── data_form_runtime.py # Dynamic coroutine-based forms
 │   │   ├── fields.py # Fields - Number, Text, Choice
 │   │   ├── __init__.py
 │   │   └── manager.py # Manager DataForm in conversation.py
@@ -927,7 +966,6 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 |---------|
 | DataForm & Classic Conversion در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
-| اضافه شدن DataFormRunTime |
 | Plug Hub |
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |
