@@ -25,6 +25,7 @@ from .parser import (
 
 if TYPE_CHECKING:
     from ...core import Client
+    from ...pyrubi.client.client import Client as ClientUserBot
 
 
 class _AutoParseMode:
@@ -40,7 +41,7 @@ class TemplateEngine:
 
     def __init__(
         self,
-        client: "Client | None" = None,
+        client: "Client | ClientUserBot | None" = None,
         template_dir: str | Path | None = None,
         *,
         max_loop_iterations: int = 10_000,

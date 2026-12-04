@@ -81,6 +81,27 @@ class Network:
         if input is None:
             input = {}
         input = UtilsFastRub.clean_dict(input)
+
+        # Pyrubi uses GUIDs, not Bot API chat IDs. Validate all GUID-shaped
+        # fields through Pyrubi's own utility before sending the request
+        if self.client.config.validate_chat_id:
+            def validate_guid_fields(value: Any, field_name: str = "") -> None:
+                if isinstance(value, dict):
+                    for key, nested_value in value.items():
+                        validate_guid_fields(nested_value, str(key))
+                elif isinstance(value, list):
+                    if field_name.endswith("_guids"):
+                        for guid in value:
+                            if guid is not None:
+                                Utils.check_guid_raise(guid)
+                    else:
+                        for nested_value in value:
+                            validate_guid_fields(nested_value, field_name)
+                elif field_name.endswith("_guid") and value is not None:
+                    Utils.check_guid_raise(value)
+
+            validate_guid_fields(input)
+
         url = Helper.get_api_server()
         platform = self.platform.lower()
         api_version = self.api_version
@@ -116,6 +137,9 @@ class Network:
                     return data
                 raise Utils.raise_error(result)
             except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as exc:
+                # Match BotConfig.retry_on_timeout semantics for transport/timeouts
+                if isinstance(exc, (httpx.ReadError, httpx.ConnectError, httpx.TimeoutException)) and not self.client.config.retry_on_timeout:
+                    raise
                 last_exc = exc
                 self.logger.warning('Request attempt %d/%d failed: %s', retry + 1, max_attempt, exc)
                 if retry >= max_attempt:

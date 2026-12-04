@@ -305,13 +305,12 @@ class Utils:
     
     @staticmethod
     def check_guid(guid: str) -> bool:
-        st = guid.startswith(("u", "g", "c", "s", "b"))
-        if st:
-            if len(guid) == 32:
-                for chr in guid:
-                    if (chr.isascii() and (chr.isalpha() and chr.isascii() or chr.isdigit())):
-                        return True
-        return False
+        return (
+            isinstance(guid, str)
+            and len(guid) == 32
+            and guid.startswith(("u", "g", "c", "s", "b"))
+            and all(char.isascii() and char.isalnum() for char in guid)
+        )
 
     @staticmethod
     def check_guid_raise(guid: str):

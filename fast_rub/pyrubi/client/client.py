@@ -7,6 +7,7 @@ import json
 import os
 import asyncio
 from ...core.async_sync import wrap_all_async_methods
+from ...core.config import BotConfig as PyrubiConfig
 from ..filters import Filter
 from .plugins import PluginManager
 from .middleware import MiddlewareManager
@@ -128,6 +129,11 @@ def _managed_action(*, channel: Literal['sending', 'banning', 'forwarding', 'upl
                 if hook_values.get('text') is not None:
                     if not await self._trigger_before_send(**hook_values):
                         return None
+            if self.config.validate_chat_id:
+                for _alias, name, position, default in tracked_slots:
+                    value = kwargs[name] if name in kwargs else args[position] if position is not None and position < len(args) else default
+                    if value is not None:
+                        Utils.check_guid_raise(value)
             chat_id = None
             to_chat_id = None
             if chat_slot is not None:
@@ -190,6 +196,7 @@ class Client:
         log_file: str | None = None,
         log_level: int = logging.INFO,
         logger: logging.Logger | None = None,
+        config: PyrubiConfig | None = None,
     ):
         self.session = session
         self.platform: Literal['web', 'rubx', 'android', 'PWA'] = platform
@@ -212,6 +219,7 @@ class Client:
         self.view_logs = view_logs
         self.log_file = log_file or "pyrubi.log"
         self.log_level = log_level
+        self.config = config or PyrubiConfig()
         self.session_data: dict = {}
         self._middleware_manager = MiddlewareManager(self)
         self._message_handlers: list[tuple[Callable[..., Any], Any]] = []
@@ -977,7 +985,7 @@ class Client:
             raise ValueError(f'The "{self.platform}" is not a valid platform. Choose these one -> (web, android, rubx, PWA)')
         self._background = BackgroundManager()
         self.crypto = Cryption(auth=session_data['auth'], private_key=session_data['private_key']) if session_data else Cryption(auth=Utils.randomTmpSession())
-        self.template = TemplateEngine()
+        self.template = TemplateEngine(client=self)
         self.network = Network(
             client=self,
             max_retries=self.max_retries,
@@ -1058,9 +1066,15 @@ class Client:
                 auto_escape=auto_escape,
                 **context,
             )
+            # TemplateEngine already applies the shared Client config while rendering
             return metadata, clean_text
 
-        return await self._parse_mode_text(text, parse_mode)
+        metadata, clean_text = await self._parse_mode_text(text, parse_mode)
+        # Keep BotConfig text options active for ordinary text as well as templates
+        clean_text, metadata = self.template._normalize_output(
+            clean_text, metadata, self.config
+        )
+        return metadata, clean_text
 
     def render(self, template: str, auto_escape: bool=True, **kwargs: Any) -> tuple[str, list[dict[str, Any]]]:
         """رندر قالب {{ placeholder }} - خروجی (text, metadata)"""

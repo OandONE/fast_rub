@@ -21,6 +21,7 @@ if _missing:
     )
 
 
+from ..core.config import BotConfig as PyrubiConfig
 from .client import Client
 from .utils.antispam import (
     AntiSpam,
@@ -31,6 +32,7 @@ from .utils.antispam import (
 
 __all__ = [
     "Client",
+    "PyrubiConfig",
     "AntiSpam",
     "AntiSpamRule",
     "SpamViolation",

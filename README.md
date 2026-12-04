@@ -925,7 +925,6 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 
 | قابلیت / باگ |
 |---------|
-| config در یوزربات(پایروبی) |
 | DataForm & Classic Conversion در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
 | اضافه شدن DataFormRunTime |
