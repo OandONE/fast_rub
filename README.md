@@ -964,7 +964,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 
 | قابلیت / باگ |
 |---------|
-| DataForm & Classic Conversion در یوزربات(پایروبی) |
+| DataForm & Classic Conversion & DataFormRunTime در یوزربات(پایروبی) |
 | hotreload در یوزربات(پایروبی) |
 | Plug Hub |
 | پل با تلگرام - FastTel |
