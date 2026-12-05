@@ -259,6 +259,63 @@ await form.finish()  # پایان موفق و اجرای on_finish
 
 دستورهای `/cancel`، `/back` و `/skip` مطابق `allow_back` و `allow_skip` مدیریت می‌شوند. در فرم پویا، `/back` پاسخ مرحلهٔ قبلی را دوباره می‌گیرد و `form.data` را به‌روز می‌کند؛ اما چون coroutine پایتون به عقب برنمی‌گردد، متغیر محلی‌ای که از `ask()` قبلی گرفته‌اید دوباره مقداردهی نمی‌شود. برای خواندن مقادیری که ممکن است با Back تغییر کنند، از `form.data` استفاده کنید.
 
+### استفاده در UserBot (Pyrubi)
+
+همین `Conversation`، `DataForm` و `DataFormRunTime` در یوزربات هم قابل استفاده‌اند؛ پیاده‌سازی جداگانه‌ای برای فرم‌ها لازم نیست. در Pyrubi شناسهٔ مسیر مکالمه از `Message.object_guid` گرفته می‌شود، نه از شناسهٔ نویسنده. چون UserBot کیپد Bot API را ندارد، گزینهٔ `keypad` نادیده گرفته می‌شود و گزینه‌های `Choice` به‌صورت متن نمایش داده می‌شوند؛ کاربر پاسخ را تایپ می‌کند و اعتبارسنجی معمول فیلد همچنان اجرا می‌شود.
+
+```python
+import asyncio
+from fast_rub.pyrubi import (
+    Client, Conversation, DataForm, DataFormRunTime,
+    Text, Number, Choice,
+)
+
+user = Client("my_userbot")
+
+class ProfileForm(DataForm):
+    name: Text = Text("نامت را وارد کن:", min_len=2)
+    age: Number = Number("سنت را وارد کن:", min=1, max=120, keypad=True)
+    color: Choice = Choice("رنگ مورد علاقه؟", ["آبی", "سبز", "قرمز"])
+
+profile = Conversation("profile-form")
+
+@profile.entry_form(ProfileForm, commands=["/profile"])
+async def profile_done(message, data):
+    await message.reply(f"ثبت شد: {data}")
+
+user.add_conversation(profile)
+
+# روش کلاسیک Entry + State هم در UserBot در دسترس است.
+classic = Conversation("classic-example")
+
+@classic.entry(commands=["/classic"])
+async def classic_start(message, data):
+    await message.reply("اسمت چیه؟")
+    return "name"
+
+@classic.state("name")
+async def classic_name(message, data):
+    data["name"] = message.text
+    await message.reply(f"سلام {data['name']}!")
+    return Conversation.END
+
+user.add_conversation(classic)
+
+# فرم پویا را می‌توان از داخل یک message handler آغاز کرد.
+@user.on_message()
+async def dynamic_form(message):
+    if message.text != "/dynamic":
+        return
+    async with DataFormRunTime(message, allow_back=True) as form:
+        name = await form.ask("name", Text("نام؟"))
+        color = await form.ask("color", Choice("رنگ؟", ["آبی", "سبز"]))
+    await message.reply(f"{name}، رنگ انتخابی: {color}")
+
+asyncio.run(user.run())
+```
+
+نکته: در UserBot فقط `object_guid` برای مسیریابی مکالمه استفاده می‌شود؛ `author_guid` شناسهٔ نویسنده است و جایگزین شناسهٔ چت نیست. رفتار معمول Bot API و کیپدهای آن تغییری نمی‌کند.
+
 ---
 
 ## 💬 Conversation
@@ -988,7 +1045,6 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 
 | قابلیت / باگ |
 |---------|
-| DataForm & Classic Conversion & DataFormRunTime در یوزربات(پایروبی) |
 | Plug Hub |
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |

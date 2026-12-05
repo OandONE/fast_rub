@@ -1,10 +1,9 @@
 from collections.abc import Callable
-from ..types import Update
-from .client import Client
-from ..utils.filters import Filter
+from typing import Any
 from ..utils.utils import Utils
 
 import asyncio
+import inspect
 
 class Conversation:
     END = "__END__"
@@ -25,22 +24,57 @@ class Conversation:
         self.client = None
         self._form_config: dict = {}
     
-    def _set_timeout(self, chat_id: str):
-        if chat_id in self._user_timers:
-            self._user_timers[chat_id].cancel()
+    def _set_timeout(self, conversation_key: str):
+        if conversation_key in self._user_timers:
+            self._user_timers[conversation_key].cancel()
         
         async def _timeout():
             await asyncio.sleep(self.timeout)
-            if chat_id in self._user_states:
-                self._cleanup(chat_id)
+            if conversation_key in self._user_states:
+                self._cleanup(conversation_key)
         
-        self._user_timers[chat_id] = asyncio.create_task(_timeout())
+        self._user_timers[conversation_key] = asyncio.create_task(_timeout())
+
+    async def _reply_form_prompt(
+        self,
+        update: Any,
+        prompt: str,
+        keypad: list | None = None,
+        *,
+        on_time_keyboard: bool = True,
+        field_config: Any = None,
+    ):
+        """Send a form prompt using only features supported by this client
+
+        Pyrubi's Message.reply() has no keypad arguments. The field itself is
+        still usable there because Number and Choice values can be typed
+        """
+        if not getattr(self.client, "supports_keypad", True):
+            from .forms.fields import Choice
+            if isinstance(field_config, Choice):
+                options = field_config.options
+                if callable(options):
+                    options = options()
+                    if inspect.isawaitable(options):
+                        options = await options
+                if isinstance(options, (list, tuple)) and options:
+                    prompt = f"{prompt}\n\nگزینه‌ها: " + " | ".join(
+                        str(option) for option in options
+                    )
+                    if field_config.max_select > 1:
+                        prompt += "\nبرای انتخاب چند مورد، گزینه‌ها را با کاما جدا کنید."
+            return await update.reply(prompt)
+
+        kwargs = {"keypad": keypad}
+        if on_time_keyboard:
+            kwargs["on_time_keyboard"] = True
+        return await update.reply(prompt, **kwargs)
     
     def entry(
         self,
         commands: list | None = None,
         text: str | None = None,
-        filters: Filter | None = None
+        filters: Any | None = None
     ):
         """دکوراتور برای نقطه ورود مکالمه."""
         def decorator(func):
@@ -53,12 +87,12 @@ class Conversation:
             return func
         return decorator
     
-    async def _is_entry(self, update: Update) -> bool:
+    async def _is_entry(self, update: Any) -> bool:
         if not self._entry_filters:
             return False
         commands: list[str] | None = self._entry_filters.get("commands")
         text = self._entry_filters.get("text")
-        filters: Filter | None = self._entry_filters.get("filters")
+        filters: Any | None = self._entry_filters.get("filters")
 
         run_filter = await Utils.run_filter(filters, update)
         if filters and not run_filter:
@@ -87,44 +121,44 @@ class Conversation:
             return func
         return decorator
     
-    async def handle(self, update: Update, client: Client) -> bool:
-        chat_id = update.chat_id
+    async def handle(self, update: Any, client: Any) -> bool:
+        conversation_key = Utils.get_conversation_key(update)
         self.client = client
         
-        if chat_id not in self._user_states:
+        if conversation_key not in self._user_states:
             is_entry = await self._is_entry(update)
             if is_entry:
-                self._user_states[chat_id] = "__ENTRY__"
-                self._user_data[chat_id] = {}
-                self._set_timeout(chat_id)
+                self._user_states[conversation_key] = "__ENTRY__"
+                self._user_data[conversation_key] = {}
+                self._set_timeout(conversation_key)
             else:
                 return False
         
-        current_state = self._user_states.get(chat_id)
+        current_state = self._user_states.get(conversation_key)
 
         if current_state == "__ENTRY__":
             if self._entry_handler:
                 try:
-                    next_state = self._entry_handler(update, self._user_data.get(chat_id, {}))
+                    next_state = self._entry_handler(update, self._user_data.get(conversation_key, {}))
                     if asyncio.iscoroutine(next_state):
                         next_state = await next_state
                 except Exception as e:
                     import traceback
                     traceback.print_exc()
-                    self._cleanup(chat_id)
+                    self._cleanup(conversation_key)
                     return False
                 
                 if next_state == Conversation.END:
-                    self._cleanup(chat_id)
+                    self._cleanup(conversation_key)
                     return False
-                self._user_states[chat_id] = next_state
-                self._set_timeout(chat_id)
+                self._user_states[conversation_key] = next_state
+                self._set_timeout(conversation_key)
                 return True
         
         if current_state in self._states:
             handler = self._states[current_state]
             try:
-                result = handler(update, self._user_data.get(chat_id, {}))
+                result = handler(update, self._user_data.get(conversation_key, {}))
                 if asyncio.iscoroutine(result):
                     next_state = await result
                 else:
@@ -132,14 +166,14 @@ class Conversation:
             except Exception as e:
                 import traceback
                 traceback.print_exc()
-                self._cleanup(chat_id)
+                self._cleanup(conversation_key)
                 return False
             
             if next_state == Conversation.END:
-                self._cleanup(chat_id)
+                self._cleanup(conversation_key)
                 return False
-            self._user_states[chat_id] = next_state
-            self._set_timeout(chat_id)
+            self._user_states[conversation_key] = next_state
+            self._set_timeout(conversation_key)
             return True
         
         return False
@@ -190,7 +224,7 @@ class Conversation:
         form_class: type,
         commands: list[str] | None = None,
         text: str | None = None,
-        filters: Filter | None = None,
+        filters: Any | None = None,
         on_start: Callable | None = None,
         on_finish: Callable | None = None,
         on_cancel: Callable | None = None,
@@ -232,7 +266,7 @@ class Conversation:
                 "filters": filters
             }
 
-            async def form_entry(update: Update, data: dict):
+            async def form_entry(update: Any, data: dict):
                 """نقطهٔ ورود فرم - اولین فیلد رو می‌پرسه"""
                 config = self._form_config
                 
@@ -255,7 +289,9 @@ class Conversation:
                 prompt = field_config.prompt
                 keypad = self._build_field_keypad(field_config)
                 
-                await update.reply(prompt, keypad=keypad, on_time_keyboard=True)
+                await self._reply_form_prompt(
+                    update, prompt, keypad, field_config=field_config
+                )
                 
                 return f"__form_{field_name}"
             
@@ -266,10 +302,19 @@ class Conversation:
                 next_field_name = fields[i + 1][0] if not is_last else None
                 
                 def make_field_handler(idx: int, f_name: str, f_config, next_f_name: str | None, last: bool):
-                    async def field_handler(update: Update, data: dict):
+                    async def field_handler(update: Any, data: dict):
                         nonlocal next_f_name
                         config = self._form_config
-                        text = update.text
+                        text = getattr(update, "text", None)
+                        if text is None or text == "None":
+                            return f"__form_{f_name}"
+                        message_type = getattr(update, "message_type", None)
+                        if (
+                            hasattr(update, "object_guid")
+                            and message_type
+                            and str(message_type).lower() != "text"
+                        ):
+                            return f"__form_{f_name}"
 
                         if f_config.cancel_if and text:
                             try:
@@ -292,11 +337,19 @@ class Conversation:
                                         prev_name, prev_config = config["fields"][prev_idx]
                                         prompt = prev_config.prompt
                                         keypad = self._build_field_keypad(prev_config)
-                                        await update.reply(prompt, keypad=keypad)
+                                        await self._reply_form_prompt(
+                                            update, prompt, keypad,
+                                            on_time_keyboard=False,
+                                            field_config=prev_config,
+                                        )
                                         return f"__form_{prev_name}"
                                     prompt = f_config.prompt
                                     keypad = self._build_field_keypad(f_config)
-                                    await update.reply(prompt, keypad=keypad)
+                                    await self._reply_form_prompt(
+                                        update, prompt, keypad,
+                                        on_time_keyboard=False,
+                                        field_config=f_config,
+                                    )
                                     return f"__form_{f_name}"
                             except Exception:
                                 pass
@@ -314,11 +367,15 @@ class Conversation:
                                 prev_name, prev_config = config["fields"][prev_idx]
                                 prompt = prev_config.prompt
                                 keypad = self._build_field_keypad(prev_config)
-                                await update.reply(prompt, keypad=keypad, on_time_keyboard=True)
+                                await self._reply_form_prompt(
+                                    update, prompt, keypad, field_config=prev_config
+                                )
                                 return f"__form_{prev_name}"
                             prompt = f_config.prompt
                             keypad = self._build_field_keypad(f_config)
-                            await update.reply(prompt, keypad=keypad, on_time_keyboard=True)
+                            await self._reply_form_prompt(
+                                update, prompt, keypad, field_config=f_config
+                            )
                             return f"__form_{f_name}"
                         
                         if text == "/skip" and config["allow_skip"]:
@@ -332,7 +389,9 @@ class Conversation:
                             next_f_config = config["fields"][idx + 1][1]
                             prompt = next_f_config.prompt
                             keypad = self._build_field_keypad(next_f_config)
-                            await update.reply(prompt, keypad=keypad, on_time_keyboard=True)
+                            await self._reply_form_prompt(
+                                update, prompt, keypad, field_config=next_f_config
+                            )
                             return f"__form_{next_f_name}"
                         
                         if not text:
@@ -352,7 +411,11 @@ class Conversation:
                                     next_f_config = config["fields"][idx + 1][1]
                                     prompt = next_f_config.prompt
                                     keypad = self._build_field_keypad(next_f_config)
-                                    await update.reply(prompt, keypad=keypad)
+                                    await self._reply_form_prompt(
+                                        update, prompt, keypad,
+                                        on_time_keyboard=False,
+                                        field_config=next_f_config,
+                                    )
                                     return f"__form_{next_f_name}"
                             except Exception:
                                 pass
@@ -373,7 +436,11 @@ class Conversation:
                                     next_f_config = config["fields"][idx + 1][1]
                                     prompt = next_f_config.prompt
                                     keypad = self._build_field_keypad(next_f_config)
-                                    await update.reply(prompt, keypad=keypad)
+                                    await self._reply_form_prompt(
+                                        update, prompt, keypad,
+                                        on_time_keyboard=False,
+                                        field_config=next_f_config,
+                                    )
                                     return f"__form_{next_f_name}"
                             except Exception:
                                 pass
@@ -394,12 +461,15 @@ class Conversation:
                                     next_f_config = config["fields"][idx + 1][1]
                                     prompt = next_f_config.prompt
                                     keypad = self._build_field_keypad(next_f_config)
-                                    await update.reply(prompt, keypad=keypad)
+                                    await self._reply_form_prompt(
+                                        update, prompt, keypad, on_time_keyboard=False,
+                                        field_config=next_f_config,
+                                    )
                                     return f"__form_{next_f_name}"
                             except Exception:
                                 pass
                         
-                        validated = self._validate_field(f_config, text)
+                        validated = await self._validate_field(f_config, text)
                         if validated is False:
                             err_msg = getattr(f_config, 'invalid_answer', '❌ ورودی نامعتبر است')
                             await update.reply(err_msg)
@@ -426,7 +496,11 @@ class Conversation:
                                         prev_name, prev_config = config["fields"][prev_idx]
                                         prompt = prev_config.prompt
                                         keypad = self._build_field_keypad(prev_config)
-                                        await update.reply(prompt, keypad=keypad)
+                                        await self._reply_form_prompt(
+                                            update, prompt, keypad,
+                                            on_time_keyboard=False,
+                                            field_config=prev_config,
+                                        )
                                         return f"__form_{prev_name}"
                             except Exception:
                                 pass
@@ -492,7 +566,9 @@ class Conversation:
                         next_f_name, next_f_config = config["fields"][next_idx]
                         prompt = next_f_config.prompt
                         keypad = self._build_field_keypad(next_f_config)
-                        await update.reply(prompt, keypad=keypad, on_time_keyboard=True)
+                        await self._reply_form_prompt(
+                            update, prompt, keypad, field_config=next_f_config
+                        )
                         return f"__form_{next_f_name}"
                     
                     return field_handler
@@ -514,6 +590,8 @@ class Conversation:
 
     def _build_field_keypad(self, field_config) -> list | None:
         """ساختن کیبورد برای Number و Choice"""
+        if self.client is not None and not getattr(self.client, "supports_keypad", True):
+            return None
         from ..button import KeyPad
         
         if hasattr(field_config, 'keypad') and field_config.keypad:
@@ -557,14 +635,14 @@ class Conversation:
         return None
 
 
-    def _validate_field(self, field_config, value: str):
+    async def _validate_field(self, field_config, value: str):
         """اعتبارسنجی فیلد"""
         from .forms.fields import Text, Number, Choice
-        
+
         if hasattr(field_config, 'validator') and field_config.validator:
             result = field_config.validator(value)
-            if asyncio.iscoroutine(result):
-                pass
+            if inspect.isawaitable(result):
+                result = await result
             if not result:
                 return False
         
@@ -594,16 +672,23 @@ class Conversation:
             options = field_config.options
             if callable(options):
                 options = options()
-            if value in options:
-                return value
-            return False
+                if inspect.isawaitable(options):
+                    options = await options
+            if not options:
+                return False
+            if field_config.max_select <= 1:
+                return value if value in options else False
+            choices = [item.strip() for item in value.split(",") if item.strip()]
+            if not choices or any(item not in options for item in choices):
+                return False
+            return choices[:field_config.max_select]
         
         return value
 
-    def _cleanup(self, chat_id: str):
+    def _cleanup(self, conversation_key: str):
         """پاکسازی state کاربر بعد از تموم شدن مکالمه"""
-        self._user_states.pop(chat_id, None)
-        self._user_data.pop(chat_id, None)
+        self._user_states.pop(conversation_key, None)
+        self._user_data.pop(conversation_key, None)
 
 
 class ConversationManager:
@@ -625,13 +710,13 @@ class ConversationManager:
     
     async def handle(
         self,
-        update: Update,
-        client: Client
+        update: Any,
+        client: Any
     ) -> bool:
         """همه مکالمات رو چک می‌کنه، اولویت با اولین مکالمه فعال"""
-        chat_id = update.chat_id
+        conversation_key = Utils.get_conversation_key(update)
         for conv in self._conversations.values():
-            if chat_id in conv._user_states:
+            if conversation_key in conv._user_states:
                 return await conv.handle(update, client)
         for conv in self._conversations.values():
             if await conv._is_entry(update):

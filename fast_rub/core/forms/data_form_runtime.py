@@ -6,13 +6,11 @@ import asyncio
 import inspect
 import uuid
 from dataclasses import dataclass
-from typing import Any, Callable, TYPE_CHECKING
+from typing import Any, Callable
 
 from .data_form import DataForm
 from .fields import Choice, Number, Text
-
-if TYPE_CHECKING:
-    from ...types import Update
+from ...utils.utils import Utils
 
 
 class FormRuntimeError(Exception):
@@ -129,11 +127,11 @@ class _RuntimeConversation:
         self.name = f"__data_form_runtime_{uuid.uuid4().hex}"
         self._user_states: dict[str, str] = {}
 
-    async def _is_entry(self, update: "Update") -> bool:
+    async def _is_entry(self, update: Any) -> bool:
         return False
 
-    async def handle(self, update: "Update", client: Any) -> bool:
-        if update.chat_id != self.runtime.chat_id:
+    async def handle(self, update: Any, client: Any) -> bool:
+        if Utils.get_conversation_key(update) != self.runtime.conversation_key:
             return False
         await self.runtime._receive_update(update)
         # The update belongs to this active form even when it closes the form
@@ -161,7 +159,7 @@ class DataFormRunTime(DataForm):
 
     def __init__(
         self,
-        update: "Update",
+        update: Any,
         *,
         allow_back: bool | None = None,
         allow_skip: bool | None = None,
@@ -174,7 +172,7 @@ class DataFormRunTime(DataForm):
         initial_data: dict[str, Any] | None = None,
     ):
         self.update = update
-        self.chat_id = update.chat_id
+        self.conversation_key = Utils.get_conversation_key(update)
         self.allow_back = type(self).allow_back if allow_back is None else allow_back
         self.allow_skip = type(self).allow_skip if allow_skip is None else allow_skip
         self.timeout = timeout
@@ -210,6 +208,8 @@ class DataFormRunTime(DataForm):
         self._close_lock = asyncio.Lock()
         self._ask_lock = asyncio.Lock()
         self._last_error: BaseException | None = None
+        self._client = getattr(update, "_client", None) or getattr(update, "client", None)
+        self._supports_keypad = getattr(self._client, "supports_keypad", True)
 
     async def __aenter__(self) -> "DataFormRunTime":
         await self.start()
@@ -255,7 +255,7 @@ class DataFormRunTime(DataForm):
             if self._form_skipped:
                 return self
 
-            client = getattr(self.update, "_client", None)
+            client = self._client
             manager = getattr(client, "_conversation_manager", None)
             if manager is None:
                 self._started = False
@@ -265,14 +265,14 @@ class DataFormRunTime(DataForm):
             # updates from a different active conversation
             for conversation in manager._conversations.values():
                 active = getattr(conversation, "_user_states", {})
-                if self.chat_id in active:
+                if self.conversation_key in active:
                     self._started = False
                     raise RuntimeError(
                         "در این چت یک Conversation فعال وجود دارد؛ ابتدا آن را تمام یا لغو کنید"
                     )
 
             self._runtime_conversation = _RuntimeConversation(self)
-            self._runtime_conversation._user_states[self.chat_id] = "__runtime__"
+            self._runtime_conversation._user_states[self.conversation_key] = "__runtime__"
             manager.add(self._runtime_conversation)
             return self
 
@@ -287,11 +287,11 @@ class DataFormRunTime(DataForm):
                 self._pending_update.set_exception(FormClosed("فرم بسته شد"))
             self._pending_update = None
 
-            client = getattr(self.update, "_client", None)
+            client = self._client
             manager = getattr(client, "_conversation_manager", None)
             if manager is not None and self._runtime_conversation is not None:
                 manager.remove(self._runtime_conversation.name)
-                self._runtime_conversation._user_states.pop(self.chat_id, None)
+                self._runtime_conversation._user_states.pop(self.conversation_key, None)
 
     async def finish(self) -> dict[str, Any]:
         """Finish successfully, call on_finish(data), and close the session"""
@@ -377,11 +377,19 @@ class DataFormRunTime(DataForm):
         """Get a value from form.data, supporting dotted paths"""
         return self.data.get(path, default)
 
-    async def _receive_update(self, update: "Update") -> None:
+    async def _receive_update(self, update: Any) -> None:
         pending = self._pending_update
         if pending is None or pending.done():
             return
-        if update.text is None:
+        text = getattr(update, "text", None)
+        if text is None or text == "None":
+            return
+        message_type = getattr(update, "message_type", None)
+        if (
+            hasattr(update, "object_guid")
+            and message_type
+            and str(message_type).lower() != "text"
+        ):
             return
         pending.set_result(update)
 
@@ -512,11 +520,20 @@ class DataFormRunTime(DataForm):
         future = loop.create_future()
         self._pending_update = future
 
-        kwargs: dict[str, Any] = {"keypad": keypad}
-        if keypad:
-            kwargs["on_time_keyboard"] = True
+        kwargs: dict[str, Any] = {}
+        if self._supports_keypad:
+            # Keep the Bot API call shape unchanged, including keypad=None
+            kwargs["keypad"] = keypad
+            if keypad:
+                kwargs["on_time_keyboard"] = True
         try:
-            await self.update.reply(field_config.prompt, **kwargs)
+            prompt = field_config.prompt
+            if not self._supports_keypad and isinstance(field_config, Choice):
+                if options:
+                    prompt = f"{prompt}\n\nگزینه‌ها: " + " | ".join(options)
+                    if field_config.max_select > 1:
+                        prompt += "\nبرای انتخاب چند مورد، گزینه‌ها را با کاما جدا کنید."
+            await self.update.reply(prompt, **kwargs)
             field_timeout = getattr(field_config, "timeout", None)
             wait_timeout = field_timeout
             if self.timeout is not None:
@@ -601,6 +618,9 @@ class DataFormRunTime(DataForm):
         field_config: Text | Number | Choice,
         options: list[str] | None,
     ) -> list | None:
+        if not self._supports_keypad:
+            return None
+
         if isinstance(field_config, Number) and field_config.keypad:
             if field_config.min is None or field_config.max is None:
                 return None

@@ -224,6 +224,11 @@ class Client:
         self.session_data: dict = {}
         self._middleware_manager = MiddlewareManager(self)
         self._message_handlers: list[tuple[Callable[..., Any], Any]] = []
+        # Pyrubi conversations are scoped by Message.object_guid. This client
+        # does not support chat keypads, but text-based forms remain available.
+        from ...core.conversation import ConversationManager
+        self._conversation_manager = ConversationManager()
+        self.supports_keypad = False
 
         # Event and request hooks are initialized before start() so decorators
         # can safely be used with run_start=False and survive re-initialization.
@@ -964,6 +969,11 @@ class Client:
         def decorator(func: Callable[..., Any]):
             return self.add_handler(func=func, filters=filters)
         return decorator
+
+    def add_conversation(self, conversation: Any):
+        """Attach a shared Fast Rub Conversation to this UserBot client"""
+        self._conversation_manager.add(conversation)
+        return conversation
 
     def middleware(self, filters: list[Filter] | list[str] | Filter | None = None):
         """Register middleware that can process a message before its handlers."""

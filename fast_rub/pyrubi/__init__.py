@@ -24,6 +24,18 @@ if _missing:
 from ..core.config import BotConfig as PyrubiConfig
 from ..types.hotreload_config import HotReloadConfig
 from .client import Client
+from ..core.forms import (
+    DataForm,
+    DataFormRunTime,
+    DataFormRuntime,
+    Text,
+    Number,
+    Choice,
+    FormRuntimeError,
+    FormCancelled,
+    FormTimedOut,
+    FormClosed,
+)
 from .utils.antispam import (
     AntiSpam,
     AntiSpamRule,
@@ -33,6 +45,17 @@ from .utils.antispam import (
 
 __all__ = [
     "Client",
+    "Conversation",
+    "DataForm",
+    "DataFormRunTime",
+    "DataFormRuntime",
+    "Text",
+    "Number",
+    "Choice",
+    "FormRuntimeError",
+    "FormCancelled",
+    "FormTimedOut",
+    "FormClosed",
     "PyrubiConfig",
     "HotReloadConfig",
     "AntiSpam",
@@ -44,3 +67,13 @@ __all__ = [
 __version__ = "3.6.0-fork"
 __author__ = "seyyed mohamad hosein moosavi raja"
 __original_author__ = "Ali Ganji"
+
+
+def __getattr__(name: str):
+    # Keep Conversation lazy: core.client imports PyrubiClient while the
+    # fast_rub package is still initializing, so importing Conversation here
+    # would create a core.client <-> core.conversation cycle.
+    if name == "Conversation":
+        from ..core.conversation import Conversation
+        return Conversation
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

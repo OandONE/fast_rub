@@ -125,7 +125,7 @@ def _managed_action(
         to_chat_slot = next((slot for slot in tracked_slots if slot[0] == "to_chat_id"), None)
 
         @wraps(func)
-        async def wrapper(self: Client, *args: Any, **kwargs: Any) -> Any:
+        async def wrapper(self: "Client", *args: Any, **kwargs: Any) -> Any:
             # Keep the hot path lean. Only copy the call arguments when the caller
             # explicitly requests a Task, and disable the flag in that scheduled call.
             return_task = kwargs["return_task"] if "return_task" in kwargs else (

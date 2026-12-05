@@ -93,6 +93,14 @@ class Socket:
                 await self.client._process_on_error(e=e, update=msg_obj)
             if is_spam:
                 return
+
+        # Conversations and DataForm sessions get first chance to consume an
+        # incoming message, matching the Bot API update pipeline
+        conversation_manager = getattr(self.client, "_conversation_manager", None)
+        if conversation_manager is not None:
+            if await conversation_manager.handle(msg_obj, self.client):
+                return
+
         for handler, filters in self.handlers.items():
             msg_obj = Message(data, self.client)
             try:

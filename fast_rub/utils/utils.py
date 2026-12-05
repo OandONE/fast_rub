@@ -26,6 +26,26 @@ DATA_SUFFIXS = {
 
 class Utils:
     @staticmethod
+    def get_conversation_key(update: Any) -> str:
+        """Return the identifier used to route a conversation
+
+        Bot API updates are scoped by ``chat_id``. Pyrubi messages are scoped
+        by ``object_guid``. These identifiers are deliberately not mixed with
+        sender identifiers (``sender_id`` / ``author_guid``): a conversation
+        belongs to the destination chat, not to the author field
+        """
+        # Prefer Pyrubi's object_guid whenever it exists. Some wrappers may
+        # expose additional identifiers, but they must not replace the chat GUID.
+        key = getattr(update, "object_guid", None)
+        if key is None:
+            key = getattr(update, "chat_id", None)
+        if key is None:
+            raise AttributeError(
+                "Object must expose chat_id (Bot API) or object_guid (Pyrubi)"
+            )
+        return str(key)
+
+    @staticmethod
     def format_file(type_file: str | None = None) -> str | None:
         if type_file:
             for type_, pass_ in {
