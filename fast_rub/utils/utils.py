@@ -69,8 +69,8 @@ class Utils:
     @staticmethod
     def data_format(
         data: dict,
-        inline_keypad: list | KeyPad | None = None,
-        keypad: list | KeyPad | None = None,
+        inline_keypad: "list | KeyPad | None" = None,
+        keypad: "list | KeyPad | None" = None,
         resize_keyboard: bool | None = True,
         on_time_keyboard: bool | None = False,
         metadata: list | None = None,
