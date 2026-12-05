@@ -27,6 +27,7 @@ from typing import Literal
 from ...core.background import BackgroundManager
 from ...utils.text_parser import TextParser
 from ...utils.utils import Utils as UtilsFastRub
+from ...types.hotreload_config import HotReloadConfig
 from ...utils.request_filter import RequestFilter
 from ..types import Message
 from typing import Any, Awaitable, Callable, Optional, ParamSpec, TypeVar, Concatenate, overload, TYPE_CHECKING
@@ -974,7 +975,19 @@ class Client:
             )
         return decorator
 
-    async def run(self) -> None:
+    async def run(self, reload: bool | HotReloadConfig = False) -> None:
+        """Run the UserBot, optionally using FastRub's shared Hot Reload manager
+
+        When a Bot API client and a Pyrubi client run in the same application,
+        either client's ``run(reload=True)`` enables one process-wide watcher
+        """
+        # Import lazily to avoid coupling Pyrubi's import-time initialization to
+        # the core package (which also exposes PyrubiClient)
+        from ...core.hotreload import run_hot_reload_if_enabled
+
+        if await run_hot_reload_if_enabled(reload, logger=self.logger):
+            return
+
         if not self._is_started:
             await self.start()
         await self._api_run()

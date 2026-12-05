@@ -1436,18 +1436,26 @@ await msg.reply("انتخاب کنید:", inline_keypad=keypad.build())</script>
         <!-- Hot Reload -->
         <div class="section" id="hotreload">
             <h2>🔄 Hot Reload</h2>
-            <p>هر بار فایلی را ذخیره کنید، ربات خودکار ری‌استارت می‌شود.</p>
+            <p>هر بار فایل پایتون پروژه تغییر کند، برنامه به‌صورت خودکار راه‌اندازی مجدد می‌شود. Bot API و یوزربات Pyrubi از یک مدیر مشترک استفاده می‌کنند؛ در برنامه‌های ترکیبی فقط یک Watcher فعال می‌شود.</p>
             <div class="code-block-wrapper">
                 <div class="code-header">
                     <span class="code-lang">python</span>
                     <button class="copy-btn" data-code-target="code-hotreload">📋 کپی</button>
                 </div>
-                <pre class="language-python"><code class="language-python">await bot.run(reload=True)
+                <pre class="language-python"><code class="language-python"># فعال‌سازی روی هرکدام از کلاینت‌ها کافی است
+await asyncio.gather(
+    bot.run(reload=True),
+    userbot.run(),
+)
 
 # یا از CLI:
 # $ fastrub run --reload</code></pre>
             </div>
-            <script type="text/plain" id="code-hotreload">await bot.run(reload=True)
+            <script type="text/plain" id="code-hotreload"># فعال‌سازی روی هرکدام از کلاینت‌ها کافی است
+await asyncio.gather(
+    bot.run(reload=True),
+    userbot.run(),
+)
 
 # یا از CLI:
 # $ fastrub run --reload</script>

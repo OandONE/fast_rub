@@ -22,6 +22,7 @@ if _missing:
 
 
 from ..core.config import BotConfig as PyrubiConfig
+from ..types.hotreload_config import HotReloadConfig
 from .client import Client
 from .utils.antispam import (
     AntiSpam,
@@ -33,6 +34,7 @@ from .utils.antispam import (
 __all__ = [
     "Client",
     "PyrubiConfig",
+    "HotReloadConfig",
     "AntiSpam",
     "AntiSpamRule",
     "SpamViolation",

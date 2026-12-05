@@ -161,3 +161,95 @@ class HotReload:
 
         if cancelled:
             raise asyncio.CancelledError()
+
+
+# There is one application process, so all FastRub clients must share one
+# watcher.  In particular, a project may run both Bot API and Pyrubi clients
+_active_reload_task: asyncio.Task[None] | None = None
+_active_reload_loop: asyncio.AbstractEventLoop | None = None
+_active_reload_config: HotReloadConfig | None = None
+
+
+def _reload_requested(reload: bool | HotReloadConfig) -> tuple[bool, HotReloadConfig | None]:
+    config = reload if isinstance(reload, HotReloadConfig) else None
+    enabled = config.enabled if config is not None else bool(reload)
+
+    env_value = os.environ.get("FASTRUB_RELOAD", "").strip().lower()
+    if env_value in {"1", "true", "yes", "on"} or "--reload" in sys.argv:
+        enabled = True
+
+    return enabled, config
+
+
+async def run_hot_reload_if_enabled(
+    reload: bool | HotReloadConfig = False,
+    *,
+    logger: logging.Logger | None = None,
+) -> bool:
+    """
+    Start or join the process-wide Hot Reload supervisor
+
+    Returns True when the caller must not start its client in this process
+    Every client run method can call this function; concurrent Bot API and
+    Pyrubi clients then share a single watcher and a single child process
+    """
+    global _active_reload_task, _active_reload_loop, _active_reload_config
+
+    # The re-executed application must run clients normally, not spawn another
+    # supervisor.  This environment marker is shared by all client types
+    if os.environ.get("FASTRUB_RELOAD_CHILD"):
+        return False
+
+    enabled, requested_config = _reload_requested(reload)
+    loop = asyncio.get_running_loop()
+
+    # Give sibling run() coroutines from asyncio.gather/create_task one event
+    # loop turn to register the shared supervisor before this client starts
+    if not enabled:
+        await asyncio.sleep(0)
+
+    task = _active_reload_task
+    if task is not None and not task.done():
+        if _active_reload_loop is not loop:
+            raise RuntimeError(
+                "FastRub Hot Reload is already active in another event loop."
+            )
+        if enabled and requested_config is not None:
+            if requested_config != _active_reload_config and logger is not None:
+                logger.warning(
+                    "Hot Reload is already active; the first HotReloadConfig will be used."
+                )
+        await asyncio.shield(task)
+        return True
+
+    if not enabled:
+        return False
+
+    script_path = str(Path(sys.argv[0]).expanduser().resolve())
+    reloader = HotReload(logger=logger, config=requested_config)
+
+    async def supervise() -> None:
+        global _active_reload_task, _active_reload_loop, _active_reload_config
+        current_task = asyncio.current_task()
+        try:
+            await reloader.run_async(script_path)
+        finally:
+            # Clear only our own registration.  This also keeps cancellation or
+            # an exception from leaving the process-wide coordinator stuck
+            if _active_reload_task is current_task:
+                _active_reload_task = None
+                _active_reload_loop = None
+                _active_reload_config = None
+
+    task = loop.create_task(supervise(), name="fastrub-hot-reload")
+    _active_reload_task = task
+    _active_reload_loop = loop
+    _active_reload_config = requested_config
+
+    try:
+        await asyncio.shield(task)
+    except KeyboardInterrupt:
+        (logger or logging.getLogger("fast_rub.hotreload")).info(
+            "Hot Reload با Ctrl+C متوقف شد"
+        )
+    return True

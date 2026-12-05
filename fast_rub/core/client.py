@@ -21,7 +21,7 @@ from .middleware import MiddlewareManager
 from .plugins import PluginManager
 from .webhook_server import WebhookServer
 from .background import BackgroundManager
-from .hotreload import HotReload
+from .hotreload import run_hot_reload_if_enabled
 from .signals import SignalManager
 from .stats import StatsTracker
 from .scheduler import Scheduler
@@ -872,27 +872,7 @@ class Client:
     ):
         """اجرای کلاینت؛ برای Hot Reload می‌توان True یا HotReloadConfig داد"""
 
-        hotreload_config = reload if isinstance(reload, HotReloadConfig) else None
-        reload_enabled = (
-            hotreload_config.enabled
-            if hotreload_config is not None
-            else bool(reload)
-        )
-
-        if not reload_enabled and "--reload" in sys.argv:
-            reload_enabled = True
-            hotreload_config = None
-
-        if reload_enabled and not os.environ.get("FASTRUB_RELOAD_CHILD"):
-            script_path = str(Path(sys.argv[0]).resolve())
-            self._hotreload = HotReload(
-                logger=self.logger,
-                config=hotreload_config,
-            )
-            try:
-                await self._hotreload.run_async(script_path)
-            except KeyboardInterrupt:
-                self.logger.info("Hot Reload با Ctrl+C متوقف شد")
+        if await run_hot_reload_if_enabled(reload, logger=self.logger):
             return
 
         try:

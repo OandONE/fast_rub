@@ -470,14 +470,38 @@ await msg.reply("انتخاب کنید:", inline_keypad=keypad.build())
 
 ## 🔄 Hot Reload
 
-هر بار فایلی را ذخیره کنید، ربات خودکار ری‌استارت می‌شود.
+هر بار فایل پایتون پروژه تغییر کند، برنامه به‌صورت خودکار راه‌اندازی مجدد می‌شود. این قابلیت برای Bot API و یوزربات Pyrubi از یک مدیر مشترک استفاده می‌کند؛ بنابراین در برنامه‌ای که هر دو کلاینت را اجرا می‌کند، فقط یک Watcher و یک پردازهٔ فرزند ساخته می‌شود.
 
 ```python
+# Bot API
 await bot.run(reload=True)
 
-# یا از CLI:
+# UserBot (Pyrubi)
+await userbot.run(reload=True)
+
+# اجرای هم‌زمان هر دو؛ فعال‌کردن reload روی یکی از آن‌ها کافی است.
+await asyncio.gather(
+    bot.run(reload=True),
+    userbot.run(),
+)
+
+# یا از CLI برای فعال‌کردن آن در همهٔ کلاینت‌ها:
 # $ fastrub run --reload
 ```
+
+برای تنظیم مسیرها و رفتار Watcher می‌توانید از `HotReloadConfig` استفاده کنید:
+
+```python
+from fast_rub.types import HotReloadConfig
+
+reload_config = HotReloadConfig(
+    watch_paths=["."],
+    debounce=500,
+)
+await userbot.run(reload=reload_config)
+```
+
+همچنین می‌توان Hot Reload را برای تمام کلاینت‌های برنامه با متغیر محیطی `FASTRUB_RELOAD=1` فعال کرد.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -965,7 +989,6 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | قابلیت / باگ |
 |---------|
 | DataForm & Classic Conversion & DataFormRunTime در یوزربات(پایروبی) |
-| hotreload در یوزربات(پایروبی) |
 | Plug Hub |
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |
