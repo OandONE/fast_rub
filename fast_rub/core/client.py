@@ -9,7 +9,11 @@ from functools import wraps
 from inspect import signature, Parameter
 from pathlib import Path
 from collections import deque
-from typing import Any, Literal, TYPE_CHECKING
+from typing import (
+    Any, Literal, Awaitable,
+    Concatenate, ParamSpec, TypeVar,
+    cast, TYPE_CHECKING
+)
 from collections.abc import Callable
 from traceback import format_exc
 
@@ -99,14 +103,36 @@ def _taskable(func: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 
+_ManagedP = ParamSpec("_ManagedP")
+_ManagedR = TypeVar("_ManagedR")
+
 def _managed_action(
     *,
     channel: Literal["sending", "banning", "forwarding", "uploading", "editing", "deleting"],
     tracked: dict[str, str],
     hooks: dict[str, str] | None = None,
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Manage shared send lifecycle without per-call nested functions or helper chains."""
-    def decorate(func: Callable[..., Any]) -> Callable[..., Any]:
+) -> Callable[
+    [
+        Callable[
+            Concatenate["Client", _ManagedP],
+            Awaitable[_ManagedR],
+        ]
+    ],
+    Callable[
+        Concatenate["Client", _ManagedP],
+        Awaitable[_ManagedR],
+    ],
+]:
+    """Manage shared send lifecycle without per-call nested functions or helper chains"""
+    def decorate(
+        func: Callable[
+            Concatenate["Client", _ManagedP],
+            Awaitable[_ManagedR],
+        ]
+    ) -> Callable[
+        Concatenate["Client", _ManagedP],
+        Awaitable[_ManagedR],
+    ]:
         positions, defaults = _parameter_layout(func)
         return_position = positions.get("return_task")
         wait_position = positions.get("wait_send")
@@ -218,7 +244,13 @@ def _managed_action(
                 await self._trigger_after_send(result=result, **hook_values)
             return result
 
-        return wrapper
+        return cast(
+            Callable[
+                Concatenate["Client", _ManagedP],
+                Awaitable[_ManagedR],
+            ],
+            wrapper,
+        )
 
     return decorate
 if TYPE_CHECKING:
