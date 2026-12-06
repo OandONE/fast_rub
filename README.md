@@ -1049,6 +1049,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | پل با تلگرام - FastTel |
 | افزودن دستورات CLI |
 | pytest & pytest-asyncio |
+| ربات های آماده |
 | مهاجرت به httpx2 و تغییرات بزرگ برای نسخه 7 پایدار|
 
 > هر قابلیتی اضافه شود/مشکلی دیباگ شود از این رودمپ حذف خواهد شد.
