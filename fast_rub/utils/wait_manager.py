@@ -1,4 +1,5 @@
 from typing import Literal
+from collections import deque
 from collections.abc import Callable
 import time
 
@@ -49,7 +50,7 @@ class WaitManager:
 
         self.sleep_callback = sleep_callback
 
-        self._traffic: dict[str, dict[str, list[float]]] = {
+        self._traffic: dict[str, dict[str, deque[float]]] = {
             "sending": {},
             "banning": {},
             "forwarding": {},
@@ -70,7 +71,7 @@ class WaitManager:
 
         key = chat_id if (self.per_chat and chat_id) else "_global"
         if key not in self._traffic[channel]:
-            self._traffic[channel][key] = []
+            self._traffic[channel][key] = deque()
 
         n = count if count is not None else 1
         now = time.time()
@@ -83,11 +84,15 @@ class WaitManager:
         self.add_traffic(chat_id=chat_id)
 
     def _clean_old(self, channel: str, chat_id: str = "_global"):
-        if chat_id in self._traffic[channel]:
-            cutoff = time.time() - self.time_window
-            self._traffic[channel][chat_id] = [
-                t for t in self._traffic[channel][chat_id] if t > cutoff
-            ]
+        traffic = self._traffic[channel].get(chat_id)
+
+        if not traffic:
+            return
+
+        cutoff = time.time() - self.time_window
+
+        while traffic and traffic[0] <= cutoff:
+            traffic.popleft()
 
     def _get_channel_traffic(self, channel: str, chat_id: str | None = None) -> int:
         key = chat_id if (self.per_chat and chat_id) else "_global"
