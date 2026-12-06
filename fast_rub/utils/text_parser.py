@@ -1,5 +1,6 @@
 import re
 from typing import Any
+from bisect import bisect_left, bisect_right, insort_right
 
 
 def _build_utf16_prefix_lengths(text: str) -> list[int]:
@@ -75,13 +76,228 @@ def _allow_match(chosen: list[dict[str, Any]], candidate: dict[str, Any]) -> boo
     return True
 
 
-def _pick_matches_allowing_nested(matches: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    matches_sorted = sorted(matches, key=lambda m: (m['priority'], m['start']))
+class _MaxEndTree:
+    __slots__ = ("n", "size", "tree")
+
+    def __init__(self, n: int):
+        self.n = n
+
+        size = 1
+        while size < n:
+            size <<= 1
+
+        self.size = size
+        self.tree = [-1] * (size * 2)
+
+    def update_max(self, index: int, value: int):
+        tree = self.tree
+        pos = self.size + index
+
+        if value <= tree[pos]:
+            return
+
+        tree[pos] = value
+        pos >>= 1
+
+        while pos:
+            new_value = max(
+                tree[pos * 2],
+                tree[pos * 2 + 1]
+            )
+
+            if new_value == tree[pos]:
+                break
+
+            tree[pos] = new_value
+            pos >>= 1
+
+    def range_max(self, left: int, right: int) -> int:
+        if left >= right:
+            return -1
+
+        tree = self.tree
+        size = self.size
+
+        left += size
+        right += size
+
+        result = -1
+
+        while left < right:
+            if left & 1:
+                result = max(result, tree[left])
+                left += 1
+
+            if right & 1:
+                right -= 1
+                result = max(result, tree[right])
+
+            left >>= 1
+            right >>= 1
+
+        return result
+
+    def rightmost_gt(self, end: int, threshold: int) -> int:
+        """آخرین اندیس قبل از end که مقدار آن از threshold بیشتر است"""
+
+        if end <= 0:
+            return -1
+
+        tree = self.tree
+        size = self.size
+
+        left = size
+        right = size + end
+
+        while left < right:
+            if right & 1:
+                right -= 1
+
+                if tree[right] > threshold:
+                    node = right
+
+                    while node < size:
+                        right_child = (node << 1) | 1
+
+                        node = (
+                            right_child
+                            if tree[right_child] > threshold
+                            else node << 1
+                        )
+
+                    index = node - size
+                    return index if index < self.n else -1
+
+            if left & 1:
+                if tree[left] > threshold:
+                    node = left
+
+                    while node < size:
+                        right_child = (node << 1) | 1
+
+                        node = (
+                            right_child
+                            if tree[right_child] > threshold
+                            else node << 1
+                        )
+
+                    index = node - size
+                    return index if index < self.n else -1
+
+                left += 1
+
+            left >>= 1
+            right >>= 1
+
+        return -1
+
+
+class _MatchOverlapIndex:
+    __slots__ = ("starts", "ends_by_start", "tree")
+
+    def __init__(self, matches, chosen=()):
+        self.starts = sorted({
+            match["start"] for match in matches
+        })
+
+        self.ends_by_start = [
+            [] for _ in self.starts
+        ]
+
+        self.tree = _MaxEndTree(len(self.starts))
+
+        for match in chosen:
+            self.add(
+                match["start"],
+                match["end"]
+            )
+
+    def accepts(self, start: int, end: int) -> bool:
+        # Find the nearest previous start having an interval
+        # that reaches the new interval's start
+        prefix_end = bisect_left(self.starts, start)
+
+        index = self.tree.rightmost_gt(
+            prefix_end,
+            start
+        )
+
+        if index != -1:
+            ends = self.ends_by_start[index]
+            end_index = bisect_right(ends, start)
+
+            if (
+                end_index < len(ends)
+                and ends[end_index] < end
+            ):
+                return False
+
+        # Check intervals beginning inside the candidate
+        left = bisect_right(self.starts, start)
+        right = bisect_left(self.starts, end)
+
+        if self.tree.range_max(left, right) > end:
+            return False
+
+        return True
+
+    def add(self, start: int, end: int):
+        index = bisect_left(self.starts, start)
+
+        insort_right(
+            self.ends_by_start[index],
+            end
+        )
+
+        self.tree.update_max(index, end)
+
+def _pick_matches_allowing_nested(
+    matches: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+
+    if not matches:
+        return []
+
+    matches_sorted = sorted(
+        matches,
+        key=lambda m: (m["priority"], m["start"])
+    )
+
     chosen = []
-    for m in matches_sorted:
-        if _allow_match(chosen, m):
-            chosen.append(m)
-    chosen.sort(key=lambda m: m['start'])
+    overlap_index = None
+
+    # Avoid building an index for small messages
+    index_threshold = 48
+
+    for position, match in enumerate(matches_sorted, start=1):
+
+        start = match["start"]
+        end = match["end"]
+
+        if overlap_index is None:
+
+            # Keep the original algorithm for small inputs
+            if _allow_match(chosen, match):
+                chosen.append(match)
+
+                # Switch to the indexed algorithm only when
+                # enough intervals have actually been accepted
+                if (
+                    len(chosen) >= index_threshold
+                    and position < len(matches_sorted)
+                ):
+                    overlap_index = _MatchOverlapIndex(
+                        matches_sorted,
+                        chosen
+                    )
+
+        else:
+            if overlap_index.accepts(start, end):
+                chosen.append(match)
+                overlap_index.add(start, end)
+
+    chosen.sort(key=lambda m: m["start"])
+
     return chosen
 
 
