@@ -234,11 +234,20 @@ class Utils:
         """حذف فاصله‌های اضافی از اول، آخر هر خط، و خط‌های خالی انتهای متن"""
         if not text:
             return text
+
+        # Fast path for single-line text
+        if not any(
+            separator in text
+            for separator in "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        ):
+            return text.strip()
+
+        # Original multiline behavior
         text = text.lstrip()
         text = '\n'.join(line.rstrip() for line in text.splitlines())
         text = re.sub(r'(\n\s*)+$', '', text)
         return text
-    
+        
     trim_trailing_newlines = trim_text
 
     @staticmethod

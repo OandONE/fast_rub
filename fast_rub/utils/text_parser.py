@@ -90,6 +90,17 @@ class TextParser:
     def markdown(text: str) -> tuple[list[dict[str, Any]], str]:
         if not text:
             return [], ""
+        
+        if (
+            "`" not in text
+            and "[" not in text
+            and "|" not in text
+            and "*" not in text
+            and "~" not in text
+            and "_" not in text
+            and ">" not in text
+        ):
+            return [], text
 
         patterns = {
             "Pre": [r"```(?:[^\n]*\n)?([\s\S]*?)```"],
@@ -113,6 +124,9 @@ class TextParser:
         all_matches = _collect_matches(text, patterns, priority)
 
         chosen = _pick_matches_allowing_nested(all_matches)
+
+        if not chosen:
+            return [], text
 
         utf16_prefix = _build_utf16_prefix_lengths(text)
 
@@ -164,6 +178,9 @@ class TextParser:
     def html(text: str) -> tuple[list[dict[str, Any]], str]:
         if text is None:
             return [], ""
+        
+        if "<" not in text:
+            return [], text
 
         patterns = {
             "PreHTML": [r"<pre>([\s\S]*?)</pre>"],
@@ -192,6 +209,9 @@ class TextParser:
 
         all_matches = _collect_matches(text, patterns, priority)
         chosen = _pick_matches_allowing_nested(all_matches)
+
+        if not chosen:
+            return [], text
 
         utf16_prefix = _build_utf16_prefix_lengths(text)
 
