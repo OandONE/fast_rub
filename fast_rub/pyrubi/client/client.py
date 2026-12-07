@@ -184,7 +184,6 @@ class Client:
         time_out: int = 10,
         show_progress_bar: bool | None = None,
         max_retries: int = 5,
-        run_start: bool = True,
         main_parse_mode: Literal['Markdown', 'HTML', 'Null', None] = 'Null',
         cache: Cache | None = None,
         max_retries_upload: int | None = None,
@@ -231,7 +230,6 @@ class Client:
         self.supports_keypad = False
 
         # Event and request hooks are initialized before start() so decorators
-        # can safely be used with run_start=False and survive re-initialization.
         self._on_ready_handlers = []
         self._on_start_handlers = []
         self._on_run_handlers = []
@@ -262,8 +260,6 @@ class Client:
         if antispam is not None and (not hasattr(antispam, 'inspect')):
             raise TypeError("antispam باید نمونهای از fast_rub.pyrubi.AntiSpam باشد (نسخهٔ مخصوص یوزربات). برای یوزربات از 'from fast_rub.pyrubi import AntiSpam' استفاده کنید")
         self._loaded_plugins = []
-        if run_start:
-            asyncio.run(self.start())
 
     def _configure_logging(self) -> None:
         """Configure logging for this Pyrubi instance without touching root handlers"""
@@ -343,12 +339,7 @@ class Client:
         else:
             config_data = dict(config)
 
-        should_start: bool = config_data.pop("run_start", True)
-
-        client = cls(**config_data, run_start=False)
-
-        if should_start:
-            await client.start()
+        client = cls(**config_data)
 
         return client
 
