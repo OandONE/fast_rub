@@ -43,7 +43,7 @@ include = ["fast_rub", "fast_rub.*"]
 fast_rub = ["pyrightconfig.json"]
 
 [tool.setuptools.dynamic]
-version = {attr = "fast_rub.utils.version.v"}
+version = {attr = "fast_rub.version.v"}
 
 [project.optional-dependencies]
 pyrubi = ["pycryptodome", "websockets", "mutagen", "filetype"]
@@ -70,4 +70,4 @@ progress = ["tqdm<=4.69.1"]
 full = ["fastapi", "uvicorn", "flask", "watchfiles", "jdatetime", "pycryptodome", "websockets", "mutagen", "filetype", "aiortc", "pillow", "tqdm<=4.69.1"]
 
 [project.scripts]
-fastrub = "fast_rub.cli:main"
+fastrub = "fast_rub.utils.cli:main"

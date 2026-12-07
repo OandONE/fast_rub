@@ -2,7 +2,7 @@ from .core import Client, Robot, Bot, BotApi, BotApiClient, Conversation, Schedu
 from .core.mock import MockNetwork
 from .core.admin import AdminPanel
 from .utils import filters, inline_filters
-from .utils.version import v
+from .version import v
 from .utils import WaitManager
 from .utils.metadata import MetaData
 from .button.key_pad import KeyPad
