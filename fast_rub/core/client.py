@@ -340,9 +340,6 @@ class Client:
     save_offset_id: bool = True
         ذخیره شدن آفست آیدی در دیتابیس
     
-    run_start: bool = False
-        اجرا کردن متود start با asyncio.run - توصیه می شود متود start را در محیط کد خود اجرا کنید و این مقدار با نادرست 
-    
     wait_manager: Optional[WaitManager] = None
         مدیریت ایستادن بین ارسال درخواست ها
     
@@ -431,7 +428,6 @@ class Client:
         logger: logging.Logger | None = None,
         offset_id: str | None = None,
         save_offset_id: bool = True,
-        run_start: bool = False, # Remove in V7
         wait_manager: WaitManager | None = None,
         defult_wait: float | None = None,
         webhook: WebhookConfig | None = None,
@@ -541,8 +537,6 @@ class Client:
         else:
             self.logger = logging.getLogger("fast_rub")
         self.mock: MockNetwork = MockNetwork(client=self, logger=self.logger)
-        if run_start: # Remove in V7
-            asyncio.run(self.start())
 
     def _resolve_auto_failover_config(
         self,
