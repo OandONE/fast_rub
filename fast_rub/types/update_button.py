@@ -64,8 +64,8 @@ class UpdateButton:
     ):
         """send text / ارسال متن"""
         return await self._client.send_text(
-            text=text,
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
+            text=text,
             inline_keypad=inline_keypad,
             auto_delete=auto_delete,
             reply_to_message_id=reply_to_message_id,

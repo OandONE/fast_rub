@@ -584,8 +584,8 @@ class Update(BaseModels):
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
         """reply text / ریپلای متن"""
         return await self._client.send_text(
-            text=text,
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
+            text=text,
             reply_to_message_id=Utils.prefer_first(reply_to_message_id, self.new_message.message_id),
             inline_keypad=inline_keypad,
             auto_delete=auto_delete,

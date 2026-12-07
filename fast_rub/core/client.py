@@ -1480,8 +1480,8 @@ class Client:
     @_managed_action(channel='sending', tracked={'chat_id': 'chat_id'}, hooks={'chat_id': 'chat_id', 'text': 'text'})
     async def send_text(
         self,
-        text: str,
         chat_id: str,
+        text: str,
         inline_keypad: list | KeyPad | None = None,
         keypad: list | KeyPad | None = None,
         resize_keyboard: bool | None = True,
@@ -1648,8 +1648,8 @@ class Client:
             )
         elif not text is None:
             return await self.send_text(
-                text=text,
                 chat_id=chat_id,
+                text=text,
                 inline_keypad=inline_keypad,
                 disable_notification=disable_notification,
                 reply_to_message_id=reply_to_message_id,
@@ -2480,8 +2480,8 @@ class Client:
             
             if (not file_file_id) and _text:
                 return await self.send_text(
-                    text=_text,
                     chat_id=to_chat_id,
+                    text=_text,
                     auto_delete=auto_delete,
                     parse_mode=_parse_mode,
                     meta_data=_meta_data
