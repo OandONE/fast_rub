@@ -762,7 +762,6 @@ class Client:
                 max_retries=self.max_retries,
                 user_agent=self.user_agent,
                 proxy=self.proxy,
-                base_urls=self.base_urls,
                 ssl_verify=self.ssl_verify,
                 rate_limit=self.network_rate_limit,
             )

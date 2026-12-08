@@ -26,10 +26,6 @@ class Network:
         logger: logging.Logger | None = None,
         max_retries: int = 3, # Delete in V7 (Dynamc getting from client. Live)
         user_agent: str | None = None,
-        base_urls: list = [
-            "https://botapi.rubika.ir/",
-            # "https://messengerg2b1.iranlms.ir/"
-        ], # Delete in V7 (Dynamc getting from client. Live)
         proxy: str | None = None,
         rate_limit: int = 20,
         ssl_verify: bool = True
@@ -37,7 +33,6 @@ class Network:
         self.logger = logger or logging.getLogger("fast_rub.network")
         self.token = token
         self.user_agent = user_agent
-        self.base_urls = base_urls
         self.proxy = proxy
         self.max_retries = max_retries
 
