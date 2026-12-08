@@ -1065,7 +1065,7 @@ class Update(BaseModels):
         message_id: str | None = None
     ):
         """get message replyed / گرفتن پیام ریپلای شده"""
-        if not self.is_reply:
+        if not self.new_message.is_reply:
             return None
         msg = await self._client.get_message(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
