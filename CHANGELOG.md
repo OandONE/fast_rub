@@ -11,7 +11,7 @@
 - خذف ورودی run_start در کلاس کلاینت یوزربات(پایروبی)
 - حذف پراپرتی های منسوخ شده کلاس Update(Message)
 - حذف ورودی return_task در کلاس Client, Update(Message)
-- حذف ورودی max_retries_upload, max_retries_download در کلاس Network
+- حذف ورودی max_retries_upload, max_retries_download, max_retries در کلاس Network
 - تغییر ورودی get_befor به get_before در متود get_messages کلاس Client
 - حذف ورودی base_urls در کلاس Network
 

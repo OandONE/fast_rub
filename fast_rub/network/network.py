@@ -24,7 +24,6 @@ class Network:
         token: str, # Delete in V7 (Dynamc getting from client. Live)
         client: "Client",
         logger: logging.Logger | None = None,
-        max_retries: int = 3, # Delete in V7 (Dynamc getting from client. Live)
         user_agent: str | None = None,
         proxy: str | None = None,
         rate_limit: int = 20,
@@ -34,7 +33,6 @@ class Network:
         self.token = token
         self.user_agent = user_agent
         self.proxy = proxy
-        self.max_retries = max_retries
 
         self._client: httpx.AsyncClient | None = None
         self._client_lock = asyncio.Lock()
@@ -523,9 +521,9 @@ class Network:
                         return result["data"]
                     
                     if self._is_retryable_status(response.status_code):
-                        if attempt < self.max_retries:
+                        if attempt < self._core_client.max_retries:
                             wait_time = 2 ** (attempt - 1)
-                            self.logger.warning(f"خطای {response.status_code} - تلاش {attempt}/{self.max_retries}")
+                            self.logger.warning(f"خطای {response.status_code} - تلاش {attempt}/{self._core_client.max_retries}")
                             await asyncio.sleep(wait_time)
                             continue
                     

@@ -759,7 +759,6 @@ class Client:
                 token=self.token,
                 client=self,
                 logger=self.logger,
-                max_retries=self.max_retries,
                 user_agent=self.user_agent,
                 proxy=self.proxy,
                 ssl_verify=self.ssl_verify,
