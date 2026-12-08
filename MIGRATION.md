@@ -42,6 +42,28 @@ await bot.start()
 ```
 تغییر بدهید
 
+### حذف ورودی return_task
+
+ورودی return_task در نسخه 7 حذف شده و نیاز واقعی را براورده نمیکرد
+نتیجه:
+- کنترل بهتر روی خروجی
+- تایپ هینت دقیق در خروجی ها
+
+**نسخه 6:**
+```python
+task = await bot.send_text("chat_id", "text", return_task=True)
+```
+
+**نسخه 7:**
+```python
+task = asyncio.create_task(
+    bot.send_text("chat_id", "text")
+)
+```
+
+**نحوه مهاجرت:**
+در پروژه جستجو کنید return_task و با توجه به تغییر بالا کد خود را تغییر دهید
+
 ---
 
 ## مسیر فایل ها
@@ -178,6 +200,28 @@ async def handler(msg):
     if msg.new_message.is_reply:
         print(msg.new_message.reply_to_message_id)
 ```
+
+### حذف ورودی return_task
+
+ورودی return_task در نسخه 7 حذف شده و نیاز واقعی را براورده نمیکرد
+نتیجه:
+- کنترل بهتر روی خروجی
+- تایپ هینت دقیق در خروجی ها
+
+**نسخه 6:**
+```python
+task = await msg.reply("text", return_task=True)
+```
+
+**نسخه 7:**
+```python
+task = asyncio.create_task(
+    msg.reply("text")
+)
+```
+
+**نحوه مهاجرت:**
+در پروژه جستجو کنید return_task و با توجه به تغییر بالا کد خود را تغییر دهید
 
 ---
 
