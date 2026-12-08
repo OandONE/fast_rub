@@ -1226,7 +1226,7 @@ class Client:
         chat_id: str,
         user_id: str,
         wait_send: float | None = None,
-    ) -> props | asyncio.Task[props]:
+    ) -> props:
         """ban member in chat / بن کردن کاربر در چت"""
         self.logger.info("در حال استفاده از متئد ban_chat_member")
         
@@ -1243,7 +1243,7 @@ class Client:
         chat_id: str,
         user_id: str,
         wait_send: float | None = None,
-    ) -> props | asyncio.Task[props]:
+    ) -> props:
         """un ban member in chat / آنبن کردن کاربر در چت"""
         self.logger.info("در حال استفاده از متئد unban_chat_member")
 
@@ -1360,7 +1360,7 @@ class Client:
         self,
         id_file: str,
         wait_send: float | None = None,
-    ) -> str | asyncio.Task[str]:
+    ) -> str:
         """get download url file / گرفتن آدرس دانلود فایل"""
         self.logger.debug("get_download_file_url called")
         if self.wait_manager and self.wait_manager.track_after_send:
@@ -1401,7 +1401,7 @@ class Client:
         show_progress: bool = False,
         wait_send: float | None = None,
         max_retries: int | None = None,
-    ) -> None | asyncio.Task[None]:
+    ) -> None:
         """download file / دانلود فایل"""
         self.logger.debug("download_file called")
         if self.wait_manager and self.wait_manager.track_after_send:
@@ -1435,7 +1435,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending text to chat id"""
         self.logger.debug("send_text called")
         
@@ -1501,7 +1501,7 @@ class Client:
         first_name: str | None = None,
         last_name: str | None = None,
         phone_number: str | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """send message / ارسال پیام"""
         if file_id:
             return await self.send_file_by_file_id(
@@ -1614,7 +1614,7 @@ class Client:
         reply_to_message_id: str | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending poll to chat id / ارسال نظرسنجی به یک چت آیدی"""
         self.logger.debug("send_poll called")
 
@@ -1652,7 +1652,7 @@ class Client:
         chat_keypad_type: str | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending location to chat id / ارسال لوکیشن(موقعیت مکانی) به یک چت آیدی"""
         self.logger.debug("send_location called")
 
@@ -1687,7 +1687,7 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending contact to chat id / ارسال مخاطب به یک چت آیدی"""
         self.logger.debug("send_contact called")
 
@@ -1719,7 +1719,7 @@ class Client:
         disable_notification : bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """forwarding message to chat id / فوروارد پیام به یک چت آیدی"""
         self.logger.debug("forward_message called")
 
@@ -1745,7 +1745,7 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> list[msg_update] | list[asyncio.Task[msg_update]]:
+    ) -> list[msg_update]:
         """forwarding messages to chat id / فوروارد چند پیام به یک چت آیدی"""
         tasks: list = [
             self.forward_message(
@@ -1776,7 +1776,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """editing message text / ویرایش متن پیام"""
         self.logger.debug("edit_message_text called")
 
@@ -1852,7 +1852,7 @@ class Client:
         chat_id: str,
         message_id: str,
         wait_send: float | None = None,
-    ) -> props | asyncio.Task[props]:
+    ) -> props:
         """delete message / پاکسازی(حذف) یک پیام"""
         self.logger.debug("delete_message called")
 
@@ -1925,7 +1925,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending file by file id / ارسال فایل با آیدی فایل"""
         self.logger.debug("send_file_by_id called")
 
@@ -1990,7 +1990,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending file with types ['File', 'Image', 'Voice', 'Music', 'Gif' , 'Video'] / ارسال فایل با نوع های فایل و عکس و پیغام صوتی و موزیک و گیف و ویدیو"""
         self.logger.debug("base_send_file called")
 
@@ -2067,7 +2067,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         "ارسال فایل / send file"
         self.logger.debug("send_file called")
         result = await self.base_send_file(
@@ -2115,7 +2115,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending image / ارسال تصویر"""
         self.logger.debug("send_image called")
         result = await self.base_send_file(
@@ -2164,7 +2164,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending video / ارسال ویدیو"""
         self.logger.debug("send_video called")
         result = await self.base_send_file(
@@ -2210,7 +2210,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending voice / ارسال ویس"""
         self.logger.debug("send_voice called")
         result = await self.base_send_file(
@@ -2256,7 +2256,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending music / ارسال موزیک"""
         self.logger.debug("send_music called")
         result = await self.base_send_file(
@@ -2302,7 +2302,7 @@ class Client:
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending gif / ارسال گیف"""
         self.logger.debug("send_gif called")
         result = await self.base_send_file(
@@ -2337,7 +2337,7 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """sending sticker by id / ارسال استیکر با آیدی"""
         self.logger.debug("send_stiker called")
         
@@ -2368,7 +2368,7 @@ class Client:
         context: dict | None = None,
         auto_escape: bool = True,
         max_retries: int | None = None,
-    ) -> msg_update | asyncio.Task[msg_update]:
+    ) -> msg_update:
         """re send message / ارسال مجدد پیام"""
         self.logger.debug("resend_message called")
         
