@@ -82,6 +82,23 @@ messages = await bot.get_messages("chat_id", "message_id", get_before=10)
 
 در کد خود متود get_messages را جستجو کنید و در صورتی که ورودی get_befor استفاده کردید آن را با get_before جایگزین کنید
 
+### حذف ورودی cache_max_size, cache_ttl
+
+این ورودی ها در پارامتر init غیر ضروری بودند و ورودی ها را شلوغ میکردند
+
+**راهنما مهاجرت:**
+
+برای مهاجرت در صورتی که از این دو ورودی به جای ورودی cache استفاده کرده اید میتوانید با این مثال تغییر دهید پروژه خود را :
+
+```python3
+from fast_rub.utils imoprt Cache
+
+cache = Cache(
+    ttl=300.0
+    max_size=100
+)
+```
+
 ---
 
 ## مسیر فایل ها

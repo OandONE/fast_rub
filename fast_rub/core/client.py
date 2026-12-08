@@ -316,12 +316,6 @@ class Client:
     cache: Cache | None = None
         کلاس کش برای مدیریت کش
     
-    cache_max_size: int | None
-        حداکثر مقدار کش
-
-    cache_ttl: float | None
-        ttl کش
-    
     max_retries_upload: int | None
         حداکثر تلاش برای آپلود فایل
     
@@ -386,8 +380,6 @@ class Client:
         poll_interval: float = 0.0,
         ssl_verify: bool = True,
         cache: Cache | None = None,
-        cache_max_size: int | None = None, # Remove in V7
-        cache_ttl: float | None = None, # Remove in V7
         max_retries_upload: int | None = None,
         max_retries_download: int | None = None,
         config: BotConfig | None = None,
@@ -425,8 +417,6 @@ class Client:
         from .conversation import ConversationManager
         self._conversation_manager = ConversationManager()
         self._cache = cache
-        self._cache_max_size = cache_max_size
-        self._cache_ttl = cache_ttl
         self.webhook = webhook
         self.auto_failover = auto_failover
         self._auto_failover_defaults = {
@@ -774,11 +764,6 @@ class Client:
         self._background = BackgroundManager(self.logger)
         if self._cache is not None:
             self.cache = self._cache
-        elif self._cache_ttl or self._cache_max_size:
-            self.cache = Cache(
-                ttl=self._cache_ttl,
-                max_size=self._cache_max_size
-            )
         else:
             self.cache = None
         self._is_live = False

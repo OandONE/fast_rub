@@ -15,6 +15,7 @@
 - تغییر ورودی get_befor به get_before در متود get_messages کلاس Client
 - حذف ورودی base_urls در کلاس Network
 - حذف ورودی token در کلاس Network
+- حذف ورودی cache_max_size, cache_ttl در کلاس Client
 
 ### راهنمای مهاجرت
 برای مشاهده تغییرات ناسازگار و نحوه انتقال پروژه از نسخه ۶ به ۷، به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
