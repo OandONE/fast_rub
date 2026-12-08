@@ -756,7 +756,6 @@ class Client:
             self.network = self.mock
         else:
             self.network = Network(
-                token=self.token,
                 client=self,
                 logger=self.logger,
                 user_agent=self.user_agent,

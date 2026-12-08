@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 class Network:
     def __init__(
         self,
-        token: str, # Delete in V7 (Dynamc getting from client. Live)
         client: "Client",
         logger: logging.Logger | None = None,
         user_agent: str | None = None,
@@ -30,7 +29,6 @@ class Network:
         ssl_verify: bool = True
     ):
         self.logger = logger or logging.getLogger("fast_rub.network")
-        self.token = token
         self.user_agent = user_agent
         self.proxy = proxy
 
