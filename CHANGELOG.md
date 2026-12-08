@@ -17,6 +17,7 @@
 - حذف ورودی token در کلاس Network
 - حذف ورودی cache_max_size, cache_ttl در کلاس Client
 - تغییر مسیر فایل background.py, admin.py, dashboard.py, scheduler.py از core به utils
+- حذف دایرکتوری type/ منسوخ شده
 
 ### راهنمای مهاجرت
 برای مشاهده تغییرات ناسازگار و نحوه انتقال پروژه از نسخه ۶ به ۷، به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
