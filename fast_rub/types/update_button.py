@@ -57,7 +57,6 @@ class UpdateButton:
         parse_mode: Literal['Markdown', 'HTML', None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         chat_id: str | None = None
@@ -76,7 +75,6 @@ class UpdateButton:
             meta_data=meta_data,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -93,7 +91,6 @@ class UpdateButton:
         parse_mode: Literal["Markdown","HTML",None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -154,7 +151,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -242,7 +238,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -266,7 +261,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -288,7 +282,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -311,7 +304,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -333,7 +325,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -356,7 +347,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -378,7 +368,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -401,7 +390,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -423,7 +411,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -446,7 +433,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -468,7 +454,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -491,7 +476,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -513,7 +497,6 @@ class UpdateButton:
         chat_id: str | None = None,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         disable_notification: bool = False,
@@ -536,7 +519,6 @@ class UpdateButton:
             chunk_size=chunk_size,
             disable_notification=disable_notification,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )

@@ -504,7 +504,6 @@ class Update(BaseModels):
         parse_mode: Literal['Markdown', 'HTML', None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         # file
@@ -564,7 +563,6 @@ class Update(BaseModels):
             phone_number=phone_number,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -580,7 +578,6 @@ class Update(BaseModels):
         parse_mode: Literal['Markdown', 'HTML', None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None,
         context: dict | None = None,
@@ -599,7 +596,6 @@ class Update(BaseModels):
             resize_keyboard=resize_keyboard,
             meta_data=meta_data,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -615,7 +611,6 @@ class Update(BaseModels):
         hint: str | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
@@ -632,7 +627,6 @@ class Update(BaseModels):
             auto_delete=auto_delete,
             reply_to_message_id=Utils.prefer_first(reply_to_message_id, self.new_message.message_id),
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def reply_contact(
@@ -643,7 +637,6 @@ class Update(BaseModels):
         auto_delete: int | None = None,
         inline_keypad: list | KeyPad | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
@@ -657,7 +650,6 @@ class Update(BaseModels):
             auto_delete=auto_delete,
             inline_keypad=inline_keypad,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def reply_location(
@@ -666,7 +658,6 @@ class Update(BaseModels):
         longitude: str,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
@@ -678,7 +669,6 @@ class Update(BaseModels):
             reply_to_message_id=Utils.prefer_first(reply_to_message_id, self.new_message.message_id),
             auto_delete=auto_delete,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def reply_file(
@@ -697,7 +687,6 @@ class Update(BaseModels):
         on_time_keyboard: bool | None = False,
         show_progress: bool = False,
         wait_send: float | None = None,
-        return_task: bool = False,
         chunk_size: int = 1024 * 1024,
         context: dict | None = None,
         auto_escape: bool = True,
@@ -723,7 +712,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -746,7 +734,6 @@ class Update(BaseModels):
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         chat_id: str | None = None,
@@ -770,7 +757,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -791,7 +777,6 @@ class Update(BaseModels):
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         chat_id: str | None = None,
@@ -815,7 +800,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -839,7 +823,6 @@ class Update(BaseModels):
         wait_send: float | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-        return_task: bool = False,
         reply_to_message_id: str | None = None
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
         """reply voice / رپیلای موزیک"""
@@ -860,7 +843,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -881,7 +863,6 @@ class Update(BaseModels):
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         chat_id: str | None = None,
@@ -905,7 +886,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -926,7 +906,6 @@ class Update(BaseModels):
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
         chat_id: str | None = None,
@@ -950,7 +929,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -960,7 +938,6 @@ class Update(BaseModels):
         to_chat_id: str,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
         from_chat_id: str | None = None,
         message_id: str | None = None
     ) -> Union['msg_update', asyncio.Task['msg_update']]:
@@ -971,7 +948,6 @@ class Update(BaseModels):
             to_chat_id=to_chat_id,
             auto_delete=auto_delete,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def download(
@@ -980,7 +956,6 @@ class Update(BaseModels):
         file_id: str | None = None,
         show_progress: bool = False,
         wait_send: float | None = None,
-        return_task: bool = False,
     ) -> None:
         """download / دانلود"""
         final_id = file_id or self.new_message.file.file_id
@@ -991,14 +966,12 @@ class Update(BaseModels):
             path=path,
             show_progress=show_progress,
             wait_send=wait_send,
-            return_task=return_task
         )
     
     async def get_download_file_url(
         self,
         file_id: str | None = None,
         wait_send: float | None = None,
-        return_task: bool = False,
     ) -> str | None | asyncio.Task[str | None]:
         """getting url download file / گرفتن لینک دانلود فایل"""
         final_id = file_id or self.new_message.file.file_id
@@ -1007,13 +980,11 @@ class Update(BaseModels):
         return await self._client.get_download_file_url(
             id_file=final_id,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def delete(
         self,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         message_id: str | None = None
     ) -> props | asyncio.Task[props]:
@@ -1022,13 +993,11 @@ class Update(BaseModels):
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
             message_id=Utils.prefer_first(message_id, self.new_message.message_id),
             wait_send=wait_send,
-            return_task=return_task
         )
     
     async def ban(
         self,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         user_id: str | None = None
     ):
@@ -1037,13 +1006,11 @@ class Update(BaseModels):
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
             user_id=Utils.prefer_first(user_id, self.new_message.sender_id),
             wait_send=wait_send,
-            return_task=return_task
         )
     
     async def unban(
         self,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
         user_id: str | None = None
     ):
@@ -1052,13 +1019,11 @@ class Update(BaseModels):
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
             user_id=Utils.prefer_first(user_id, self.new_message.sender_id),
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def ban_reply(
         self,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None,
     ):
         if not self.new_message.reply_to_message_id:
@@ -1073,13 +1038,11 @@ class Update(BaseModels):
             chat_id=self.chat_id,
             user_id=msg.new_message.sender_id,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def unban_reply(
         self,
         wait_send: float | None = None,
-        return_task: bool = False,
         chat_id: str | None = None
     ):
         if not self.new_message.reply_to_message_id:
@@ -1094,7 +1057,6 @@ class Update(BaseModels):
             chat_id=self.chat_id,
             user_id=msg.new_message.sender_id,
             wait_send=wait_send,
-            return_task=return_task
         )
 
     async def get_reply(
@@ -1121,7 +1083,6 @@ class Update(BaseModels):
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False,
         context: dict | None = None,
         auto_escape: bool = True,
     ):
@@ -1137,7 +1098,6 @@ class Update(BaseModels):
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )

@@ -76,32 +76,6 @@ def _parameter_layout(func: Callable[..., Any]) -> tuple[dict[str, int], dict[st
     return positions, defaults
 
 
-def _taskable(func: Callable[..., Any]) -> Callable[..., Any]:
-    """Return an asyncio.Task when requested; otherwise execute the coroutine normally."""
-    positions, defaults = _parameter_layout(func)
-    return_position = positions.get("return_task")
-
-    @wraps(func)
-    async def wrapper(self, *args: Any, **kwargs: Any) -> Any:
-        return_task = kwargs["return_task"] if "return_task" in kwargs else (
-            args[return_position] if return_position is not None and return_position < len(args)
-            else defaults.get("return_task", False)
-        )
-        if return_task:
-            if "return_task" in kwargs:
-                task_kwargs = dict(kwargs)
-                task_kwargs["return_task"] = False
-                return asyncio.create_task(wrapper(self, *args, **task_kwargs))
-            if return_position is not None and return_position < len(args):
-                task_args = args[:return_position] + (False,) + args[return_position + 1:]
-                return asyncio.create_task(wrapper(self, *task_args, **kwargs))
-            task_kwargs = dict(kwargs)
-            task_kwargs["return_task"] = False
-            return asyncio.create_task(wrapper(self, *args, **task_kwargs))
-        return await func(self, *args, **kwargs)
-
-    return wrapper
-
 
 _ManagedP = ParamSpec("_ManagedP")
 _ManagedR = TypeVar("_ManagedR")
@@ -134,7 +108,6 @@ def _managed_action(
         Awaitable[_ManagedR],
     ]:
         positions, defaults = _parameter_layout(func)
-        return_position = positions.get("return_task")
         wait_position = positions.get("wait_send")
         wait_default = defaults.get("wait_send")
 
@@ -152,24 +125,6 @@ def _managed_action(
 
         @wraps(func)
         async def wrapper(self: "Client", *args: Any, **kwargs: Any) -> Any:
-            # Keep the hot path lean. Only copy the call arguments when the caller
-            # explicitly requests a Task, and disable the flag in that scheduled call.
-            return_task = kwargs["return_task"] if "return_task" in kwargs else (
-                args[return_position] if return_position is not None and return_position < len(args)
-                else defaults.get("return_task", False)
-            )
-            if return_task:
-                if "return_task" in kwargs:
-                    task_kwargs = dict(kwargs)
-                    task_kwargs["return_task"] = False
-                    return asyncio.create_task(wrapper(self, *args, **task_kwargs))
-                if return_position is not None and return_position < len(args):
-                    task_args = args[:return_position] + (False,) + args[return_position + 1:]
-                    return asyncio.create_task(wrapper(self, *task_args, **kwargs))
-                task_kwargs = dict(kwargs)
-                task_kwargs["return_task"] = False
-                return asyncio.create_task(wrapper(self, *args, **task_kwargs))
-
             # Resolve argument values from cached parameter slots, without binding a
             # Signature or constructing a full argument dictionary on every call.
             hook_values = None
@@ -1271,7 +1226,6 @@ class Client:
         chat_id: str,
         user_id: str,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> props | asyncio.Task[props]:
         """ban member in chat / بن کردن کاربر در چت"""
         self.logger.info("در حال استفاده از متئد ban_chat_member")
@@ -1289,7 +1243,6 @@ class Client:
         chat_id: str,
         user_id: str,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> props | asyncio.Task[props]:
         """un ban member in chat / آنبن کردن کاربر در چت"""
         self.logger.info("در حال استفاده از متئد unban_chat_member")
@@ -1375,7 +1328,6 @@ class Client:
         name_file: str = "bot_avatar.jpg",
         show_progress: bool = False,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         max_retries: int | None = None
     ) -> bool:
         self.logger.debug("download_me_profile called")
@@ -1387,7 +1339,6 @@ class Client:
                 path=name_file,
                 show_progress=show_progress,
                 wait_send=wait_send,
-                return_task=return_task,
                 max_retries=max_retries,
             )
             self.logger.info("پروفایل ربات دانلود شد")
@@ -1404,13 +1355,11 @@ class Client:
         result = await self.network.send_request("getFile", {"file_id": id_file})
         return props(result)
 
-    
-    @_taskable
+
     async def get_download_file_url(
         self,
         id_file: str,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> str | asyncio.Task[str]:
         """get download url file / گرفتن آدرس دانلود فایل"""
         self.logger.debug("get_download_file_url called")
@@ -1444,15 +1393,13 @@ class Client:
         else:
             self.logger.error("خطا در دانلود فایل !")
 
-    
-    @_taskable
+
     async def download_file(
         self,
         id_file: str ,
         path: str = "file",
         show_progress: bool = False,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         max_retries: int | None = None,
     ) -> None | asyncio.Task[None]:
         """download file / دانلود فایل"""
@@ -1486,7 +1433,6 @@ class Client:
         parse_mode: Literal["Markdown", "HTML", None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -1531,7 +1477,6 @@ class Client:
         parse_mode: Literal["Markdown", "HTML", None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
         # file
@@ -1573,7 +1518,6 @@ class Client:
                 resize_keyboard=resize_keyboard,
                 on_time_keyboard=on_time_keyboard,
                 wait_send=wait_send,
-                return_task=return_task,
                 context=context,
                 auto_escape=auto_escape,
             )
@@ -1596,7 +1540,6 @@ class Client:
                 show_progress=show_progress,
                 chunk_size=chunk_size,
                 wait_send=wait_send,
-                return_task=return_task,
                 context=context,
                 auto_escape=auto_escape,
             )
@@ -1614,7 +1557,6 @@ class Client:
                 reply_to_message_id=reply_to_message_id,
                 disable_notification=disable_notification,
                 wait_send=wait_send,
-                return_task=return_task
             )
         elif (not latitude is None) and (not longitude is None):
             return await self.send_location(
@@ -1625,7 +1567,6 @@ class Client:
                 reply_to_message_id=reply_to_message_id,
                 auto_delete=auto_delete,
                 wait_send=wait_send,
-                return_task=return_task
             )
         elif first_name and last_name and phone_number:
             return await self.send_contact(
@@ -1638,7 +1579,6 @@ class Client:
                 auto_delete=auto_delete,
                 inline_keypad=inline_keypad,
                 wait_send=wait_send,
-                return_task=return_task
             )
         elif not text is None:
             return await self.send_text(
@@ -1654,7 +1594,6 @@ class Client:
                 resize_keyboard=resize_keyboard,
                 meta_data=meta_data,
                 wait_send=wait_send,
-                return_task=return_task,
                 context=context,
                 auto_escape=auto_escape,
             )
@@ -1675,7 +1614,6 @@ class Client:
         reply_to_message_id: str | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> msg_update | asyncio.Task[msg_update]:
         """sending poll to chat id / ارسال نظرسنجی به یک چت آیدی"""
         self.logger.debug("send_poll called")
@@ -1714,7 +1652,6 @@ class Client:
         chat_keypad_type: str | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> msg_update | asyncio.Task[msg_update]:
         """sending location to chat id / ارسال لوکیشن(موقعیت مکانی) به یک چت آیدی"""
         self.logger.debug("send_location called")
@@ -1750,7 +1687,6 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> msg_update | asyncio.Task[msg_update]:
         """sending contact to chat id / ارسال مخاطب به یک چت آیدی"""
         self.logger.debug("send_contact called")
@@ -1783,7 +1719,6 @@ class Client:
         disable_notification : bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> msg_update | asyncio.Task[msg_update]:
         """forwarding message to chat id / فوروارد پیام به یک چت آیدی"""
         self.logger.debug("forward_message called")
@@ -1810,7 +1745,6 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> list[msg_update] | list[asyncio.Task[msg_update]]:
         """forwarding messages to chat id / فوروارد چند پیام به یک چت آیدی"""
         tasks: list = [
@@ -1821,7 +1755,6 @@ class Client:
                 disable_notification,
                 auto_delete,
                 wait_send=wait_send,
-                return_task=return_task
             )
             for ms_id in message_ids
         ]
@@ -1841,7 +1774,6 @@ class Client:
         parse_mode: Literal["Markdown", "HTML", None] = "Markdown",
         meta_data: list | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -1920,7 +1852,6 @@ class Client:
         chat_id: str,
         message_id: str,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> props | asyncio.Task[props]:
         """delete message / پاکسازی(حذف) یک پیام"""
         self.logger.debug("delete_message called")
@@ -1992,7 +1923,6 @@ class Client:
         resize_keyboard: bool | None = True,
         on_time_keyboard: bool | None = False,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2058,7 +1988,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2136,7 +2065,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2160,7 +2088,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2186,7 +2113,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2210,7 +2136,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2237,7 +2162,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2261,7 +2185,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2285,7 +2208,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2309,7 +2231,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2333,7 +2254,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2357,7 +2277,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2381,7 +2300,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
     ) -> msg_update | asyncio.Task[msg_update]:
@@ -2405,7 +2323,6 @@ class Client:
             show_progress=show_progress,
             chunk_size=chunk_size,
             wait_send=wait_send,
-            return_task=return_task,
             context=context,
             auto_escape=auto_escape
         )
@@ -2420,7 +2337,6 @@ class Client:
         disable_notification: bool | None = None,
         auto_delete: int | None = None,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7
     ) -> msg_update | asyncio.Task[msg_update]:
         """sending sticker by id / ارسال استیکر با آیدی"""
         self.logger.debug("send_stiker called")
@@ -2449,7 +2365,6 @@ class Client:
         show_progress: bool = False,
         chunk_size: int = 1024 * 1024,
         wait_send: float | None = None,
-        return_task: bool = False, # Delete in V7,
         context: dict | None = None,
         auto_escape: bool = True,
         max_retries: int | None = None,
