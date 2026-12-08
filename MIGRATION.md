@@ -64,6 +64,24 @@ task = asyncio.create_task(
 **نحوه مهاجرت:**
 در پروژه جستجو کنید return_task و با توجه به تغییر بالا کد خود را تغییر دهید
 
+### تغییر ورودی متود get_messages
+
+ورودی get_befor در این متود به دلیل اشتباه تایپی به get_before تغییر کرد
+
+**نسخه 6:**
+```python
+messages = await bot.get_messages("chat_id", "message_id", get_befor=10)
+```
+
+**نسخه 7:**
+```python
+messages = await bot.get_messages("chat_id", "message_id", get_before=10)
+```
+
+**راهنما مهاجرت:**
+
+در کد خود متود get_messages را جستجو کنید و در صورتی که ورودی get_befor استفاده کردید آن را با get_before جایگزین کنید
+
 ---
 
 ## مسیر فایل ها

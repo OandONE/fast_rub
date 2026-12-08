@@ -3720,7 +3720,7 @@ class Client:
         chat_id: str,
         message_id: str,
         limit_search: int = 100,
-        get_befor: int = 10, # Change to 'get_befor' to 'get_before' in V7
+        get_before: int = 10,
         search_by: Literal["messages", "get_updates", "all"] = "all",
         max_attempts: int = 10
     ) -> list[Update] | None:
@@ -3728,7 +3728,7 @@ class Client:
         self.logger.debug("get_messages called")
         Utils.check_id_raise(chat_id)
         Utils.check_message_id_raise(message_id)
-        messages = deque(maxlen=get_befor)
+        messages = deque(maxlen=get_before)
         
         if search_by in ("all", "messages"):
             self.logger.info("در حال جستجو پیام در بین پیام های ذخیره شده ...")
