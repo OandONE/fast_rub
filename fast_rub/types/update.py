@@ -531,7 +531,7 @@ class Update(BaseModels):
 
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply message / ریپلای پیام"""
         return await self._client.send_message(
             text=text,
@@ -582,7 +582,7 @@ class Update(BaseModels):
         reply_to_message_id: str | None = None,
         context: dict | None = None,
         auto_escape: bool = True,
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply text / ریپلای متن"""
         return await self._client.send_text(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -613,7 +613,7 @@ class Update(BaseModels):
         wait_send: float | None = None,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply poll / ریپلای نظرسنجی"""
         return await self._client.send_poll(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -639,7 +639,7 @@ class Update(BaseModels):
         wait_send: float | None = None,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply contact / ریپلای مخاطب"""
         return await self._client.send_contact(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -660,7 +660,7 @@ class Update(BaseModels):
         wait_send: float | None = None,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply location / ریپلای موقعیت مکانی"""
         return await self._client.send_location(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -692,7 +692,7 @@ class Update(BaseModels):
         auto_escape: bool = True,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None,
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply file / ریپلای فایل"""
         return await self._client.base_send_file(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -738,7 +738,7 @@ class Update(BaseModels):
         auto_escape: bool = True,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply image / رپیلای تصویر"""
         return await self._client.send_image(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -781,7 +781,7 @@ class Update(BaseModels):
         auto_escape: bool = True,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply voice / رپیلای ویس"""
         return await self._client.send_voice(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -824,7 +824,7 @@ class Update(BaseModels):
         context: dict | None = None,
         auto_escape: bool = True,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply voice / رپیلای موزیک"""
         return await self._client.send_music(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -867,7 +867,7 @@ class Update(BaseModels):
         auto_escape: bool = True,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply voice / رپیلای گیف"""
         return await self._client.send_gif(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -910,7 +910,7 @@ class Update(BaseModels):
         auto_escape: bool = True,
         chat_id: str | None = None,
         reply_to_message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """reply voice / رپیلای ویدیو"""
         return await self._client.send_video(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
@@ -940,7 +940,7 @@ class Update(BaseModels):
         wait_send: float | None = None,
         from_chat_id: str | None = None,
         message_id: str | None = None
-    ) -> Union['msg_update', asyncio.Task['msg_update']]:
+    ) -> msg_update:
         """forward / فوروارد"""
         return await self._client.forward_message(
             from_chat_id=Utils.prefer_first(from_chat_id, self.chat_id),
@@ -972,7 +972,7 @@ class Update(BaseModels):
         self,
         file_id: str | None = None,
         wait_send: float | None = None,
-    ) -> str | None | asyncio.Task[str | None]:
+    ) -> str | None:
         """getting url download file / گرفتن لینک دانلود فایل"""
         final_id = file_id or self.new_message.file.file_id
         if final_id is None:
@@ -987,7 +987,7 @@ class Update(BaseModels):
         wait_send: float | None = None,
         chat_id: str | None = None,
         message_id: str | None = None
-    ) -> props | asyncio.Task[props]:
+    ) -> props:
         """delete / حذف"""
         return await self._client.delete_message(
             chat_id=Utils.prefer_first(chat_id, self.chat_id),
