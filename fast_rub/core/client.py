@@ -342,9 +342,6 @@ class Client:
         آپدیت‌ها را با bot.mock.receive_text(...) شبیه‌سازی کنید؛
         همهٔ ارسال‌های ربات در bot.mock.sent و همهٔ درخواست‌ها در bot.mock.requests ثبت می‌شوند.
     
-    http2: bool = True
-        فعال شدن http2 برای ارسال درخواست ها
-    
     network_limits: httpx.Limits | None = None
         لیمیت نتورک برای ارسال درخواست ها
         در صورت تنظیم نشدن به صورت پیشفرض بهترین انتخاب برای ربات های بزرگ تنظیم میشود
@@ -397,7 +394,6 @@ class Client:
         enable_stats: bool = False,
         stats_db_path: str | None = None,
         dry_run: bool = False,
-        http2: bool = True,
         network_limits: httpx.Limits | None = None,
         default_disable_notification: bool | None = None,
         auto_failover: AutoFailoverConfig | None = None,
@@ -479,7 +475,6 @@ class Client:
         self._admin: AdminPanel | None = None
         self._admin_task: asyncio.Task | None = None
         self.dry_run = dry_run
-        self.http2 = http2
         self.network_limits = network_limits
         self._pending_tasks: set[asyncio.Task] = set()
         self.default_disable_notification = default_disable_notification
@@ -769,9 +764,6 @@ class Client:
                 proxy=self.proxy,
                 base_urls=self.base_urls,
                 ssl_verify=self.ssl_verify,
-                max_retries_upload=self.max_retries_upload,
-                max_retries_download=self.max_retries_download,
-                http2=self.http2,
                 rate_limit=self.network_rate_limit,
             )
             await self.network.start(

@@ -32,10 +32,7 @@ class Network:
         ], # Delete in V7 (Dynamc getting from client. Live)
         proxy: str | None = None,
         rate_limit: int = 20,
-        ssl_verify: bool = True,
-        max_retries_upload: int | None = None, # Delete in V7 (Dynamc getting from client. Live)
-        max_retries_download: int | None = None, # Delete in V7 (Dynamc getting from client. Live)
-        http2: bool = True,
+        ssl_verify: bool = True
     ):
         self.logger = logger or logging.getLogger("fast_rub.network")
         self.token = token
@@ -54,13 +51,8 @@ class Network:
         self._rate_limit = rate_limit
 
         self.ssl_verify = ssl_verify
-        
-        self.max_retries_upload = max_retries_upload or max_retries
-        self.max_retries_download = max_retries_download or max_retries
 
         self._core_client = client
-
-        self.http2 = http2
 
     # -------------------
     # Lifecycle: start / stop
@@ -132,7 +124,6 @@ class Network:
                 keepalive_expiry=60.0
             ) if not self.limits else self.limits,
             "http1": True,
-            "http2": self.http2,
             "verify": self.ssl_verify,
             "headers": {
                 "Content-Type": "application/json"
@@ -405,9 +396,7 @@ class Network:
         show_progress: bool = False,
         max_retries: int | None = None
     ) -> bool:
-        retries = max_retries if max_retries is not None else (
-            self._core_client.max_retries_download if self._core_client.max_retries_download else self.max_retries_download
-        )
+        retries = max_retries if max_retries is not None else self._core_client.max_retries_download
         last_exception = None
         
         for attempt in range(1, retries + 1):
@@ -493,9 +482,8 @@ class Network:
             content_length = len(header) + total_size + len(footer)
             
             last_exception = None
-            retries = max_retries if max_retries is not None else (
-                self._core_client.max_retries_upload if self._core_client.max_retries_upload else self.max_retries_upload
-            )
+            retries = max_retries if max_retries is not None else self._core_client.max_retries_upload
+            
             for attempt in range(1, retries + 1):
                 try:
                     async def body_stream():

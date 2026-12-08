@@ -1,6 +1,6 @@
 """
 pyrubi network layer - completely standalone, no inheritance from Fast Rub.
-Uses httpx + HTTP/2, with retry, rate limiting, and structured logging.
+Uses httpx, with retry, rate limiting, and structured logging.
 """
 from __future__ import annotations
 import asyncio
@@ -64,7 +64,7 @@ class Network:
         if self._client is None or self._client.is_closed:
             async with self._client_lock:
                 if self._client is None or self._client.is_closed:
-                    self._client = httpx.AsyncClient(timeout=httpx.Timeout(connect=10.0, read=float(self.time_out), write=10.0, pool=10.0), limits=httpx.Limits(max_connections=100, max_keepalive_connections=20), http1=True, http2=True, proxy=self.proxy)
+                    self._client = httpx.AsyncClient(timeout=httpx.Timeout(connect=10.0, read=float(self.time_out), write=10.0, pool=10.0), limits=httpx.Limits(max_connections=100, max_keepalive_connections=20), http1=True, proxy=self.proxy)
         return self._client
 
     async def close(self) -> None:

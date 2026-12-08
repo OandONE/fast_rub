@@ -50,7 +50,7 @@
 
 ## ✨ ویژگی‌های کلیدی
 
-- ⚡ **HTTP/2 + Async-First** - سریع‌ترین فریم‌ورک روبیکا با `httpx & h2`
+- ⚡ **Async-First** - سریع‌ترین فریم‌ورک روبیکا با `httpx`
 - 🧠 **WaitManager** - مدیریت هوشمند Rate Limit (فقط به Client بدهید - بقیه خودکار)
 - 📋 **DataForm** - فرم‌های هوشمند با اعتبارسنجی، کیبورد و callbackهای شرطی همراه با فرم های پویا در DataFormRunTime
 - 💬 **Conversation** - مکالمات چندمرحله‌ای با State Machine داخلی (کلاسیک + مدرن)
@@ -866,7 +866,7 @@ fast_rub
 ├── __init__.py
 ├── network # Network fastrub
 │   ├── __init__.py
-│   └── network.py # Network fastrub - Httpx HTTP/2
+│   └── network.py # Network fastrub - Httpx
 ├── pyrightconfig.json # Config for Pyright Extension to ignore errors for code that runs synchronously but is async
 ├── pyrubi # UserBot - Pyrubi(Forked)
 │   ├── client # core client
@@ -968,7 +968,7 @@ fast_rub
 > توجه: نام نمونه‌ها به احترام جامعه ناشناس شده.
 
 **چرا سریع؟**
-- httpx با مالتی‌پلکسینگ HTTP/2
+- httpx با مالتی‌پلکسینگ
 - استخر اتصال پایدار
 - async-native (بدون سربار sync/async wrapper)
 
@@ -988,7 +988,7 @@ fast_rub
 - اضافه شدن قابلیت های بزرگ و جدی
 - تایپ هینت ها منظم و ساختارمندتر
 - مستندات کامل
-- افزایش سرعت با اضافه شدن httpx , http/2
+- افزایش سرعت با اضافه شدن httpx
 - بهینه تر شدن برخی بخش ها
 - کاهش سربار های اضافی و ادغام کلاینت و متود ها
 - آپدیت های منظم(در مقابل پایروبی که چندین سال آپدیت نشده)
