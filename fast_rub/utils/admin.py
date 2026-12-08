@@ -40,9 +40,9 @@ class _BufferLogHandler(logging.Handler):
     def emit(self, record: logging.LogRecord) -> None:
         try:
             # نویزهای وب‌سرور/HTTP کلاینت ثبت نشوند - هر poll پنل خودش لاگ می‌سازد
-            # و لاگ httpx URL کامل (شامل توکن ربات) را نشان می‌دهد
+            # و لاگ httpx2 URL کامل (شامل توکن ربات) را نشان می‌دهد
             name = record.name
-            if name.startswith(("uvicorn", "werkzeug", "httpx", "httpcore")):
+            if name.startswith(("uvicorn", "werkzeug", "httpx2", "httpcore2")):
                 return
             self._on_entry(
                 {

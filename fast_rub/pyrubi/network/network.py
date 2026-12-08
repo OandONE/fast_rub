@@ -1,6 +1,6 @@
 """
 pyrubi network layer - completely standalone, no inheritance from Fast Rub.
-Uses httpx, with retry, rate limiting, and structured logging.
+Uses httpx2, with retry, rate limiting, and structured logging
 """
 from __future__ import annotations
 import asyncio
@@ -9,7 +9,7 @@ import logging
 import os
 from typing import Any, TYPE_CHECKING, cast
 import aiofiles
-import httpx
+import httpx2
 try:
     from tqdm.asyncio import tqdm
 except ImportError:
@@ -50,7 +50,7 @@ class Network:
                 os.environ['HTTP_PROXY'] = self.proxy
                 os.environ['HTTPS_PROXY'] = self.proxy
                 os.environ['ALL_PROXY'] = self.proxy
-        self._client: httpx.AsyncClient | None = None
+        self._client: httpx2.AsyncClient | None = None
         self._client_lock = asyncio.Lock()
         self.max_retries = max_retries
         self._rate_sem = asyncio.Semaphore(rate_limit)
@@ -58,11 +58,11 @@ class Network:
         self._closed = False
         self._configs = Configs()
 
-    async def _get_client(self) -> httpx.AsyncClient:
+    async def _get_client(self) -> httpx2.AsyncClient:
         if self._client is None or self._client.is_closed:
             async with self._client_lock:
                 if self._client is None or self._client.is_closed:
-                    self._client = httpx.AsyncClient(timeout=httpx.Timeout(connect=10.0, read=float(self.time_out), write=10.0, pool=10.0), limits=httpx.Limits(max_connections=100, max_keepalive_connections=20), http1=True, proxy=self.proxy)
+                    self._client = httpx2.AsyncClient(timeout=httpx2.Timeout(connect=10.0, read=float(self.time_out), write=10.0, pool=10.0), limits=httpx2.Limits(max_connections=100, max_keepalive_connections=20), http1=True, proxy=self.proxy)
         return self._client
 
     async def close(self) -> None:
@@ -134,16 +134,16 @@ class Network:
                     await self.client._trigger_after_send_request(method='POST', data=cast(dict[str, Any], payload), url=url, api_method=method, result=data)
                     return data
                 raise Utils.raise_error(result)
-            except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as exc:
+            except (httpx2.RequestError, httpx2.HTTPStatusError, ValueError) as exc:
                 # Match BotConfig.retry_on_timeout semantics for transport/timeouts
-                if isinstance(exc, (httpx.ReadError, httpx.ConnectError, httpx.TimeoutException)) and not self.client.config.retry_on_timeout:
+                if isinstance(exc, (httpx2.ReadError, httpx2.ConnectError, httpx2.TimeoutException)) and not self.client.config.retry_on_timeout:
                     raise
                 last_exc = exc
                 self.logger.warning('Request attempt %d/%d failed: %s', retry + 1, max_attempt, exc)
                 if retry >= max_attempt:
                     break
                 await asyncio.sleep(1.0)
-        raise httpx.NetworkError(f'Request failed after {max_attempt} attempts') from last_exc
+        raise httpx2.NetworkError(f'Request failed after {max_attempt} attempts') from last_exc
 
     async def upload(self, file: str | bytes, file_name: str | None=None, chunk_size: int=131072, show_progress_bar: bool=False, max_attempts: int | None=None) -> dict[str, Any] | None:
         """

@@ -9,7 +9,7 @@ except ImportError:
 import os
 import aiofiles
 import asyncio
-import httpx
+import httpx2
 import tempfile
 import logging
 import uuid
@@ -32,7 +32,7 @@ class Network:
         self.user_agent = user_agent
         self.proxy = proxy
 
-        self._client: httpx.AsyncClient | None = None
+        self._client: httpx2.AsyncClient | None = None
         self._client_lock = asyncio.Lock()
 
         self._rate_sem: asyncio.Semaphore | None = None
@@ -52,7 +52,7 @@ class Network:
         self,
         *,
         start_worker: bool = True,
-        limits: httpx.Limits | None = None
+        limits: httpx2.Limits | None = None
     ):
         asyncio.get_running_loop()
 
@@ -71,7 +71,7 @@ class Network:
             await self.start_worker()
 
     async def _create_client(self):
-        self._client = httpx.AsyncClient(**self._build_client_kwargs())
+        self._client = httpx2.AsyncClient(**self._build_client_kwargs())
         self.logger.debug("HTTP client created")
 
     async def close(self):
@@ -108,8 +108,8 @@ class Network:
 
     def _build_client_kwargs(self) -> dict:
         kwargs = {
-            "timeout": httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0),
-            "limits": httpx.Limits(
+            "timeout": httpx2.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0),
+            "limits": httpx2.Limits(
                 max_connections=100,
                 max_keepalive_connections=100,
                 keepalive_expiry=60.0
@@ -126,7 +126,7 @@ class Network:
 
         if self.proxy:
             try:
-                httpx.AsyncClient(proxy=self.proxy)
+                httpx2.AsyncClient(proxy=self.proxy)
                 kwargs["proxies"] = self.proxy
             except TypeError:
                 kwargs["proxy"] = self.proxy
@@ -170,7 +170,7 @@ class Network:
         timeout: float | None = None,
         _apply_before_send_request: bool = True,
         _apply_after_send_request: bool = True,
-    ) -> httpx.Response:
+    ) -> httpx2.Response:
         if self._closed:
             raise RuntimeError("Network is closed")
 
@@ -231,7 +231,7 @@ class Network:
         *,
         max_retries: int,
         timeout: float
-    ) -> httpx.Response:
+    ) -> httpx2.Response:
 
         last_exception = None
         headers = headers.copy() if headers else {"Content-Type": "application/json"}
@@ -267,7 +267,7 @@ class Network:
                 resp.raise_for_status()
                 return resp
 
-            except (httpx.ReadError, httpx.ConnectError, httpx.TimeoutException) as e:
+            except (httpx2.ReadError, httpx2.ConnectError, httpx2.TimeoutException) as e:
                 if not self._core_client.config.retry_on_timeout:
                     raise
                 last_exception = e
@@ -378,7 +378,7 @@ class Network:
                 )
 
             return response_data
-        raise last_exception or httpx.ConnectError("All Base Urls Sending Requests and Can't Get Response .")
+        raise last_exception or httpx2.ConnectError("All Base Urls Sending Requests and Can't Get Response .")
 
     async def download(
         self,
@@ -422,7 +422,7 @@ class Network:
                             pbar.close()
                 return True
                 
-            except (httpx.HTTPError, OSError) as e:
+            except (httpx2.HTTPError, OSError) as e:
                 last_exception = e
                 if attempt < retries:
                     wait_time = 2 ** (attempt - 1)
@@ -447,7 +447,7 @@ class Network:
         chunk_size: int = 1024 * 1024, # 1 MB
         max_retries: int | None = None,
     ) -> dict[str, Any]:
-        self.logger.info("در حال آپلود فایل (httpx async stream)...")
+        self.logger.info("در حال آپلود فایل (httpx2 async stream)...")
         await self._ensure_client()
         
         is_temp = False
@@ -530,7 +530,7 @@ class Network:
                         "detail": response.text
                     })
                     
-                except (httpx.HTTPError, OSError) as e:
+                except (httpx2.HTTPError, OSError) as e:
                     last_exception = e
                     if attempt < self._core_client.max_retries:
                         wait_time = 2 ** (attempt - 1)

@@ -28,7 +28,7 @@ _SEND_METHODS = {
 
 
 class MockResponse:
-    """جایگزین سبک httpx.Response برای حالت Dry Run"""
+    """جایگزین سبک httpx2.Response برای حالت Dry Run"""
 
     def __init__(self, payload: dict | list | None = None, status_code: int = 200):
         self._payload = payload if payload is not None else {}

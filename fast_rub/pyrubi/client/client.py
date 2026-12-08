@@ -32,7 +32,7 @@ from ...utils.request_filter import RequestFilter
 from ..types import Message
 from typing import Any, Awaitable, Callable, Optional, ParamSpec, TypeVar, Concatenate, overload, TYPE_CHECKING
 import functools
-import httpx
+import httpx2
 from random import randint, choice
 from typing import Any, Awaitable, Optional, ParamSpec, TypeVar, Concatenate, overload
 from ..utils.generate_device_name import generate_device_name
@@ -2076,7 +2076,7 @@ class Client:
                     except Exception as e:
                         raise e
             else:
-                raise httpx.NetworkError("Can't Cannecting To Server BotAPI for GetMe !")
+                raise httpx2.NetworkError("Can't Cannecting To Server BotAPI for GetMe !")
 
     async def _process_on_start(self):
         for handler in self._on_start_handlers:

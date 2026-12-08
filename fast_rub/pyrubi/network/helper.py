@@ -1,13 +1,13 @@
-import httpx
+import httpx2
 from random import randint, choice
 
 
 class Helper:
-    _client: httpx.AsyncClient | None = None
+    _client: httpx2.AsyncClient | None = None
     _client_lock = None
 
     @classmethod
-    async def _get_client(cls) -> httpx.AsyncClient:
+    async def _get_client(cls) -> httpx2.AsyncClient:
         """ایجاد یا بازگرداندن AsyncClient مشترک."""
         if cls._client is None or cls._client.is_closed:
             if cls._client_lock is None:
@@ -15,9 +15,9 @@ class Helper:
                 cls._client_lock = asyncio.Lock()
             async with cls._client_lock:
                 if cls._client is None or cls._client.is_closed:
-                    cls._client = httpx.AsyncClient(
-                        timeout=httpx.Timeout(10.0),
-                        limits=httpx.Limits(max_connections=20),
+                    cls._client = httpx2.AsyncClient(
+                        timeout=httpx2.Timeout(10.0),
+                        limits=httpx2.Limits(max_connections=20),
                     )
         return cls._client
 

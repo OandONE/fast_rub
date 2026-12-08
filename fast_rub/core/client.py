@@ -17,7 +17,7 @@ from typing import (
 from collections.abc import Callable
 from traceback import format_exc
 
-import httpx
+import httpx2
 import aiofiles
 
 from .async_sync import wrap_all_async_methods
@@ -336,7 +336,7 @@ class Client:
         آپدیت‌ها را با bot.mock.receive_text(...) شبیه‌سازی کنید؛
         همهٔ ارسال‌های ربات در bot.mock.sent و همهٔ درخواست‌ها در bot.mock.requests ثبت می‌شوند.
     
-    network_limits: httpx.Limits | None = None
+    network_limits: httpx2.Limits | None = None
         لیمیت نتورک برای ارسال درخواست ها
         در صورت تنظیم نشدن به صورت پیشفرض بهترین انتخاب برای ربات های بزرگ تنظیم میشود
     
@@ -386,7 +386,7 @@ class Client:
         enable_stats: bool = False,
         stats_db_path: str | None = None,
         dry_run: bool = False,
-        network_limits: httpx.Limits | None = None,
+        network_limits: httpx2.Limits | None = None,
         default_disable_notification: bool | None = None,
         auto_failover: AutoFailoverConfig | None = None,
         network_rate_limit: int = 20,
@@ -2993,7 +2993,7 @@ class Client:
                 if auto_failover_enabled:
                     await self._flush_auto_failover_pending()
 
-            except (httpx.ReadError, httpx.ConnectError) as e:
+            except (httpx2.ReadError, httpx2.ConnectError) as e:
                 if auto_failover_enabled:
                     self._on_polling_failure()
                     self.logger.warning(f"Auto Failover monitor: polling network error: {e}")
@@ -3178,7 +3178,7 @@ class Client:
                     except Exception as e:
                         self.logger.error(f"on_ready error : {e}")
             else:
-                raise httpx.NetworkError("Can't Cannecting To Server BotAPI for GetMe !")
+                raise httpx2.NetworkError("Can't Cannecting To Server BotAPI for GetMe !")
 
     async def _process_on_run(self):
         for handler in self._on_run_handlers:
