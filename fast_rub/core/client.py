@@ -24,14 +24,14 @@ from .async_sync import wrap_all_async_methods
 from .middleware import MiddlewareManager
 from .plugins import PluginManager
 from .webhook_server import WebhookServer
-from .background import BackgroundManager
+from ..utils.background import BackgroundManager
 from .hotreload import run_hot_reload_if_enabled
 from .signals import SignalManager
 from .stats import StatsTracker
-from .scheduler import Scheduler
+from ..utils.scheduler import Scheduler
 from .config import BotConfig
-from .dashboard import Dashboard
-from .admin import AdminPanel
+from ..utils.dashboard import Dashboard
+from ..utils.admin import AdminPanel
 from .mock import MockNetwork, MockSession
 from ..button import KeyPad
 from ..utils.filters import Filter
@@ -3477,7 +3477,7 @@ class Client:
             self.logger.warning("داشبورد قبلاً اجرا شده است.")
             return f"http://{host}:{port}{path_prefix}"
 
-        from .dashboard import Dashboard
+        from ..utils.dashboard import Dashboard
 
         self._dashboard = Dashboard(
             client=self,

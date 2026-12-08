@@ -22,7 +22,7 @@ from collections import deque
 from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
-    from .client import Client
+    from ..core.client import Client
 
 COOKIE_NAME = "fastrub_admin"
 LOCKOUT_THRESHOLD = 5      # تعداد تلاش ناموفق
@@ -382,7 +382,7 @@ async function api(path, opts={}){
   return data;
 }
 
-/* ───── تب‌ها ───── */
+/* تب‌ها */
 let activeTab = 'overview';
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
@@ -399,7 +399,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   });
 });
 
-/* ───── نمای کلی ───── */
+/* نمای کلی */
 async function loadOverview(){
   try{
     const d = await api('/overview');
@@ -436,7 +436,7 @@ async function loadOverview(){
   }catch(e){ console.error(e); }
 }
 
-/* ───── لاگ‌ها ───── */
+/* لاگ‌ها */
 let lastLogId = 0;
 const LEVEL_ORDER = {DEBUG:10, INFO:20, WARNING:30, ERROR:40, CRITICAL:50};
 async function loadLogs(){
@@ -466,7 +466,7 @@ $('logClear').addEventListener('click', ()=>{ $('logBox').innerHTML = '<div clas
 $('logLevel').addEventListener('change', loadLogs);
 setInterval(()=>{ if(activeTab==='logs') loadLogs(); }, 2000);
 
-/* ───── تنظیمات ───── */
+/* تنظیمات */
 async function loadSettings(){
   try{
     const s = await api('/settings');
@@ -533,7 +533,7 @@ $('saveSettings').addEventListener('click', async ()=>{
   }catch(e){ $('saveMsg').textContent = '❌ ' + e.message; }
 });
 
-/* ───── آمار ───── */
+/* آمار */
 function typeLabel(t){const m={Group:'👥 گروه',Channel:'📢 کانال',User:'👤 کاربر',unknown:'❔ نامشخص'};return m[t]||('❔ '+t)}
 async function loadStats(){
   try{
@@ -563,7 +563,7 @@ async function loadStats(){
 let stDebounce; $('stSearch').addEventListener('input', ()=>{ clearTimeout(stDebounce); stDebounce = setTimeout(loadStats, 300); });
 $('stSort').addEventListener('change', loadStats);
 
-/* ───── سیستم ───── */
+/* سیستم */
 async function loadSystem(){
   try{
     const d = await api('/system');
@@ -586,7 +586,7 @@ async function loadSystem(){
   }catch(e){ console.error(e); }
 }
 
-/* ───── ابزارها ───── */
+/* ابزارها */
 $('tSend').addEventListener('click', async ()=>{
   const msg = $('tSendMsg');
   try{
@@ -612,7 +612,7 @@ $('cacheBtn').addEventListener('click', async ()=>{
   setTimeout(()=>{ $('cacheMsg').textContent=''; }, 4000);
 });
 
-/* ───── شروع ───── */
+/* شروع */
 loadOverview();
 setInterval(()=>{ if(activeTab==='overview') loadOverview(); }, 5000);
 setInterval(()=>{ if(activeTab==='system') loadSystem(); }, 10000);
@@ -932,7 +932,7 @@ class AdminPanel:
         return {"ok": True, "message_id": getattr(result, "message_id", None)}
 
     async def _lookup_chat(self, chat_id: str) -> dict[str, Any]:
-        from ..utils.utils import Utils
+        from .utils import Utils
 
         chat = await self.client.get_chat(chat_id)
         return {

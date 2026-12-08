@@ -7,7 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
-    from .client import Client
+    from ..core.client import Client
 
 
 HTML_PAGE = r"""<!DOCTYPE html>

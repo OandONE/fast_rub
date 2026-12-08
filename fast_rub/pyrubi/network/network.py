@@ -21,8 +21,6 @@ if TYPE_CHECKING:
     from ..client.client import Client
 
 class Network:
-    """Replacement for the old aiohttp‑based pyrubi network."""
-
     def __init__(
         self,
         client: 'Client',

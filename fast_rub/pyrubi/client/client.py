@@ -24,7 +24,7 @@ import logging
 from ..exceptions import InvalidAuth, InvalidInput
 from inspect import signature, Parameter
 from typing import Literal
-from ...core.background import BackgroundManager
+from ...utils.background import BackgroundManager
 from ...utils.text_parser import TextParser
 from ...utils.utils import Utils as UtilsFastRub
 from ...types.hotreload_config import HotReloadConfig

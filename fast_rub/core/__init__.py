@@ -1,5 +1,5 @@
 from .async_sync import wrap_all_async_methods, wrap_module_methods
 from .client import Client, BotApi, Robot, Bot, BotApiClient
 from .conversation import Conversation
-from .scheduler import Scheduler
+from ..utils.scheduler import Scheduler # rm V8
 from .webhook_server import WebhookServer

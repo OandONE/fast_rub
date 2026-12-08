@@ -132,6 +132,27 @@ cache = Cache(
 
 در پروژه جستجو کنید is_pictutre و نتایج مربوطه را با is_picture جایگزین کنید
 
+### scheduler
+
+آدرس scheduler.py از core به utils به دلیل نیاز نبودن به هسته اصلی جدا شد
+
+**نسخه 6:**
+```python
+from fast_rub import Scheduler
+
+scheduler = Scheduler()
+```
+
+**نسخه 7:**
+```python
+from fast_rub.utils import Scheduler
+
+scheduler = Scheduler()
+```
+
+**نحوه مهاجرت:**
+آدرس imoport کلاس Scheduler را از utils بگیرید
+
 ---
 
 ## Update(Message)
