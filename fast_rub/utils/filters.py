@@ -53,7 +53,7 @@ class sender_id(Filter):
         self.sender_id = sender_id
 
     def __call__(self, update: 'Update') -> bool:
-        return update.sender_id == self.sender_id
+        return update.new_message.sender_id == self.sender_id
 
 class IsUser(Filter):
     """filter type sender message by is PV(user) / فیلتر کردن تایپ ارسال کننده پیام با پیوی"""
@@ -73,66 +73,66 @@ class IsChannel(Filter):
 class IsFile(Filter):
     """filter by file / فیلتر با فایل"""
     def __call__(self, update: 'Update'):
-        return True if update.file else False
+        return True if update.new_message.file.file else False
 
 class file_name(Filter):
     """filter by name file / فیلتر با اسم فایل"""
     def __init__(self,name_file: str):
         self.name_file = name_file
     def __call__(self, update: 'Update'):
-        return True if update.file_name == self.name_file else False
+        return True if update.new_message.file.file_name == self.name_file else False
 
 class size_file(Filter):
     """filter by name file / فیلتر با اسم فایل"""
     def __init__(self,size: int):
         self.size = size
     def __call__(self, update: 'Update'):
-        return True if update.size_file == self.size else False
+        return True if update.new_message.file.size_file == self.size else False
 
 class IsVideo(Filter):
     """filter by video / فیلتر با ویدیو"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "video" else False
+        return True if update.new_message.file.type_file == "video" else False
 
 class IsImage(Filter):
     """filter by image / فیلتر با عکس"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "image" else False
+        return True if update.new_message.file.type_file == "image" else False
 
 class IsAudio(Filter):
     """filter by audio / فیلتر با آودیو"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "audio" else False
+        return True if update.new_message.file.type_file == "audio" else False
 
 class IsVoice(Filter):
     """filter by voice / فیلتر با ویس"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "voice" else False
+        return True if update.new_message.file.type_file == "voice" else False
 
 class IsDocument(Filter):
     """filter by document / فیلتر با داکیومنت"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "document" else False
+        return True if update.new_message.file.type_file == "document" else False
 
 class IsWeb(Filter):
     """filter by web files / فیلتر با فایل های وب"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "web" else False
+        return True if update.new_message.file.type_file == "web" else False
 
 class IsCode(Filter):
     """filter by code files / فیلتر با فایل های کد"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "code" else False
+        return True if update.new_message.file.type_file == "code" else False
 
 class IsArchive(Filter):
     """filter by archive files / فیلتر با فایل های آرشیو"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "archive" else False
+        return True if update.new_message.file.type_file == "archive" else False
 
 class IsExecutable(Filter):
     """filter by executable files / فیلتر با فایل های نصبی"""
     def __call__(self, update: 'Update'):
-        return True if update.type_file == "executable" else False
+        return True if update.new_message.file.type_file == "executable" else False
 
 class IsText(Filter):
     """filter by had text / فیلتر با داشتن متن"""
@@ -192,7 +192,7 @@ class sender_ids(Filter):
         self.sender_ids = sender_ids
     def __call__(self, update: 'Update') -> bool:
         for sender_id in self.sender_ids:
-            if update.sender_id == sender_id:
+            if update.new_message.sender_id == sender_id:
                 return True
         return False
 
@@ -215,8 +215,8 @@ class has_metadata_type(Filter):
     def __init__(self, type: str) -> None:
         self.type = type
     def __call__(self, update: 'Update') -> bool:
-        if update.meta_data_parts:
-            for mata_data in update.meta_data_parts.data:
+        if update.new_message.metadata.meta_data_parts:
+            for mata_data in update.new_message.metadata.meta_data_parts.data:
                 if mata_data["type"].lower() == self.type.lower():
                     return True
         return False
@@ -225,8 +225,8 @@ class is_metadata_type(Filter):
     def __init__(self, type: str) -> None:
         self.type = type
     def __call__(self, update: 'Update') -> bool:
-        if update.meta_data_parts and len(update.meta_data_parts.data) != 1:
-            if update.meta_data_parts.data[0]["type"].lower() == self.type.lower():
+        if update.new_message.metadata.meta_data_parts and len(update.new_message.metadata.meta_data_parts.data) != 1:
+            if update.new_message.metadata.meta_data_parts.data[0]["type"].lower() == self.type.lower():
                 return True
         return False
 
@@ -314,12 +314,12 @@ class in_text(Filter):
 class IsForward(Filter):
     """message is forward / پیام فوروارد شده"""
     def __call__(self, update: 'Update') -> bool:
-        return update.is_forward
+        return update.new_message.is_forward
 
 class IsReply(Filter):
     """message has reply / پیام دارای ریپلای"""
     def __call__(self, update: 'Update') -> bool:
-        return update.reply_to_message_id != None
+        return update.new_message.reply_to_message_id != None
 
 class text_length(Filter):
     """filter by text length / فیلتر بر اساس طول متن"""
@@ -351,12 +351,12 @@ class ends_with(Filter):
 class IsSticker(Filter):
     """filter by sticker / فیلتر استیکر"""
     def __call__(self, update: 'Update') -> bool:
-        return update.is_sticker
+        return update.new_message.is_sticker
 
 class IsContact(Filter):
     """filter by contact / فیلتر مخاطب"""
     def __call__(self, update: 'Update') -> bool:
-        return update.is_contact
+        return update.new_message.is_contact
 
 class HasUserName(Filter):
     """filter by has username in text / فیلتر داشتن نام کاربری(آیدی) در متن پیام"""
@@ -398,7 +398,7 @@ class button_id(Filter):
     ) -> None:
         self.button_id = button_id
     def __call__(self, update: 'Update') -> bool:
-        return update.button_id == self.button_id
+        return update.new_message.button.button_id == self.button_id
 
 class startswith_button_id(Filter):
     def __init__(
@@ -407,7 +407,7 @@ class startswith_button_id(Filter):
     ) -> None:
         self.button_id = button_id
     def __call__(self, update: 'Update') -> bool:
-        return update.button_id.startswith(self.button_id) if update.button_id else False
+        return update.new_message.button.button_id.startswith(self.button_id) if update.new_message.button.button_id else False
 
 class forward_from_sender_id(Filter):
     def __init__(
@@ -416,7 +416,7 @@ class forward_from_sender_id(Filter):
     ) -> None:
         self.sender_id = sender_id
     def __call__(self, update: 'Update') -> bool:
-        return update.forward_from_sender_id == self.sender_id
+        return update.new_message.forward.forward_from_sender_id == self.sender_id
 
 class contact_phone_number(Filter):
     def __init__(
@@ -425,7 +425,7 @@ class contact_phone_number(Filter):
     ) -> None:
         self.phone_number = phone_number
     def __call__(self, update: "Update") -> bool:
-        return update.contact_phone_number == self.phone_number
+        return update.new_message.contact.phone_number == self.phone_number
 
 class contact_first_name(Filter):
     def __init__(
@@ -434,7 +434,7 @@ class contact_first_name(Filter):
     ) -> None:
         self.first_name = first_name
     def __call__(self, update: "Update") -> bool:
-        return update.contact_first_name == self.first_name
+        return update.new_message.contact.first_name == self.first_name
 
 class contact_last_name(Filter):
     def __init__(
@@ -443,7 +443,7 @@ class contact_last_name(Filter):
     ) -> None:
         self.last_name = last_name
     def __call__(self, update: "Update") -> bool:
-        return update.contact_last_name == self.last_name
+        return update.new_message.contact.last_name == self.last_name
 
 class sticker_emoji_character(Filter):
     def __init__(
@@ -452,7 +452,7 @@ class sticker_emoji_character(Filter):
     ) -> None:
         self.emoji_character = emoji_character
     def __call__(self, update: "Update") -> bool:
-        return update.sticker_emoji_character == self.emoji_character 
+        return update.new_message.sticker.emoji_character == self.emoji_character 
 
 class sticker_sticker_id(Filter):
     def __init__(
@@ -461,7 +461,7 @@ class sticker_sticker_id(Filter):
     ) -> None:
         self.id_character = id_character
     def __call__(self, update: "Update") -> bool:
-        return update.sticker_sticker_id == self.id_character 
+        return update.new_message.sticker.sticker_id == self.id_character 
 
 class removed_message_id(Filter):
     def __init__(

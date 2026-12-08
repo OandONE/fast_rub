@@ -253,6 +253,10 @@ class NewMessage(BaseModels):
         """message id replyed / آیدی پیام ریپلای شده"""
         return self.raw_data.get("reply_to_message_id")
     @property
+    def is_reply(self) -> bool:
+        """is replyed / ریپلای شده"""
+        return self.reply_to_message_id is not None
+    @property
     def file(self) -> File:
         return File(self.raw_data)
     @property
@@ -296,155 +300,155 @@ class Update(BaseModels):
         self.new_message = NewMessage(msg_data)
         self._client = client
         self.raw_data = update_data
-    @property
-    def text(self) -> str | None:
-        Utils.deprecated_property("text", "new_message.text")
-        return self.new_message.text
-    @property
-    def message_id(self) -> str:
-        Utils.deprecated_property("message_id", "new_message.message_id")
-        return self.new_message.message_id
+    # @property
+    # def text(self) -> str | None:
+    #     Utils.deprecated_property("text", "new_message.text")
+    #     return self.new_message.text
+    # @property
+    # def message_id(self) -> str:
+    #     Utils.deprecated_property("message_id", "new_message.message_id")
+    #     return self.new_message.message_id
     @property
     def chat_id(self) -> str:
         """chat id message / چت آیدی پیام"""
         return self.raw_data['chat_id']
-    @property
-    def time(self) -> int:
-        """time sended message / زمان ارسال شده پیام"""
-        Utils.deprecated_property("time", "new_message.time")
-        return self.new_message.time
+    # @property
+    # def time(self) -> int:
+    #     """time sended message / زمان ارسال شده پیام"""
+    #     Utils.deprecated_property("time", "new_message.time")
+    #     return self.new_message.time
     @property
     def sender_type(self) -> Literal["User","Group","Channel"]:
         """sender type / نوع ارسال کننده"""
         return Utils.get_chat_id_type(self.chat_id)
-    @property
-    def sender_id(self) -> str:
-        Utils.deprecated_property("sender_id", "new_message.sender_id")
-        return self.new_message.sender_id
-    @property
-    def is_edited(self):
-        Utils.deprecated_property("is_edited", "new_message.is_edited")
-        return self.new_message.is_edited
+    # @property
+    # def sender_id(self) -> str:
+    #     Utils.deprecated_property("sender_id", "new_message.sender_id")
+    #     return self.new_message.sender_id
+    # @property
+    # def is_edited(self):
+    #     Utils.deprecated_property("is_edited", "new_message.is_edited")
+    #     return self.new_message.is_edited
     
     # File
 
-    @property
-    def file(self) -> dict | None:
-        Utils.deprecated_property("file", "new_message.file")
-        return self.new_message.file.file
-    @property
-    def file_id(self) -> str | None:
-        Utils.deprecated_property("file", "new_message.file.file_id")
-        return self.new_message.file.file_id
-    @property
-    def file_name(self) -> str | None:
-        Utils.deprecated_property("file", "new_message.file.file_name")
-        return self.new_message.file.file_name
-    @property
-    def size_file(self) -> int | None:
-        Utils.deprecated_property("file", "new_message.file.size_file")
-        return self.new_message.file.size_file
-    @property
-    def type_file(self) -> str | None:
-        Utils.deprecated_property("file", "new_message.file.type_file")
-        return self.new_message.file.type_file
+    # @property
+    # def file(self) -> dict | None:
+    #     Utils.deprecated_property("file", "new_message.file")
+    #     return self.new_message.file.file
+    # @property
+    # def file_id(self) -> str | None:
+    #     Utils.deprecated_property("file", "new_message.file.file_id")
+    #     return self.new_message.file.file_id
+    # @property
+    # def file_name(self) -> str | None:
+    #     Utils.deprecated_property("file", "new_message.file.file_name")
+    #     return self.new_message.file.file_name
+    # @property
+    # def size_file(self) -> int | None:
+    #     Utils.deprecated_property("file", "new_message.file.size_file")
+    #     return self.new_message.file.size_file
+    # @property
+    # def type_file(self) -> str | None:
+    #     Utils.deprecated_property("file", "new_message.file.type_file")
+    #     return self.new_message.file.type_file
     
     # Button
 
-    @property
-    def button(self) -> dict | None:
-        Utils.deprecated_property("button_id", "new_message.aux_data.button")
-        return self.new_message.aux_data.button
-    @property
-    def button_id(self) -> str | None:
-        Utils.deprecated_property("button_id", "new_message.aux_data.button_id")
-        return self.new_message.aux_data.button_id
+    # @property
+    # def button(self) -> dict | None:
+    #     Utils.deprecated_property("button_id", "new_message.aux_data.button")
+    #     return self.new_message.aux_data.button
+    # @property
+    # def button_id(self) -> str | None:
+    #     Utils.deprecated_property("button_id", "new_message.aux_data.button_id")
+    #     return self.new_message.aux_data.button_id
     
     # Reply
 
-    @property
-    def is_reply(self) -> bool:
-        """is replyed / ریپلای شده"""
-        return self.new_message.reply_to_message_id is not None
+    # @property
+    # def is_reply(self) -> bool:
+    #     """is replyed / ریپلای شده"""
+    #     return self.new_message.reply_to_message_id is not None
 
-    @property
-    def reply_to_message_id(self) -> str | None:
-        Utils.deprecated_property("reply_to_message_id", "new_message.reply_to_message_id")
-        return self.new_message.reply_to_message_id
+    # @property
+    # def reply_to_message_id(self) -> str | None:
+    #     Utils.deprecated_property("reply_to_message_id", "new_message.reply_to_message_id")
+    #     return self.new_message.reply_to_message_id
     
     # Mata Data
 
-    @property
-    def metadata(self) -> dict | None:
-        Utils.deprecated_property("metadata", "new_message.metadata.metadata")
-        return self.new_message.metadata.metadata
-    @property
-    def meta_data_parts(self) -> MetaDataProp | None:
-        Utils.deprecated_property("metadata", "new_message.metadata.meta_data_parts")
-        return self.new_message.metadata.meta_data_parts
+    # @property
+    # def metadata(self) -> dict | None:
+    #     Utils.deprecated_property("metadata", "new_message.metadata.metadata")
+    #     return self.new_message.metadata.metadata
+    # @property
+    # def meta_data_parts(self) -> MetaDataProp | None:
+    #     Utils.deprecated_property("metadata", "new_message.metadata.meta_data_parts")
+    #     return self.new_message.metadata.meta_data_parts
     
     # Forward
 
-    @property
-    def is_forward(self) -> bool:
-        Utils.deprecated_property("is_forward", "new_message.is_forward")
-        return self.new_message.is_forward
-    @property
-    def forward_from(self) -> str | None:
-        Utils.deprecated_property("forward_from", "new_message.forward.forward_from")
-        if self.is_forward:
-            return self.new_message.forward.forward_from
-        return None
-    @property
-    def forward_message_id(self) -> str | None:
-        Utils.deprecated_property("forward_message_id", "new_message.forward.forward_message_id")
-        if self.is_forward:
-            return self.new_message.forward.forward_message_id
-        return None
-    @property
-    def forward_from_sender_id(self) -> str | None:
-        Utils.deprecated_property("forward_from_sender_id", "new_message.forward.forward_from_sender_id")
-        if self.is_forward:
-            return self.new_message.forward.forward_from_sender_id
-        return None
+    # @property
+    # def is_forward(self) -> bool:
+    #     Utils.deprecated_property("is_forward", "new_message.is_forward")
+    #     return self.new_message.is_forward
+    # @property
+    # def forward_from(self) -> str | None:
+    #     Utils.deprecated_property("forward_from", "new_message.forward.forward_from")
+    #     if self.is_forward:
+    #         return self.new_message.forward.forward_from
+    #     return None
+    # @property
+    # def forward_message_id(self) -> str | None:
+    #     Utils.deprecated_property("forward_message_id", "new_message.forward.forward_message_id")
+    #     if self.is_forward:
+    #         return self.new_message.forward.forward_message_id
+    #     return None
+    # @property
+    # def forward_from_sender_id(self) -> str | None:
+    #     Utils.deprecated_property("forward_from_sender_id", "new_message.forward.forward_from_sender_id")
+    #     if self.is_forward:
+    #         return self.new_message.forward.forward_from_sender_id
+    #     return None
 
     # Contact
 
-    @property
-    def is_contact(self) -> bool:
-        Utils.deprecated_property("is_contact", "new_message.is_contact")
-        return self.new_message.is_contact
-    @property
-    def contact_phone_number(self) -> str | None:
-        Utils.deprecated_property("contact_phone_number", "new_message.contact.phone_number")
-        return self.new_message.contact.phone_number
-    @property
-    def contact_first_name(self) -> str | None:
-        Utils.deprecated_property("contact_first_name", "new_message.contact.first_name")
-        return self.new_message.contact.first_name
-    @property
-    def contact_last_name(self) -> str | None:
-        Utils.deprecated_property("contact_last_name", "new_message.contact.last_name")
-        return self.new_message.contact.last_name
+    # @property
+    # def is_contact(self) -> bool:
+    #     Utils.deprecated_property("is_contact", "new_message.is_contact")
+    #     return self.new_message.is_contact
+    # @property
+    # def contact_phone_number(self) -> str | None:
+    #     Utils.deprecated_property("contact_phone_number", "new_message.contact.phone_number")
+    #     return self.new_message.contact.phone_number
+    # @property
+    # def contact_first_name(self) -> str | None:
+    #     Utils.deprecated_property("contact_first_name", "new_message.contact.first_name")
+    #     return self.new_message.contact.first_name
+    # @property
+    # def contact_last_name(self) -> str | None:
+    #     Utils.deprecated_property("contact_last_name", "new_message.contact.last_name")
+    #     return self.new_message.contact.last_name
 
     # Stiker
 
-    @property
-    def is_sticker(self) -> bool:
-        Utils.deprecated_property("is_sticker", "new_message.is_sticker")
-        return self.new_message.is_sticker
-    @property
-    def sticker_emoji_character(self) -> str | None:
-        Utils.deprecated_property("sticker_emoji_character", "new_message.sticker.emoji_character")
-        return self.new_message.sticker.emoji_character
-    @property
-    def sticker_sticker_id(self) -> str | None:
-        Utils.deprecated_property("is_sticker", "new_message.sticker.sticker_id")
-        return self.new_message.sticker.sticker_id
-    @property
-    def sticker_file(self) -> FileSticker | dict:
-        Utils.deprecated_property("is_sticker", "new_message.sticker.file")
-        return self.new_message.sticker.file
+    # @property
+    # def is_sticker(self) -> bool:
+    #     Utils.deprecated_property("is_sticker", "new_message.is_sticker")
+    #     return self.new_message.is_sticker
+    # @property
+    # def sticker_emoji_character(self) -> str | None:
+    #     Utils.deprecated_property("sticker_emoji_character", "new_message.sticker.emoji_character")
+    #     return self.new_message.sticker.emoji_character
+    # @property
+    # def sticker_sticker_id(self) -> str | None:
+    #     Utils.deprecated_property("is_sticker", "new_message.sticker.sticker_id")
+    #     return self.new_message.sticker.sticker_id
+    # @property
+    # def sticker_file(self) -> FileSticker | dict:
+    #     Utils.deprecated_property("is_sticker", "new_message.sticker.file")
+    #     return self.new_message.sticker.file
 
     # remove update
     @property
@@ -1067,7 +1071,7 @@ class Update(BaseModels):
             return None
         return await self._client.ban_chat_member(
             chat_id=self.chat_id,
-            user_id=msg.sender_id,
+            user_id=msg.new_message.sender_id,
             wait_send=wait_send,
             return_task=return_task
         )
@@ -1088,7 +1092,7 @@ class Update(BaseModels):
             return None
         return await self._client.unban_chat_member(
             chat_id=self.chat_id,
-            user_id=msg.sender_id,
+            user_id=msg.new_message.sender_id,
             wait_send=wait_send,
             return_task=return_task
         )

@@ -1,9 +1,17 @@
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TYPE_CHECKING
 from ..utils.utils import Utils
 
 import asyncio
 import inspect
+
+if TYPE_CHECKING:
+    from ..types import Update
+    from ..pyrubi.types import Message
+    from ..utils.filters import Filter
+    from ..pyrubi.filters import Filter as FilterUserBot
+    from .client import Client
+    from ..pyrubi import Client as ClientUserBot
 
 class Conversation:
     END = "__END__"
@@ -37,7 +45,7 @@ class Conversation:
 
     async def _reply_form_prompt(
         self,
-        update: Any,
+        update: "Message | Update",
         prompt: str,
         keypad: list | None = None,
         *,
@@ -74,7 +82,7 @@ class Conversation:
         self,
         commands: list | None = None,
         text: str | None = None,
-        filters: Any | None = None
+        filters: "Filter | FilterUserBot | None" = None
     ):
         """دکوراتور برای نقطه ورود مکالمه."""
         def decorator(func):
@@ -87,23 +95,25 @@ class Conversation:
             return func
         return decorator
     
-    async def _is_entry(self, update: Any) -> bool:
+    async def _is_entry(self, update: "Message | Update") -> bool:
         if not self._entry_filters:
             return False
         commands: list[str] | None = self._entry_filters.get("commands")
         text = self._entry_filters.get("text")
-        filters: Any | None = self._entry_filters.get("filters")
+        filters: "Filter | FilterUserBot | None" = self._entry_filters.get("filters")
 
         run_filter = await Utils.run_filter(filters, update)
         if filters and not run_filter:
             return False
         
-        if commands is not None and update.text:
+        _text = update.text if hasattr(update, "text") else update.new_message.text
+
+        if commands is not None and _text:
             for cmd in commands:
-                if update.text == cmd or update.text == f"/{cmd}":
+                if _text == cmd or _text == f"/{cmd}":
                     return True
         
-        if text is not None and update.text == text:
+        if text is not None and _text == text:
             return True
         
         if filters is not None:
@@ -121,7 +131,7 @@ class Conversation:
             return func
         return decorator
     
-    async def handle(self, update: Any, client: Any) -> bool:
+    async def handle(self, update: "Message | Update", client: "Client | ClientUserBot") -> bool:
         conversation_key = Utils.get_conversation_key(update)
         self.client = client
         
@@ -224,7 +234,7 @@ class Conversation:
         form_class: type,
         commands: list[str] | None = None,
         text: str | None = None,
-        filters: Any | None = None,
+        filters: "Filter | FilterUserBot | None" = None,
         on_start: Callable | None = None,
         on_finish: Callable | None = None,
         on_cancel: Callable | None = None,
@@ -266,7 +276,7 @@ class Conversation:
                 "filters": filters
             }
 
-            async def form_entry(update: Any, data: dict):
+            async def form_entry(update: "Message | Update", data: dict):
                 """نقطهٔ ورود فرم - اولین فیلد رو می‌پرسه"""
                 config = self._form_config
                 
@@ -302,7 +312,7 @@ class Conversation:
                 next_field_name = fields[i + 1][0] if not is_last else None
                 
                 def make_field_handler(idx: int, f_name: str, f_config, next_f_name: str | None, last: bool):
-                    async def field_handler(update: Any, data: dict):
+                    async def field_handler(update: "Message | Update", data: dict):
                         nonlocal next_f_name
                         config = self._form_config
                         text = getattr(update, "text", None)
@@ -710,8 +720,8 @@ class ConversationManager:
     
     async def handle(
         self,
-        update: Any,
-        client: Any
+        update: "Message | Update",
+        client: "Client | ClientUserBot"
     ) -> bool:
         """همه مکالمات رو چک می‌کنه، اولویت با اولین مکالمه فعال"""
         conversation_key = Utils.get_conversation_key(update)

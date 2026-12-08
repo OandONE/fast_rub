@@ -50,7 +50,7 @@ class FormManager:
         if update.chat_id != self.chat_id:
             return False
         
-        text = update.text
+        text = update.text if hasattr(update, "text") else update.new_message.text
 
         if not text:
             return True

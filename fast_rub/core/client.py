@@ -2459,9 +2459,9 @@ class Client:
         
         msg = await self.get_message_by_id(from_chat_id, message_id)
         if msg:
-            text = msg.text
-            file_file_id = msg.file_id
-            file_file_name = str(msg.file_name)
+            text = msg.new_message.text
+            file_file_id = msg.new_message.file.file_id
+            file_file_name = str(msg.new_message.file.file_name)
 
             _text = text
             _meta_data = meta_data if meta_data is not None else []
@@ -3747,7 +3747,7 @@ class Client:
             self.logger.info("در حال جستجو پیام در بین پیام های ذخیره شده ...")
             for msg in self.messages:
                 if isinstance(msg, Update):
-                    if msg.message_id == message_id:
+                    if msg.new_message.message_id == message_id:
                         if msg.chat_id == chat_id or chat_id is None:
                             self.logger.info("پیام در بین پیام های ذخیره شده پیدا شد !")
                             return msg
@@ -3786,7 +3786,7 @@ class Client:
                 for msg in updates["updates"]:
                     if msg["type"] == "NewMessage":
                         message = Update(msg, self)
-                        if message.message_id == message_id:
+                        if message.new_message.message_id == message_id:
                             if message.chat_id == chat_id or chat_id is None:
                                 self.logger.info("پیام در get_updates پیدا شد !")
                                 return message
@@ -3828,7 +3828,7 @@ class Client:
             for msg in self.messages:
                 if isinstance(msg, Update):
                     messages.append(msg)
-                    if msg.message_id == message_id:
+                    if msg.new_message.message_id == message_id:
                         if msg.chat_id == chat_id or chat_id is None:
                             self.logger.info("پیام ها در بین پیام های ذخیره شده پیدا شد !")
                             return list(messages)
@@ -3854,7 +3854,7 @@ class Client:
                     if msg.get("type") == "NewMessage":
                         message = Update(msg, self)
                         messages.append(message)
-                        if message.message_id == message_id:
+                        if message.new_message.message_id == message_id:
                             if message.chat_id == chat_id or chat_id is None:
                                 self.logger.info("پیام ها در get_updates پیدا شدند !")
                                 return list(messages)

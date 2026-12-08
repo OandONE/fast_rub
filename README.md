@@ -295,7 +295,7 @@ async def classic_start(message, data):
 
 @classic.state("name")
 async def classic_name(message, data):
-    data["name"] = message.text
+    data["name"] = message.new_message.text
     await message.reply(f"سلام {data['name']}!")
     return Conversation.END
 
@@ -304,7 +304,7 @@ user.add_conversation(classic)
 # فرم پویا را می‌توان از داخل یک message handler آغاز کرد.
 @user.on_message()
 async def dynamic_form(message):
-    if message.text != "/dynamic":
+    if message.new_message.text != "/dynamic":
         return
     async with DataFormRunTime(message, allow_back=True) as form:
         name = await form.ask("name", Text("نام؟"))

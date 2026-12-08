@@ -77,6 +77,110 @@ await bot.start()
 
 ---
 
+## Update(Message)
+
+### حذف پراپرتی های منسوخ شده
+
+در نسخه 7 پراپرتی های منسوخ شده حذف شده اند. این پراپرتی ها قبلاً روی شیء `Update` (یا `Message`) به صورت مستقیم قابل دسترسی بودند، اما حالا باید از طریق `new_message` و ساب‌پراپرتی های آن دریافت شوند.
+
+لیست پراپرتی های حذف شده به همراه نحوه جدید دریافت مقدار :
+
+#### متن و اطلاعات پایه پیام
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `text` | `new_message.text` |
+| `message_id` | `new_message.message_id` |
+| `time` | `new_message.time` |
+| `sender_id` | `new_message.sender_id` |
+| `is_edited` | `new_message.is_edited` |
+
+#### فایل
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `file` | `new_message.file.file` |
+| `file_id` | `new_message.file.file_id` |
+| `file_name` | `new_message.file.file_name` |
+| `size_file` | `new_message.file.size_file` |
+| `type_file` | `new_message.file.type_file` |
+
+#### دکمه (Button)
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `button` | `new_message.aux_data.button` |
+| `button_id` | `new_message.aux_data.button_id` |
+
+#### ریپلای
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `reply_to_message_id` | `new_message.reply_to_message_id` |
+| `is_reply` | `new_message.is_reply` |
+
+#### متا دیتا (Meta Data)
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `metadata` | `new_message.metadata.metadata` |
+| `meta_data_parts` | `new_message.metadata.meta_data_parts` |
+
+#### فوروارد (Forward)
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `is_forward` | `new_message.is_forward` |
+| `forward_from` | `new_message.forward.forward_from` |
+| `forward_message_id` | `new_message.forward.forward_message_id` |
+| `forward_from_sender_id` | `new_message.forward.forward_from_sender_id` |
+
+#### مخاطب (Contact)
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `is_contact` | `new_message.is_contact` |
+| `contact_phone_number` | `new_message.contact.phone_number` |
+| `contact_first_name` | `new_message.contact.first_name` |
+| `contact_last_name` | `new_message.contact.last_name` |
+
+#### استیکر (Sticker)
+
+| پراپرتی حذف شده | جایگزین در نسخه 7 |
+| --- | --- |
+| `is_sticker` | `new_message.is_sticker` |
+| `sticker_emoji_character` | `new_message.sticker.emoji_character` |
+| `sticker_sticker_id` | `new_message.sticker.sticker_id` |
+| `sticker_file` | `new_message.sticker.file` |
+
+**نحوه مهاجرت:**
+
+در کل پروژه هر کدام از پراپرتی های جدول بالا را جستجو کنید و با جایگزین معادلشان (ستون سمت راست) عوض کنید.
+
+مثال:
+
+**نسخه 6:**
+```python
+@bot.on_message()
+async def handler(msg):
+    print(msg.text)
+    print(msg.sender_id)
+    if msg.is_reply:
+        print(msg.reply_to_message_id)
+```
+
+**نسخه 7:**
+```python
+@bot.on_message()
+async def handler(msg):
+    print(msg.new_message.text)
+    print(msg.new_message.sender_id)
+    if msg.new_message.is_reply:
+        print(msg.new_message.reply_to_message_id)
+```
+
+---
+
 ## یوزربات(پایروبی)
 
 ### حذف ورودی run_start

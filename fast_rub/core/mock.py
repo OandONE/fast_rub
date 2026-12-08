@@ -248,7 +248,7 @@ class MockNetwork:
             "chat_id": chat_id,
             "removed_message_id": message_id,
             "update_time": int(time.time()),
-            # برای سازگاری با خط لولهٔ پولینگ که update.time را می‌خواند
+            # برای سازگاری با خط لولهٔ پولینگ که update.new_message.time را می‌خواند
             "new_message": {
                 "message_id": message_id,
                 "time": int(time.time()),

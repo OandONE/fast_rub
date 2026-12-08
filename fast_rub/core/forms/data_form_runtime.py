@@ -6,11 +6,19 @@ import asyncio
 import inspect
 import uuid
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable, TYPE_CHECKING
 
 from .data_form import DataForm
 from .fields import Choice, Number, Text
 from ...utils.utils import Utils
+
+if TYPE_CHECKING:
+    from ...types import Update
+    from ...pyrubi.types import Message
+    from ...utils.filters import Filter
+    from ...pyrubi.filters import Filter as FilterUserBot
+    from ..client import Client
+    from ...pyrubi import Client as ClientUserBot
 
 
 class FormRuntimeError(Exception):
@@ -130,7 +138,7 @@ class _RuntimeConversation:
     async def _is_entry(self, update: Any) -> bool:
         return False
 
-    async def handle(self, update: Any, client: Any) -> bool:
+    async def handle(self, update: "Update | Message", client: Any) -> bool:
         if Utils.get_conversation_key(update) != self.runtime.conversation_key:
             return False
         await self.runtime._receive_update(update)
@@ -159,7 +167,7 @@ class DataFormRunTime(DataForm):
 
     def __init__(
         self,
-        update: Any,
+        update: "Update | Message",
         *,
         allow_back: bool | None = None,
         allow_skip: bool | None = None,
@@ -377,7 +385,7 @@ class DataFormRunTime(DataForm):
         """Get a value from form.data, supporting dotted paths"""
         return self.data.get(path, default)
 
-    async def _receive_update(self, update: Any) -> None:
+    async def _receive_update(self, update: "Update | Message") -> None:
         pending = self._pending_update
         if pending is None or pending.done():
             return
