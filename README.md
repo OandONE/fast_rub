@@ -625,6 +625,8 @@ await bot.load_plugins("plugins")
 
 ## 🗄️ ORM داخلی
 
+لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای قرارداد متدها، مدیریت خطا و محدودیت‌های SQL، [راهنمای ORM](docs/orm.md) را ببینید. تغییرات نسخه ۷ و نکات انتقال نیز در [راهنمای مهاجرت](MIGRATION.md) ثبت شده‌اند.
+
 ```python
 from fast_rub.db import DataBase
 

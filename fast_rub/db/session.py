@@ -176,7 +176,7 @@ class Session:
         )
 
         path = cls._make_path(name)
-        db = DataBase(path)
+        db = DataBase(path, raise_errors=True)
 
         await db.start(tables={
             "session": {
@@ -208,10 +208,19 @@ class Session:
             "save_offset_id": int(self._data.save_offset_id),
         }
 
-        exists = await self._db.exists("session", {})
-        if exists:
-            await self._db.delete("session", {})
-        await self._db.write("session", values)
+        # Keep the single-row session record consistent even if the process
+        # stops between the old and new values being written
+        async with self._db._connection() as db:
+            await self._db._execute(db, "BEGIN IMMEDIATE")
+            await self._db._execute(db, "DELETE FROM session")
+            cursor = await db.execute(
+                "INSERT INTO session (token, user_agent, time_out, display_welcome, "
+                "view_logs, save_logs, offset_id, save_offset_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                tuple(values.values()),
+            )
+            await cursor.close()
+            await db.commit()
 
     # Private Methods
 
@@ -233,7 +242,7 @@ class Session:
         save_offset_id: bool | None = None,
     ) -> "Session":
         path = cls._make_path(name)
-        db = DataBase(path)
+        db = DataBase(path, raise_errors=True)
 
         await db.start(tables={
             "session": {
@@ -251,6 +260,7 @@ class Session:
         row = await db.find("session", "*")
 
         if row is None:
+            await db.close()
             return await cls.create(
                 name=name,
                 token=token,

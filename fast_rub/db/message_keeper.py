@@ -1,4 +1,5 @@
 import json
+import asyncio
 from typing import Any
 from .database import DataBase
 from ..types.update import Message
@@ -12,33 +13,45 @@ class MessageKeeper:
     def __init__(self, db_path: str, number_keeper: int):
         self.db_path = self._make_path(db_path)
         self.number_keeper = number_keeper
+        if number_keeper < 0:
+            raise ValueError("number_keeper must be >= 0")
         self._db: DataBase | None = None
+        self._db_lock = asyncio.Lock()
 
     def _make_path(self, name: str) -> str:
         return f"{name}.{SUFFIX}"
 
     async def _get_db(self) -> DataBase:
-        """دریافت یا ساخت شیء DataBase"""
-        if self._db is None:
-            self._db = DataBase(self.db_path)
-            await self._db.start(tables={
-                "message_storage": {
-                    "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
-                    "chat_id": "TEXT NOT NULL",
-                    "message_id": "TEXT NOT NULL",
-                    "data": "TEXT NOT NULL",
-                    "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
-                }
-            })
-            db_raw = await self._db.connect_db()
-            await db_raw.execute(
-                "CREATE INDEX IF NOT EXISTS idx_message_lookup ON message_storage (chat_id, message_id)"
-            )
-            await db_raw.execute(
-                "CREATE INDEX IF NOT EXISTS idx_created_at ON message_storage (created_at)"
-            )
-            await db_raw.close()
-        return self._db
+        """Return the lazily-created database, initializing it exactly once."""
+        async with self._db_lock:
+            if self._db is not None:
+                return self._db
+            db = DataBase(self.db_path, raise_errors=True)
+            try:
+                await db.start(tables={
+                    "message_storage": {
+                        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+                        "chat_id": "TEXT NOT NULL",
+                        "message_id": "TEXT NOT NULL",
+                        "data": "TEXT NOT NULL",
+                        "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+                    }
+                })
+                async with db._connection() as conn:
+                    await db._execute(
+                        conn,
+                        "CREATE INDEX IF NOT EXISTS idx_message_lookup ON message_storage (chat_id, message_id)",
+                    )
+                    await db._execute(
+                        conn,
+                        "CREATE INDEX IF NOT EXISTS idx_created_at ON message_storage (created_at, id)",
+                    )
+                    await conn.commit()
+            except Exception:
+                await db.close()
+                raise
+            self._db = db
+            return db
 
     @staticmethod
     def _make_json_serializable(obj):
@@ -47,8 +60,10 @@ class MessageKeeper:
             return {key: MessageKeeper._make_json_serializable(value) for key, value in obj.items()}
         elif isinstance(obj, (list, tuple)):
             return [MessageKeeper._make_json_serializable(item) for item in obj]
-        elif hasattr(obj, 'dict'):
-            return MessageKeeper._make_json_serializable(obj.dict)
+        elif hasattr(obj, "model_dump") and callable(obj.model_dump):
+            return MessageKeeper._make_json_serializable(obj.model_dump())
+        elif hasattr(obj, "dict") and callable(obj.dict):
+            return MessageKeeper._make_json_serializable(obj.dict())
         elif hasattr(obj, 'slots'):
             result = {}
             for slot in obj.slots:
@@ -66,45 +81,42 @@ class MessageKeeper:
                 return repr(obj)
 
     async def _enforce_limit(self):
-        """اعمال محدودیت تعداد پیام‌ها با حذف قدیمی‌ترین‌ها"""
+        """Trim oldest messages atomically to the configured global limit"""
         db = await self._get_db()
-        total = await db.len_rows("message_storage")
-
-        if total > self.number_keeper:
-            excess = total - self.number_keeper
-            db_raw = await db.connect_db()
-            await db_raw.execute(
-                """DELETE FROM message_storage 
-                   WHERE id IN (
-                       SELECT id FROM message_storage 
-                       ORDER BY created_at ASC, id ASC 
-                       LIMIT ?
-                   )""",
-                (excess,),
+        async with db._connection() as conn:
+            await db._execute(conn, "BEGIN IMMEDIATE")
+            await db._execute(
+                conn,
+                "DELETE FROM message_storage WHERE id NOT IN ("
+                "SELECT id FROM message_storage ORDER BY created_at DESC, id DESC LIMIT ?)",
+                (self.number_keeper,),
             )
-            await db_raw.commit()
-            await db_raw.close()
+            await conn.commit()
 
     async def append(self, message: Message) -> int:
-        """ذخیره یک پیام جدید"""
+        """Store a message and enforce the limit in the same transaction"""
         db = await self._get_db()
         chat_id = message.chat_id
         message_id = message.new_message.message_id
         raw_data = self._make_json_serializable(message.raw_data)
-        json_data = json.dumps(raw_data, ensure_ascii=False, separators=(',', ':'))
+        json_data = json.dumps(raw_data, ensure_ascii=False, separators=(",", ":"))
 
-        await db.write("message_storage", {
-            "chat_id": chat_id,
-            "message_id": message_id,
-            "data": json_data,
-        })
-        await self._enforce_limit()
-
-        db_raw = await db.connect_db()
-        cursor = await db_raw.execute("SELECT last_insert_rowid()")
-        row = await cursor.fetchone()
-        await db_raw.close()
-        return row[0] if row else 0
+        async with db._connection() as conn:
+            await db._execute(conn, "BEGIN IMMEDIATE")
+            cursor = await conn.execute(
+                "INSERT INTO message_storage (chat_id, message_id, data) VALUES (?, ?, ?)",
+                (chat_id, message_id, json_data),
+            )
+            row_id = cursor.lastrowid
+            await cursor.close()
+            await db._execute(
+                conn,
+                "DELETE FROM message_storage WHERE id NOT IN ("
+                "SELECT id FROM message_storage ORDER BY created_at DESC, id DESC LIMIT ?)",
+                (self.number_keeper,),
+            )
+            await conn.commit()
+        return int(row_id or 0)
 
     async def find_message(self, chat_id: str, message_id: str) -> dict[str, Any] | None:
         """جستجوی پیام بر اساس chat_id و message_id"""
@@ -146,7 +158,7 @@ class MessageKeeper:
     async def count_messages(self, chat_id: str | None = None) -> int:
         """شمارش تعداد پیام‌ها"""
         db = await self._get_db()
-        if chat_id:
+        if chat_id is not None:
             return await db.len_rows("message_storage", {"chat_id": chat_id})
         return await db.len_rows("message_storage")
 
@@ -156,26 +168,41 @@ class MessageKeeper:
 
     async def set_limit(self, new_limit: int):
         """تغییر محدودیت تعداد پیام‌ها"""
+        if not isinstance(new_limit, int) or new_limit < 0:
+            raise ValueError("new_limit must be a non-negative integer")
         self.number_keeper = new_limit
         await self._enforce_limit()
 
     async def clear_chat(self, chat_id: str) -> int:
         """حذف تمام پیام‌های یک چت"""
         db = await self._get_db()
-        count = await db.len_rows("message_storage", {"chat_id": chat_id})
-        await db.delete("message_storage", {"chat_id": chat_id})
-        return count
+        async with db._connection() as conn:
+            await db._execute(conn, "BEGIN IMMEDIATE")
+            cursor = await conn.execute(
+                "SELECT COUNT(*) FROM message_storage WHERE chat_id = ?", (chat_id,)
+            )
+            row = await cursor.fetchone(); await cursor.close()
+            await db._execute(conn, "DELETE FROM message_storage WHERE chat_id = ?", (chat_id,))
+            await conn.commit()
+        return int(row[0]) if row else 0
 
     async def clear_all(self) -> int:
         """حذف تمام پیام‌ها"""
         db = await self._get_db()
-        count = await db.len_rows("message_storage")
-        await db.delete("message_storage", {})
-        return count
+        async with db._connection() as conn:
+            await db._execute(conn, "BEGIN IMMEDIATE")
+            cursor = await conn.execute("SELECT COUNT(*) FROM message_storage")
+            row = await cursor.fetchone(); await cursor.close()
+            await db._execute(conn, "DELETE FROM message_storage")
+            await conn.commit()
+        return int(row[0]) if row else 0
 
     async def close(self):
-        """بستن اتصال دیتابیس"""
-        self._db = None
+        """Close the managed database connection"""
+        async with self._db_lock:
+            db, self._db = self._db, None
+        if db is not None:
+            await db.close()
 
     async def __aenter__(self):
         await self._get_db()
