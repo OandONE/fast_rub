@@ -361,3 +361,9 @@ await bot.start()
 ```
 تغییر بدهید
 
+### تغییر ورودی message_id برای ریپلای کردن به reply_to_message_id
+
+ورودی message_id در متود هایی که این ورودی را به عنوان ارسال پیام با ریپلای به آن پیام استفاده می کردند به reply_to_message_id تغییر کرد
+
+متود هایی که ورودی آنها تغییر کرده :
+`_api_send_text`, `base_send_file_inline`, `_api_send_location`, `_api_send_contact`, `_api_send_sticker`, `_api_send_poll`

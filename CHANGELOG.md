@@ -19,6 +19,7 @@
 - تغییر مسیر فایل background.py, admin.py, dashboard.py, scheduler.py از core به utils
 - حذف دایرکتوری type/ منسوخ شده
 - تغییرات بزرگ در معماری ORM
+- تغییر ورودی message_id برای ریپلای کردن به reply_to_message_id
 
 ### راهنمای مهاجرت
 برای مشاهده تغییرات ناسازگار و نحوه انتقال پروژه از نسخه ۶ به ۷، به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.

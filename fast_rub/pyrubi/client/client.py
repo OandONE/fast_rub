@@ -1446,9 +1446,9 @@ class Client:
         return await self.network.request(method='getChannelSeenCount', input={'channel_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'}, hooks={'chat_id': 'object_guid', 'text': 'text'})
-    async def _api_send_text(self, object_guid: str, text: str, message_id: str | None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict:
+    async def _api_send_text(self, object_guid: str, text: str, reply_to_message_id: str | None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict:
         metadata, text = await self._prepare_text(text, parse_mode, context, auto_escape)
-        input = {'object_guid': object_guid, 'rnd': str(randint(10000000, 999999999)), 'text': text, 'reply_to_message_id': message_id}
+        input = {'object_guid': object_guid, 'rnd': str(randint(10000000, 999999999)), 'text': text, 'reply_to_message_id': reply_to_message_id}
         if metadata != []:
             input['metadata'] = {'meta_data_parts': metadata}
         return await self.network.request(method='sendMessage', input=input)
@@ -1467,13 +1467,13 @@ class Client:
         raise ValueError('Please Write The Args !')
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
-    async def base_send_file_inline(self, object_guid: str, file: str, text: str | None=None, message_id: str | None=None, file_name: str | None=None, type: Literal['Image', 'Video', 'Gif', 'VideoMessage', 'Music', 'Voice', 'File']='File', is_spoil: bool=False, custom_thumb_inline: str | None=None, time: int | None=None, performer: str | None=None, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict | None:
+    async def base_send_file_inline(self, object_guid: str, file: str, text: str | None=None, reply_to_message_id: str | None=None, file_name: str | None=None, type: Literal['Image', 'Video', 'Gif', 'VideoMessage', 'Music', 'Voice', 'File']='File', is_spoil: bool=False, custom_thumb_inline: str | None=None, time: int | None=None, performer: str | None=None, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict | None:
         upload_data = await self.network.upload(file=file, file_name=file_name, show_progress_bar=show_progress_bar) # pyright: ignore[reportAssignmentType]
         if isinstance(upload_data, dict):
             upload_data: dict = dict(upload_data)
             if not upload_data:
                 return
-            input: dict = {'file_inline': {'dc_id': upload_data['dc_id'], 'file_id': upload_data['id'], 'file_name': upload_data['file_name'], 'size': upload_data['size'], 'mime': upload_data['mime'], 'access_hash_rec': upload_data['access_hash_rec'], 'type': type, 'is_spoil': is_spoil}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id}
+            input: dict = {'file_inline': {'dc_id': upload_data['dc_id'], 'file_id': upload_data['id'], 'file_name': upload_data['file_name'], 'size': upload_data['size'], 'mime': upload_data['mime'], 'access_hash_rec': upload_data['access_hash_rec'], 'type': type, 'is_spoil': is_spoil}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': reply_to_message_id}
             if type in ['Image', 'Video', 'Gif', 'VideoMessage']:
                 custom_thumb_inline = Utils.getImageThumbnail(custom_thumb_inline if isinstance(custom_thumb_inline, bytes) else (await self.network._client.request('GET', custom_thumb_inline)).content if Utils.checkLink(custom_thumb_inline) else open(custom_thumb_inline, 'rb').read()) if custom_thumb_inline else None # pyright: ignore[reportOptionalMemberAccess]
                 video_data = []
@@ -1534,8 +1534,8 @@ class Client:
         return await self.base_send_file_inline(object_guid=object_guid, file=file, text=text, message_id=message_id, file_name=file_name, type='Voice', time=time, show_progress_bar=show_progress_bar, parse_mode=parse_mode, context=context, auto_escape=auto_escape)
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
-    async def _api_send_location(self, object_guid: str, latitude: int, longitude: int, message_id: str | None) -> dict:
-        return await self.network.request(method='sendMessage', input={'location': {'latitude': latitude, 'longitude': longitude}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
+    async def _api_send_location(self, object_guid: str, latitude: int, longitude: int, reply_to_message_id: str | None) -> dict:
+        return await self.network.request(method='sendMessage', input={'location': {'latitude': latitude, 'longitude': longitude}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': reply_to_message_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_message_api_call(self, object_guid: str, text: str, message_id: str, button_id: str) -> dict:
@@ -1641,8 +1641,8 @@ class Client:
         return await self.network.request(method='requestSendFile', input={'file_name': file_name, 'mime': mime, 'size': str(size)})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
-    async def _api_send_contact(self, object_guid: str, first_name: str, last_name: str, phone_number: str, user_guid: str, message_id: str | None) -> dict:
-        return await self.network.request(method='sendMessage', input={'message_contact': {'first_name': first_name, 'last_name': last_name or '', 'phone_number': phone_number, 'user_guid': user_guid}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
+    async def _api_send_contact(self, object_guid: str, first_name: str, last_name: str, phone_number: str, user_guid: str, reply_to_message_id: str | None) -> dict:
+        return await self.network.request(method='sendMessage', input={'message_contact': {'first_name': first_name, 'last_name': last_name or '', 'phone_number': phone_number, 'user_guid': user_guid}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': reply_to_message_id})
 
     @cached(cache_key_func=lambda self, start_id: f'getContacts:{start_id}')
     async def _api_get_contacts(self, start_id: str | None) -> dict:
@@ -1663,8 +1663,8 @@ class Client:
         return await self.network.request(method='getContactsUpdates', input={'state': Utils.getState()})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
-    async def _api_send_sticker(self, object_guid: str, emoji: str | None, message_id: str | None, sticker_data: str | None) -> dict:
-        data = {'sticker': sticker_data or choice((await self._api_get_stickers_by_emoji(emoji))['stickers']) if emoji else None, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id}
+    async def _api_send_sticker(self, object_guid: str, emoji: str | None, reply_to_message_id: str | None, sticker_data: str | None) -> dict:
+        data = {'sticker': sticker_data or choice((await self._api_get_stickers_by_emoji(emoji))['stickers']) if emoji else None, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': reply_to_message_id}
         return await self.network.request('sendMessage', data)
 
     @cached
@@ -1701,12 +1701,12 @@ class Client:
         return await self.network.request(method='removeFromMyGifSet', input={'file_id': file_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
-    async def _api_send_poll(self, object_guid: str, question: str, options: list, allows_multiple_responses: bool=True, is_anonymous: bool=False, type: Literal['Quiz', 'Regular']='Regular', message_id: str | None=None, correct_option_index: int | None=None, hint: str | None=None) -> dict:
+    async def _api_send_poll(self, object_guid: str, question: str, options: list, allows_multiple_responses: bool=True, is_anonymous: bool=False, type: Literal['Quiz', 'Regular']='Regular', reply_to_message_id: str | None=None, correct_option_index: int | None=None, hint: str | None=None) -> dict:
         if not type in ['Quiz', 'Regular']:
             raise ValueError('type poll invalid ! type shoud is "Quiz" or "Regular".')
         if len(options) > 2:
             raise IndexError('Len for options is low ! Minimum for options is 2.')
-        data = {'object_guid': object_guid, 'question': question, 'options': options, 'allows_multiple_answers': allows_multiple_responses, 'is_anonymous': is_anonymous, 'reply_to_message_id': message_id, 'type': type, 'rnd': Utils.randomRnd()}
+        data = {'object_guid': object_guid, 'question': question, 'options': options, 'allows_multiple_answers': allows_multiple_responses, 'is_anonymous': is_anonymous, 'reply_to_message_id': reply_to_message_id, 'type': type, 'rnd': Utils.randomRnd()}
         if type == 'Quiz':
             data['correct_option_index'] = correct_option_index
             data['explanation'] = hint
