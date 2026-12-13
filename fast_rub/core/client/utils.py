@@ -42,7 +42,7 @@ class UtilityMethods:
             self.logger.warning("داشبورد قبلاً اجرا شده است.")
             return f"http://{host}:{port}{path_prefix}"
 
-        from ..utils.dashboard import Dashboard
+        from ...utils.dashboard import Dashboard
 
         self._dashboard = Dashboard(
             client=self,

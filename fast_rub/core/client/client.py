@@ -321,7 +321,7 @@ class Client(
         self.keeper_messages_db = storage_settings.keeper_messages_db
         self.wait_manager = wait_settings.wait_manager
         self.defult_wait = wait_settings.defult_wait
-        from .conversation import ConversationManager
+        from ..conversation import ConversationManager
         self._conversation_manager = ConversationManager()
         self._cache = cache
         self.webhook = webhook
