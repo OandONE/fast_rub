@@ -177,7 +177,7 @@ class Utils:
     
     @staticmethod
     def type_file(name_file: str) -> Literal["File", "Image", "Voice", "Music", "Gif" , "Video"]:
-        suffix = Utils.suffix_file(name_file=name_file)
+        suffix = Utils.suffix_file(name_file=name_file).lower()
         for tp, suf in DATA_SUFFIXS.items():
             if suffix in suf:
                 return tp # pyright: ignore[reportReturnType]

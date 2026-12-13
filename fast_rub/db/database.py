@@ -174,12 +174,10 @@ class DataBase:
         async with self._connection_lock:
             if self._closed:
                 self._closed = False
-            if self._conn is None or not self._conn.is_alive:
-                if self._conn is not None:
-                    try:
-                        await self._conn.close()
-                    except Exception:
-                        pass
+            # Connection no longer exposes Thread.is_alive() in aiosqlite 0.22+.
+            # This class owns the connection lifecycle and always clears _conn
+            # when a connection is closed or replaced.
+            if self._conn is None:
                 conn = None
                 try:
                     conn = await aiosqlite.connect(self.db_name, timeout=self.timeout)

@@ -43,6 +43,8 @@ class Encryption:
         return "{" + ",".join(out) + "}"
     @staticmethod
     def de(encoded):
+        if not encoded or encoded == "{}":
+            return ""
         encoded = encoded.strip("{}")
         blocks = encoded.split(",")
         out = []

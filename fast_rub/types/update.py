@@ -51,10 +51,9 @@ class BaseModels:
         self,
         key
     ):
-        result = self.get(key)
-        if not result:
+        if key not in self.raw_data:
             raise KeyError(f"The {key} has not in datas .")
-        return result
+        return self.raw_data[key]
 
     def __str__(self) -> str:
         return json.dumps(
