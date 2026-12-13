@@ -1,12 +1,12 @@
 import tempfile
 import unittest
 from pathlib import Path
-from fast_rub import Client
+from fast_rub import Client, LoggingConfig
 
 
 class ClientFileApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.bot = Client("file-api-test", dry_run=True)
+        self.bot = Client("file-api-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
         await self.bot.start()
 
     async def asyncTearDown(self):

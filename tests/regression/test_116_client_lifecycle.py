@@ -1,10 +1,10 @@
 import unittest
-from fast_rub import Client, filters
+from fast_rub import Client, filters, LoggingConfig
 
 
 class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_start_initializes_mock_transport_and_preserves_handlers(self):
-        bot = Client("lifecycle-test", dry_run=True)
+        bot = Client("lifecycle-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
         @bot.on_message(filters.text("hi"))
         async def handler(_):
             pass
@@ -19,7 +19,7 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
             await bot.close()
 
     async def test_async_context_manager_closes_mock_network(self):
-        bot = Client("context-test", dry_run=True)
+        bot = Client("context-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
         async with bot as active:
             self.assertIs(active, bot)
             self.assertFalse(bot.mock._closed)

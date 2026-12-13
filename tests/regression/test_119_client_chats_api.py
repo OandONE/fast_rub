@@ -1,10 +1,10 @@
 import unittest
-from fast_rub import Client
+from fast_rub import Client, LoggingConfig
 
 
 class ClientChatsApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.bot = Client("chats-api-test", dry_run=True)
+        self.bot = Client("chats-api-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
         await self.bot.start()
 
     async def asyncTearDown(self):
@@ -27,7 +27,7 @@ class ClientChatsApiTests(unittest.IsolatedAsyncioTestCase):
         await self.bot.add_commands("/start", "Start bot")
         self.assertEqual(self.bot.list_commands, [{"command": "start", "description": "Start bot"}])
         await self.bot.set_commands()
-        self.assertEqual(self.bot.mock.last_sent["method"], "setCommands")
+        self.assertEqual(self.bot.mock.requests[-1]["method"], "setCommands")
         await self.bot.delete_commands()
         self.assertEqual(self.bot.list_commands, [])
-        self.assertEqual(self.bot.mock.last_sent["data"]["bot_commands"], [])
+        self.assertEqual(self.bot.mock.requests[-1]["data"]["bot_commands"], [])
