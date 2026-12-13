@@ -4,6 +4,55 @@
 
 ## Client
 
+### کانفیگ‌های گروهی سازنده
+
+در نسخهٔ ۷ می‌توانید تنظیمات مرتبط Client را در کلاس‌های جداگانه قرار دهید. این تغییر اجباری نیست؛ ورودی‌های قدیمی سازنده همچنان پشتیبانی می‌شوند.
+
+**روش قدیمی (همچنان معتبر):**
+```python
+bot = Client(
+    "my_bot",
+    token="YOUR_TOKEN",
+    proxy="http://127.0.0.1:8080",
+    time_out=30.0,
+    poll_interval=1.0,
+)
+```
+
+**روش جدید:**
+```python
+from fast_rub import Client, SessionConfig, NetworkConfig, PollingConfig
+
+bot = Client(
+    SessionConfig("my_bot", token="YOUR_TOKEN"),
+    network_config=NetworkConfig(
+        proxy="http://127.0.0.1:8080",
+        time_out=30.0,
+    ),
+    polling_config=PollingConfig(poll_interval=1.0),
+)
+```
+
+کانفیگ‌ها مقدارهای پیش‌فرض دارند و فقط گزینه‌های موردنیاز را مشخص می‌کنید. اگر کانفیگ یک گروه به Client داده شود، تمام مقدارهای آن گروه از همان کانفیگ گرفته می‌شوند و ورودی‌های قدیمی متناظر نادیده گرفته می‌شوند؛ بنابراین ورودی‌های قدیمی و کانفیگ یک گروه را هم‌زمان تنظیم نکنید.
+
+گروه‌ها:
+- `SessionConfig`: `name_session` و `token`؛ این کانفیگ می‌تواند ورودی اول Client باشد. رشتهٔ معمولی نیز پذیرفته می‌شود و خودکار به SessionConfig تبدیل می‌شود.
+- `NetworkConfig`: تنظیمات HTTP، SSL، محدودیت شبکه و تعداد retryهای معمولی/آپلود/دانلود.
+- `LoggingConfig`: تنظیمات لاگ و گزارش خطا.
+- `PollingConfig`: `poll_interval`، `offset_id` و `save_offset_id`.
+- `MessageConfig`: پارس مود و اعلان پیش‌فرض.
+- `StorageConfig`: ظرفیت نگهداری پیام‌ها در RAM و دیتابیس.
+- `StatsConfig`: فعال‌سازی آمار و مسیر دیتابیس.
+- `TransferConfig`: نمایش پیشرفت انتقال فایل.
+- `WaitConfig`: `wait_manager` و `defult_wait`.
+
+نمونهٔ تغییر یک گزینه با حفظ بقیهٔ پیش‌فرض‌ها:
+```python
+network = NetworkConfig(proxy="http://127.0.0.1:8080")
+```
+
+در `Client.from_config()` نیز می‌توانید مقدار هر گروه را به شکل یک دیکشنری تو‌در‌تو ارسال کنید.
+
 ### تغییر ورودی send_text
 
 در نسخه 7 ورودی متود send_text برای ورودی های text, chat_id جا به جا شده است برای استاندارد تمام متود ها

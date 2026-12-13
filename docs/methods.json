@@ -2,13 +2,13 @@
   {
     "id": "init",
     "title": "__init__ (ورودی‌های اصلی کلاس کلاینت)",
-    "signature": "Client(name_session, token=None, ...)",
-    "desc": "ساخت نمونه اصلی بات. تمام تنظیمات اولیه در اینجا انجام می‌شود.",
+    "signature": "Client(name_session: str | SessionConfig, token=None, ..., network_config=None, logging_config=None, ...)",
+    "desc": "ساخت نمونه اصلی بات. تمام تنظیمات اولیه در اینجا انجام می‌شود. ورودی‌های قدیمی حفظ شده‌اند؛ با ارائهٔ کانفیگ هر گروه، مقدارهای همان کانفیگ اولویت دارند.",
     "params": [
       [
         "name_session",
-        "str",
-        "اسم سشن برای ذخیره‌سازی اطلاعات و توکن"
+        "str | SessionConfig",
+        "نام سشن یا SessionConfig؛ رشته به‌صورت خودکار به کانفیگ سشن تبدیل می‌شود"
       ],
       [
         "token",
@@ -194,6 +194,46 @@
         "error_reporting",
         "Literal['auto', 'full', 'quiet'] = 'auto'",
         "نحوه گزارش ارور"
+      ],
+      [
+        "network_config",
+        "NetworkConfig | None",
+        "کانفیگ تنظیمات شبکه، timeout، SSL و retryها"
+      ],
+      [
+        "logging_config",
+        "LoggingConfig | None",
+        "کانفیگ لاگ و گزارش خطا"
+      ],
+      [
+        "polling_config",
+        "PollingConfig | None",
+        "کانفیگ polling و ذخیره offset"
+      ],
+      [
+        "message_config",
+        "MessageConfig | None",
+        "کانفیگ پارس مود و اعلان پیش‌فرض"
+      ],
+      [
+        "storage_config",
+        "StorageConfig | None",
+        "کانفیگ نگهداری پیام در RAM و دیتابیس"
+      ],
+      [
+        "stats_config",
+        "StatsConfig | None",
+        "کانفیگ آمار و مسیر دیتابیس آن"
+      ],
+      [
+        "transfer_config",
+        "TransferConfig | None",
+        "کانفیگ نمایش پیشرفت انتقال فایل"
+      ],
+      [
+        "wait_config",
+        "WaitConfig | None",
+        "کانفیگ WaitManager و تأخیر پیش‌فرض"
       ]
     ],
     "returns": null,
