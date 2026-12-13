@@ -1,4 +1,8 @@
 from .core import Client, Robot, Bot, BotApi, BotApiClient, Conversation, Scheduler, WebhookServer
+from .core import (
+    SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
+    MessageConfig, StorageConfig, StatsConfig, WaitConfig,
+)
 from .core.mock import MockNetwork
 from .utils.admin import AdminPanel
 from .utils import filters, inline_filters
@@ -11,4 +15,8 @@ from .types import errors
 
 __author__ = "Seyyed Mohamad Hosein Moosavi Raja"
 __version__ = v
-__all__ = ['Client', 'MockNetwork', 'AdminPanel', 'filters', '__version__']
+__all__ = [
+    'Client', 'MockNetwork', 'AdminPanel', 'filters', '__version__',
+    'SessionConfig', 'NetworkConfig', 'LoggingConfig', 'PollingConfig',
+    'MessageConfig', 'StorageConfig', 'StatsConfig', 'WaitConfig',
+]

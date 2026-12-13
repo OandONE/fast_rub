@@ -22,6 +22,7 @@
 - [🚀 شروع سریع](#-شروع-سریع)
   - [دریافت پیام‌ها (Polling)](#دریافت-پیام‌ها-polling)
   - [کلیک روی دکمه‌های Inline](#کلیک-روی-دکمه‌های-inline)
+- [⚙️ کانفیگ‌های Client](#️-کانفیگهای-client)
 - [🧠 WaitManager](#-waitmanager)
 - [📋 DataForm](#-dataform)
 - [💬 Conversation](#-conversation)
@@ -142,6 +143,51 @@ async def main():
 
 asyncio.run(main())
 ```
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
+## ⚙️ کانفیگ‌های Client
+
+برای مرتب‌کردن تنظیمات سازندهٔ `Client` می‌توانید از کانفیگ‌های گروهی استفاده کنید. هر کلاس مقدارهای پیش‌فرض دارد؛ بنابراین لازم نیست تمام گزینه‌ها را وارد کنید.
+
+```python
+from fast_rub import (
+    Client, SessionConfig, NetworkConfig, PollingConfig, MessageConfig,
+)
+
+bot = Client(
+    SessionConfig("my_bot", token="YOUR_TOKEN"),
+    network_config=NetworkConfig(
+        proxy="http://127.0.0.1:8080",
+        time_out=30.0,
+    ),
+    polling_config=PollingConfig(poll_interval=1.0),
+    message_config=MessageConfig(main_parse_mode="HTML"),
+)
+```
+
+با مشخص‌کردن یک مقدار، بقیهٔ گزینه‌های همان گروه روی پیش‌فرض می‌مانند. برای مثال `NetworkConfig(proxy="...")` همچنان از timeout پیش‌فرض ۶۰ ثانیه استفاده می‌کند.
+
+| کانفیگ | مسئولیت |
+|---|---|
+| `SessionConfig` | نام سشن و توکن |
+| `NetworkConfig` | timeout، پراکسی، URLها، SSL، محدودیت هم‌زمانی و retryها |
+| `LoggingConfig` | لاگ‌ها و نحوهٔ گزارش خطا |
+| `PollingConfig` | فاصلهٔ polling و ذخیرهٔ offset |
+| `MessageConfig` | parse mode و اعلان پیش‌فرض |
+| `StorageConfig` | ظرفیت نگهداری پیام در RAM و دیتابیس |
+| `StatsConfig` | فعال‌سازی آمار و مسیر دیتابیس آن |
+| `WaitConfig` | `WaitManager` و تأخیر پیش‌فرض |
+
+رشتهٔ معمولی نیز به‌عنوان ورودی اول پذیرفته می‌شود و به‌صورت خودکار `SessionConfig` می‌سازد:
+
+```python
+bot = Client("my_bot", token="YOUR_TOKEN")
+```
+
+ورودی‌های قدیمی سازنده برای سازگاری حفظ شده‌اند. اگر کانفیگ یک گروه را بدهید، مقدارهای همان کانفیگ بر ورودی‌های قدیمی همان گروه اولویت دارند؛ بهتر است در هر گروه فقط از یکی از این دو روش استفاده کنید. `Client.from_config()` نیز دیکشنری‌های تو‌در‌توی کانفیگ‌ها را می‌پذیرد.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
