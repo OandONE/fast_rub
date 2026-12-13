@@ -16,6 +16,7 @@ except ImportError:
     tqdm = None
 from ..utils import Utils, Configs
 from ...utils import Utils as UtilsFastRub
+from ...exceptions.pyrubi import PyrubiUploadError, PyrubiDownloadError
 from .helper import Helper
 if TYPE_CHECKING:
     from ..client.client import Client
@@ -133,7 +134,7 @@ class Network:
                         data['tmp_session'] = self.crypto.auth
                     await self.client._trigger_after_send_request(method='POST', data=cast(dict[str, Any], payload), url=url, api_method=method, result=data)
                     return data
-                raise Utils.raise_error(result)
+                Utils.raise_error(result)
             except (httpx2.RequestError, httpx2.HTTPStatusError, ValueError) as exc:
                 # Match BotConfig.retry_on_timeout semantics for transport/timeouts
                 if isinstance(exc, (httpx2.ReadError, httpx2.ConnectError, httpx2.TimeoutException)) and not self.client.config.retry_on_timeout:
@@ -199,13 +200,13 @@ class Network:
                     if resp.status_code != 200:
                         if pbar:
                             pbar.close()
-                        raise Exception(f'Upload failed with status code {resp.status_code}')
+                        raise PyrubiUploadError(f'Upload failed with status code {resp.status_code}')
                     if part_number == total_parts:
                         result = resp.json()
                         if pbar:
                             pbar.close()
                         if not result.get('data'):
-                            raise Exception('Upload response missing data')
+                            raise PyrubiUploadError('Upload response missing data')
                         return {
                             **slot,
                             "file": file,
@@ -220,7 +221,11 @@ class Network:
             except Exception as exc:
                 self.logger.warning('Upload attempt %d/%d failed: %s', attempt + 1, max_attempts, exc)
                 if attempt >= max_attempts - 1:
-                    raise TimeoutError(f'Failed to upload the file after {max_attempts} attempts!')
+                    if isinstance(exc, PyrubiUploadError):
+                        raise
+                    raise PyrubiUploadError(
+                        f'Failed to upload the file after {max_attempts} attempts!'
+                    ) from exc
                 await asyncio.sleep(1.0)
         return None
 
@@ -258,12 +263,12 @@ class Network:
                 if pbar:
                     pbar.close()
                 return data if data else None
-            except Exception:
-                self.logger.warning('Download attempt %d/%d failed', retry + 1, max_attempts)
+            except Exception as exc:
+                self.logger.warning('Download attempt %d/%d failed: %s', retry + 1, max_attempts, exc)
                 if retry >= max_attempts - 1:
                     if pbar:
                         pbar.close()
-                    raise TimeoutError('Failed to download the file!')
+                    raise PyrubiDownloadError('Failed to download the file!') from exc
                 await asyncio.sleep(1.0)
         if pbar:
             pbar.close()

@@ -26,7 +26,7 @@ class MessageKeeper:
         async with self._db_lock:
             if self._db is not None:
                 return self._db
-            db = DataBase(self.db_path, raise_errors=True)
+            db = DataBase(self.db_path)
             try:
                 await db.start(tables={
                     "message_storage": {
