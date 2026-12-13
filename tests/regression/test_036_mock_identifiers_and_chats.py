@@ -15,4 +15,5 @@ class MockIdentifierTests(unittest.TestCase):
         self.assertEqual(group["title"], "Team")
         self.assertIsNone(group["user_id"])
         user = self.mock.add_chat("b" + "2" * 31)
-        self.assertEqual(user["first_name"], user["title"])
+        self.assertIsNone(user["first_name"])
+        self.assertTrue(user["title"].startswith("Mock User "))

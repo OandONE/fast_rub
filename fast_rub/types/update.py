@@ -246,8 +246,8 @@ class NewMessage(BaseModels):
         """sender id message / سندر آیدی کاربر ارسال کننده"""
         return self.raw_data['sender_id']
     @property
-    def is_edited(self):
-        return self.raw_data['is_edited']
+    def is_edited(self) -> bool:
+        return self.raw_data.get("is_edited", False)
     @property
     def reply_to_message_id(self) -> str | None:
         """message id replyed / آیدی پیام ریپلای شده"""

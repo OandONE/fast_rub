@@ -58,20 +58,20 @@ class MessageKeeper:
         """تبدیل آبجکت‌های غیرقابل سریالایز به نوع قابل تبدیل به JSON"""
         if isinstance(obj, dict):
             return {key: MessageKeeper._make_json_serializable(value) for key, value in obj.items()}
-        elif isinstance(obj, (list, tuple)):
-            return [MessageKeeper._make_json_serializable(item) for item in obj]
         elif hasattr(obj, "model_dump") and callable(obj.model_dump):
             return MessageKeeper._make_json_serializable(obj.model_dump())
         elif hasattr(obj, "dict") and callable(obj.dict):
             return MessageKeeper._make_json_serializable(obj.dict())
+        elif hasattr(obj, "_asdict") and callable(obj._asdict):
+            return MessageKeeper._make_json_serializable(obj._asdict())
+        elif isinstance(obj, (list, tuple)):
+            return [MessageKeeper._make_json_serializable(item) for item in obj]
         elif hasattr(obj, 'slots'):
             result = {}
             for slot in obj.slots:
                 if hasattr(obj, slot):
                     result[slot] = MessageKeeper._make_json_serializable(getattr(obj, slot))
             return result
-        elif hasattr(obj, '_asdict'):
-            return MessageKeeper._make_json_serializable(obj._asdict())
         elif isinstance(obj, (str, int, float, bool, type(None))):
             return obj
         else:
