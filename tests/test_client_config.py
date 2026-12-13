@@ -3,7 +3,7 @@ import unittest
 
 from fast_rub import (
     Client, SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
-    MessageConfig, StorageConfig, StatsConfig, TransferConfig, WaitConfig,
+    MessageConfig, StorageConfig, StatsConfig, WaitConfig,
     WaitManager,
 )
 
@@ -59,7 +59,6 @@ class ClientConfigTests(unittest.TestCase):
             ),
             storage_config=StorageConfig(keeper_messages_ram=321, keeper_messages_db=123),
             stats_config=StatsConfig(enable_stats=True, stats_db_path="stats.sqlite3"),
-            transfer_config=TransferConfig(show_progress=True),
             wait_config=WaitConfig(wait_manager=wait_manager, defult_wait=0.25),
             dry_run=True,
         )
@@ -84,7 +83,7 @@ class ClientConfigTests(unittest.TestCase):
         self.assertEqual(client.keeper_messages_db, 123)
         self.assertTrue(client.enable_stats)
         self.assertEqual(client.stats_db_path, "stats.sqlite3")
-        self.assertTrue(client.show_progress)
+        self.assertIsNone(client.show_progress)
         self.assertIs(client.wait_manager, wait_manager)
         self.assertEqual(client.defult_wait, 0.25)
 

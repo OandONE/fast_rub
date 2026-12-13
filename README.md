@@ -179,7 +179,6 @@ bot = Client(
 | `MessageConfig` | parse mode و اعلان پیش‌فرض |
 | `StorageConfig` | ظرفیت نگهداری پیام در RAM و دیتابیس |
 | `StatsConfig` | فعال‌سازی آمار و مسیر دیتابیس آن |
-| `TransferConfig` | نمایش پیشرفت انتقال فایل |
 | `WaitConfig` | `WaitManager` و تأخیر پیش‌فرض |
 
 رشتهٔ معمولی نیز به‌عنوان ورودی اول پذیرفته می‌شود و به‌صورت خودکار `SessionConfig` می‌سازد:

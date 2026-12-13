@@ -82,13 +82,6 @@ class StatsConfig:
 
 
 @dataclass
-class TransferConfig:
-    """File transfer display settings."""
-
-    show_progress: bool | None = None
-
-
-@dataclass
 class WaitConfig:
     """Request waiting and traffic-management settings."""
 

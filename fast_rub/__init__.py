@@ -1,7 +1,7 @@
 from .core import Client, Robot, Bot, BotApi, BotApiClient, Conversation, Scheduler, WebhookServer
 from .core import (
     SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
-    MessageConfig, StorageConfig, StatsConfig, TransferConfig, WaitConfig,
+    MessageConfig, StorageConfig, StatsConfig, WaitConfig,
 )
 from .core.mock import MockNetwork
 from .utils.admin import AdminPanel
@@ -18,5 +18,5 @@ __version__ = v
 __all__ = [
     'Client', 'MockNetwork', 'AdminPanel', 'filters', '__version__',
     'SessionConfig', 'NetworkConfig', 'LoggingConfig', 'PollingConfig',
-    'MessageConfig', 'StorageConfig', 'StatsConfig', 'TransferConfig', 'WaitConfig',
+    'MessageConfig', 'StorageConfig', 'StatsConfig', 'WaitConfig',
 ]

@@ -3,7 +3,7 @@
 ## نسخه ۷.۰.۰ (در حال توسعه)
 
 ### کانفیگ‌های Client
-- اضافه‌شدن کانفیگ‌های گروهی مستقل برای Session، Network، Logging، Polling، Message، Storage، Stats، Transfer و Wait.
+- اضافه‌شدن کانفیگ‌های گروهی مستقل برای Session، Network، Logging، Polling، Message، Storage، Stats و Wait.
 - حفظ ورودی‌های قبلی سازندهٔ Client برای سازگاری؛ کانفیگ هر گروه در صورت ارائه، مرجع مقدارهای همان گروه است.
 - پشتیبانی از دریافت `SessionConfig` به‌عنوان ورودی اول Client و تبدیل خودکار رشتهٔ نام سشن به آن.
 - پشتیبانی از دیکشنری‌های تو‌در‌تو برای کانفیگ‌های جدید در `Client.from_config()`.

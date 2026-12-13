@@ -43,7 +43,6 @@ bot = Client(
 - `MessageConfig`: پارس مود و اعلان پیش‌فرض.
 - `StorageConfig`: ظرفیت نگهداری پیام‌ها در RAM و دیتابیس.
 - `StatsConfig`: فعال‌سازی آمار و مسیر دیتابیس.
-- `TransferConfig`: نمایش پیشرفت انتقال فایل.
 - `WaitConfig`: `wait_manager` و `defult_wait`.
 
 نمونهٔ تغییر یک گزینه با حفظ بقیهٔ پیش‌فرض‌ها:

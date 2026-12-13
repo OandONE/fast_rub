@@ -226,11 +226,6 @@
         "کانفیگ آمار و مسیر دیتابیس آن"
       ],
       [
-        "transfer_config",
-        "TransferConfig | None",
-        "کانفیگ نمایش پیشرفت انتقال فایل"
-      ],
-      [
         "wait_config",
         "WaitConfig | None",
         "کانفیگ WaitManager و تأخیر پیش‌فرض"

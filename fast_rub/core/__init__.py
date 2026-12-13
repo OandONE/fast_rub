@@ -6,5 +6,5 @@ from .webhook_server import WebhookServer
 
 from .client_config import (
     SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
-    MessageConfig, StorageConfig, StatsConfig, TransferConfig, WaitConfig,
+    MessageConfig, StorageConfig, StatsConfig, WaitConfig,
 )

@@ -32,7 +32,7 @@ from ..utils.scheduler import Scheduler
 from .config import BotConfig
 from .client_config import (
     SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
-    MessageConfig, StorageConfig, StatsConfig, TransferConfig, WaitConfig,
+    MessageConfig, StorageConfig, StatsConfig, WaitConfig,
 )
 from ..utils.dashboard import Dashboard
 from ..utils.admin import AdminPanel
@@ -429,7 +429,6 @@ class Client:
         message_config: MessageConfig | None = None,
         storage_config: StorageConfig | None = None,
         stats_config: StatsConfig | None = None,
-        transfer_config: TransferConfig | None = None,
         wait_config: WaitConfig | None = None,
     ):
         """Create a client / ساخت کلاینت ربات"""
@@ -498,11 +497,6 @@ class Client:
             StatsConfig(enable_stats=enable_stats, stats_db_path=stats_db_path),
             "stats_config",
         )
-        transfer_settings = _select_config(
-            transfer_config,
-            TransferConfig(show_progress=show_progress),
-            "transfer_config",
-        )
         wait_settings = _select_config(
             wait_config,
             WaitConfig(wait_manager=wait_manager, defult_wait=defult_wait),
@@ -516,7 +510,6 @@ class Client:
         self.message_config = message_settings
         self.storage_config = storage_settings
         self.stats_config = stats_settings
-        self.transfer_config = transfer_settings
         self.wait_config = wait_settings
 
         self.name_session = session_settings.name_session
@@ -527,7 +520,7 @@ class Client:
         self.time_out = network_settings.time_out
         self.user_agent = network_settings.user_agent
         self.proxy = network_settings.proxy
-        self.show_progress = transfer_settings.show_progress
+        self.show_progress = show_progress
         self.main_parse_mode: Literal['Markdown', 'HTML', 'Null', None] = message_settings.main_parse_mode
         self.max_retries = network_settings.max_retries
         self.max_retries_upload = network_settings.max_retries_upload
@@ -3727,7 +3720,6 @@ class Client:
             "message_config": MessageConfig,
             "storage_config": StorageConfig,
             "stats_config": StatsConfig,
-            "transfer_config": TransferConfig,
         }
         for key, config_type in config_types.items():
             value = config.get(key)
