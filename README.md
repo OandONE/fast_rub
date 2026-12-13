@@ -13,8 +13,6 @@
   <a href="https://fast-rub.ParsSource.ir"><img src="https://img.shields.io/badge/docs-document-6c5ce7" alt="مستندات"></a>
 </p>
 
-<p align="center">نسخهٔ توسعهٔ v7: <code>7.0.0.dev24</code></p>
-
 ---
 
 ## 📑 فهرست مطالب
