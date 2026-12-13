@@ -30,6 +30,10 @@ from .signals import SignalManager
 from .stats import StatsTracker
 from ..utils.scheduler import Scheduler
 from .config import BotConfig
+from .client_config import (
+    SessionConfig, NetworkConfig, LoggingConfig, PollingConfig,
+    MessageConfig, StorageConfig, StatsConfig, TransferConfig, WaitConfig,
+)
 from ..utils.dashboard import Dashboard
 from ..utils.admin import AdminPanel
 from .mock import MockNetwork, MockSession
@@ -75,6 +79,24 @@ def _parameter_layout(func: Callable[..., Any]) -> tuple[dict[str, int], dict[st
             defaults[parameter.name] = parameter.default
     return positions, defaults
 
+
+
+_ConfigT = TypeVar("_ConfigT")
+
+
+def _select_config(
+    value: _ConfigT | None,
+    default: _ConfigT,
+    name: str,
+) -> _ConfigT:
+    """Return a supplied config or the defaults built from legacy arguments."""
+    if value is None:
+        return default
+    if not isinstance(value, type(default)):
+        raise TypeError(
+            f"{name} باید از نوع {type(default).__name__} یا None باشد"
+        )
+    return value
 
 
 _ManagedP = ParamSpec("_ManagedP")
@@ -241,8 +263,8 @@ class Client:
 
     Parameters
     ----------
-    name_session : str
-        نام سشن برای ذخیره تنظیمات و توکن
+    name_session : str | SessionConfig
+        نام سشن؛ با دریافت str یک SessionConfig به‌صورت خودکار ساخته می‌شود
 
     token : Optional[str]
         توکن ربات (در صورت نبود، از فایل سشن خوانده می‌شود)
@@ -348,13 +370,22 @@ class Client:
     
     error_reporting: Literal["auto", "full", "quiet"] = "auto"
         نحوه گزارش ارور
+
+    Configuration groups (keyword-only)
+    ------------------------------------
+    network_config, logging_config, polling_config, message_config,
+    storage_config, stats_config, transfer_config, wait_config
+        کانفیگ‌های گروهی؛ در صورت ارائه هر کانفیگ، مقادیر همان گروه از آن
+        خوانده می‌شوند و مقادیر متناظر قدیمی نادیده گرفته می‌شوند.
+
+    ورودی‌های قدیمی برای سازگاری حفظ شده‌اند.
     """
     # ═══════════════════════════════════
     # region 🚀 Start & Stop | شروع و توقف
     # ═══════════════════════════════════
     def __init__(
         self,
-        name_session: str,
+        name_session: str | SessionConfig,
         token: str | None = None,
         user_agent: str | None = None,
         time_out: float = 60.0,
@@ -391,29 +422,123 @@ class Client:
         auto_failover: AutoFailoverConfig | None = None,
         network_rate_limit: int = 20,
         error_reporting: Literal["auto", "full", "quiet"] = "auto",
+        *,
+        network_config: NetworkConfig | None = None,
+        logging_config: LoggingConfig | None = None,
+        polling_config: PollingConfig | None = None,
+        message_config: MessageConfig | None = None,
+        storage_config: StorageConfig | None = None,
+        stats_config: StatsConfig | None = None,
+        transfer_config: TransferConfig | None = None,
+        wait_config: WaitConfig | None = None,
     ):
         """Create a client / ساخت کلاینت ربات"""
-        self.name_session = name_session
-        self.token = token # pyright: ignore[reportAttributeAccessIssue]
-        self.save_logs = save_logs
-        self.view_logs = view_logs
+        if isinstance(name_session, SessionConfig):
+            if token is not None:
+                raise TypeError(
+                    "وقتی name_session از نوع SessionConfig است، token را داخل همان کانفیگ قرار دهید"
+                )
+            session_settings = name_session
+        elif isinstance(name_session, str):
+            session_settings = SessionConfig(name_session=name_session, token=token)
+        else:
+            raise TypeError("name_session باید از نوع str یا SessionConfig باشد")
+
+        network_settings = _select_config(
+            network_config,
+            NetworkConfig(
+                user_agent=user_agent,
+                time_out=time_out,
+                proxy=proxy,
+                base_urls=base_urls,
+                max_retries=max_retries,
+                ssl_verify=ssl_verify,
+                network_limits=network_limits,
+                network_rate_limit=network_rate_limit,
+                max_retries_upload=max_retries_upload,
+                max_retries_download=max_retries_download,
+            ),
+            "network_config",
+        )
+        logging_settings = _select_config(
+            logging_config,
+            LoggingConfig(
+                save_logs=save_logs, view_logs=view_logs,
+                logger=logger, error_reporting=error_reporting,
+            ),
+            "logging_config",
+        )
+        polling_settings = _select_config(
+            polling_config,
+            PollingConfig(
+                poll_interval=poll_interval,
+                offset_id=offset_id,
+                save_offset_id=save_offset_id,
+            ),
+            "polling_config",
+        )
+        message_settings = _select_config(
+            message_config,
+            MessageConfig(
+                main_parse_mode=main_parse_mode,
+                default_disable_notification=default_disable_notification,
+            ),
+            "message_config",
+        )
+        storage_settings = _select_config(
+            storage_config,
+            StorageConfig(
+                keeper_messages_ram=keeper_messages_ram,
+                keeper_messages_db=keeper_messages_db,
+            ),
+            "storage_config",
+        )
+        stats_settings = _select_config(
+            stats_config,
+            StatsConfig(enable_stats=enable_stats, stats_db_path=stats_db_path),
+            "stats_config",
+        )
+        transfer_settings = _select_config(
+            transfer_config,
+            TransferConfig(show_progress=show_progress),
+            "transfer_config",
+        )
+        wait_settings = _select_config(
+            wait_config,
+            WaitConfig(wait_manager=wait_manager, defult_wait=defult_wait),
+            "wait_config",
+        )
+
+        self.session_config = session_settings
+        self.network_config = network_settings
+        self.logging_config = logging_settings
+        self.polling_config = polling_settings
+        self.message_config = message_settings
+        self.storage_config = storage_settings
+        self.stats_config = stats_settings
+        self.transfer_config = transfer_settings
+        self.wait_config = wait_settings
+
+        self.name_session = session_settings.name_session
+        self.token = session_settings.token
+        self.save_logs = logging_settings.save_logs
+        self.view_logs = logging_settings.view_logs
         self.display_welcome = display_welcome
-        self.time_out = time_out
-        self.user_agent = user_agent
-        self.proxy = proxy
-        self.show_progress = show_progress
-        self.main_parse_mode: Literal['Markdown', 'HTML', 'Null', None] = main_parse_mode
-        self.max_retries = max_retries
-        self.max_retries_upload = max_retries_upload
-        self.max_retries_download = max_retries_download
-        self.keeper_messages_ram = keeper_messages_ram
-        # self.urls: list[str] = base_urls
-        self.base_urls: list[str] = base_urls
-        self.offset_id = offset_id
-        self.save_offset_id = save_offset_id
-        self.keeper_messages_db = keeper_messages_db
-        self.wait_manager = wait_manager
-        self.defult_wait = defult_wait
+        self.time_out = network_settings.time_out
+        self.user_agent = network_settings.user_agent
+        self.proxy = network_settings.proxy
+        self.show_progress = transfer_settings.show_progress
+        self.main_parse_mode: Literal['Markdown', 'HTML', 'Null', None] = message_settings.main_parse_mode
+        self.max_retries = network_settings.max_retries
+        self.max_retries_upload = network_settings.max_retries_upload
+        self.max_retries_download = network_settings.max_retries_download
+        self.keeper_messages_ram = storage_settings.keeper_messages_ram
+        self.base_urls: list[str] = network_settings.base_urls
+        self.offset_id = polling_settings.offset_id
+        self.save_offset_id = polling_settings.save_offset_id
+        self.keeper_messages_db = storage_settings.keeper_messages_db
+        self.wait_manager = wait_settings.wait_manager
+        self.defult_wait = wait_settings.defult_wait
         from .conversation import ConversationManager
         self._conversation_manager = ConversationManager()
         self._cache = cache
@@ -429,8 +554,8 @@ class Client:
         self._auto_failover_conversation_keys: set[str] = set()
         self._auto_failover_conversation_order = deque()
         self._auto_failover_polling_failure_since: float | None = None
-        self.poll_interval = poll_interval
-        self.ssl_verify = ssl_verify
+        self.poll_interval = polling_settings.poll_interval
+        self.ssl_verify = network_settings.ssl_verify
         self.state = {}
         self.template = TemplateEngine(self)
         self._on_ready_handlers = []
@@ -457,23 +582,23 @@ class Client:
         self._log_handlers = []
         self._is_started = False
         self.config = config or BotConfig()
-        self.enable_stats = enable_stats
-        self.stats_db_path = stats_db_path
+        self.enable_stats = stats_settings.enable_stats
+        self.stats_db_path = stats_settings.stats_db_path
         self.stats: StatsTracker | None = None
         self._dashboard: "Dashboard | None" = None
         self._dashboard_task: asyncio.Task | None = None
         self._admin: AdminPanel | None = None
         self._admin_task: asyncio.Task | None = None
         self.dry_run = dry_run
-        self.network_limits = network_limits
+        self.network_limits = network_settings.network_limits
         self._pending_tasks: set[asyncio.Task] = set()
-        self.default_disable_notification = default_disable_notification
-        self.network_rate_limit = network_rate_limit
-        self.error_reporting = error_reporting
+        self.default_disable_notification = message_settings.default_disable_notification
+        self.network_rate_limit = network_settings.network_rate_limit
+        self.error_reporting = logging_settings.error_reporting
         self._error_report_state: dict[str, dict[str, Any]] = {}
         self._error_hint_shown = False
-        if logger:
-            self.logger = logger
+        if logging_settings.logger is not None:
+            self.logger = logging_settings.logger
         else:
             self.logger = logging.getLogger("fast_rub")
         self.mock: MockNetwork = MockNetwork(client=self, logger=self.logger)
@@ -3587,7 +3712,36 @@ class Client:
             async with aiofiles.open(config, "r") as f:
                 content = await f.read()
                 config = json.loads(content)
-        
+
+        if not isinstance(config, dict):
+            raise TypeError("config باید مسیر فایل JSON یا یک دیکشنری باشد")
+
+        config = dict(config)
+        if isinstance(config.get("name_session"), dict):
+            config["name_session"] = SessionConfig(**config["name_session"])
+
+        config_types = {
+            "network_config": NetworkConfig,
+            "logging_config": LoggingConfig,
+            "polling_config": PollingConfig,
+            "message_config": MessageConfig,
+            "storage_config": StorageConfig,
+            "stats_config": StatsConfig,
+            "transfer_config": TransferConfig,
+        }
+        for key, config_type in config_types.items():
+            value = config.get(key)
+            if isinstance(value, dict):
+                config[key] = config_type(**value)
+
+        wait_values = config.get("wait_config")
+        if isinstance(wait_values, dict):
+            wait_values = dict(wait_values)
+            manager_values = wait_values.get("wait_manager")
+            if isinstance(manager_values, dict):
+                wait_values["wait_manager"] = WaitManager(**manager_values)
+            config["wait_config"] = WaitConfig(**wait_values)
+
         return cls(**config) # type: ignore
         
     # endregion
