@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==80.10.2"]
+requires = ["setuptools>=80.10.2,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -27,9 +27,10 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
 ]
 dependencies = [
-    "httpx2==2.14.0",
-    "aiofiles==25.1.0",
-    "aiosqlite==0.22.1",
+    "httpx2>=2.14.0,<2.15.0; python_version < '3.11'",
+    "httpx2>=2.15.0,<3.0.0; python_version >= '3.11'",
+    "aiofiles>=25.1.0,<26.0.0",
+    "aiosqlite>=0.22.1,<1.0.0",
 ]
 
 [project.urls]
@@ -46,38 +47,51 @@ fast_rub = ["pyrightconfig.json"]
 version = {attr = "fast_rub.version.v"}
 
 [project.optional-dependencies]
-pyrubi = ["pycryptodome==3.23.0", "httpx2[ws]==2.14.0", "mutagen==1.48.1", "filetype==1.2.0"]
-userbot = ["pycryptodome==3.23.0", "httpx2[ws]==2.14.0", "mutagen==1.48.1", "filetype==1.2.0"]
-pyrubi-rtc = ["aiortc==1.14.0"]
-userbot-rtc = ["aiortc==1.14.0"]
-rtc = ["aiortc==1.14.0"]
-aiortc = ["aiortc==1.14.0"]
-pyrubi-pillow = ["pillow==12.3.0"]
-userbot-pillow = ["pillow==12.3.0"]
-pillow = ["pillow==12.3.0"]
-pyrubi-moviepy = ["moviepy==2.2.1"]
-userbot-moviepy = ["moviepy==2.2.1"]
-moviepy = ["moviepy==2.2.1"]
-movie = ["moviepy==2.2.1"]
-hotreload = ["watchfiles==1.2.0"]
-fastapi = ["fastapi==0.135.0", "uvicorn==0.53.0"]
-flask = ["flask==3.1.3"]
-jalali = ["jdatetime==6.1.1"]
-tqdm = ["tqdm==4.70.1"]
-progress = ["tqdm==4.70.1"]
+pyrubi = [
+    "pycryptodome>=3.23.0,<4.0.0",
+    "httpx2[ws]>=2.14.0,<2.15.0; python_version < '3.11'",
+    "httpx2[ws]>=2.15.0,<3.0.0; python_version >= '3.11'",
+    "mutagen>=1.48.1,<2.0.0",
+    "filetype>=1.2.0,<2.0.0",
+]
+userbot = [
+    "pycryptodome>=3.23.0,<4.0.0",
+    "httpx2[ws]>=2.14.0,<2.15.0; python_version < '3.11'",
+    "httpx2[ws]>=2.15.0,<3.0.0; python_version >= '3.11'",
+    "mutagen>=1.48.1,<2.0.0",
+    "filetype>=1.2.0,<2.0.0",
+]
+pyrubi-rtc = ["aiortc>=1.14.0,<2.0.0"]
+userbot-rtc = ["aiortc>=1.14.0,<2.0.0"]
+rtc = ["aiortc>=1.14.0,<2.0.0"]
+aiortc = ["aiortc>=1.14.0,<2.0.0"]
+pyrubi-pillow = ["pillow>=12.3.0,<13.0.0"]
+userbot-pillow = ["pillow>=12.3.0,<13.0.0"]
+pillow = ["pillow>=12.3.0,<13.0.0"]
+pyrubi-moviepy = ["moviepy>=2.2.1,<3.0.0"]
+userbot-moviepy = ["moviepy>=2.2.1,<3.0.0"]
+moviepy = ["moviepy>=2.2.1,<3.0.0"]
+movie = ["moviepy>=2.2.1,<3.0.0"]
+hotreload = ["watchfiles>=1.2.0,<2.0.0"]
+fastapi = ["fastapi>=0.135.0,<1.0.0", "uvicorn>=0.53.0,<1.0.0"]
+flask = ["flask>=3.1.3,<4.0.0"]
+jalali = ["jdatetime>=6.1.1,<7.0.0"]
+tqdm = ["tqdm>=4.70.1,<5.0.0"]
+progress = ["tqdm>=4.70.1,<5.0.0"]
 full = [
-    "fastapi==0.135.0",
-    "uvicorn==0.53.0",
-    "flask==3.1.3",
-    "watchfiles==1.2.0",
-    "jdatetime==6.1.1",
-    "pycryptodome==3.23.0",
-    "httpx2[ws]==2.14.0",
-    "mutagen==1.48.1",
-    "filetype==1.2.0",
-    "aiortc==1.14.0",
-    "pillow==12.3.0",
-    "tqdm==4.70.1",
+    "fastapi>=0.135.0,<1.0.0",
+    "uvicorn>=0.53.0,<1.0.0",
+    "flask>=3.1.3,<4.0.0",
+    "watchfiles>=1.2.0,<2.0.0",
+    "jdatetime>=6.1.1,<7.0.0",
+    "pycryptodome>=3.23.0,<4.0.0",
+    "httpx2[ws]>=2.14.0,<2.15.0; python_version < '3.11'",
+    "httpx2[ws]>=2.15.0,<3.0.0; python_version >= '3.11'",
+    "mutagen>=1.48.1,<2.0.0",
+    "filetype>=1.2.0,<2.0.0",
+    "aiortc>=1.14.0,<2.0.0",
+    "pillow>=12.3.0,<13.0.0",
+    "tqdm>=4.70.1,<5.0.0",
 ]
 
 [project.scripts]
