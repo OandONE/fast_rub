@@ -185,29 +185,33 @@ class Utils:
 
     @staticmethod
     def check_id(id: str) -> bool:
-        st = id.startswith(("b", "u", "g", "c"))
-        if st:
-            if len(id) == 32:
-                for chr in id:
-                    if (chr.isascii() and (chr.isalpha() and chr.isascii() or chr.isdigit())):
-                        return True
-        return False
+        return (
+            isinstance(id, str)
+            and len(id) == 32
+            and id.startswith(("b", "u", "g", "c"))
+            and all(char.isascii() and char.isalnum() for char in id)
+        )
 
     @staticmethod
     def check_id_raise(id: str):
+        from ..exceptions.api import InvalidID
+        if not isinstance(id, str):
+            raise TypeError("id must be a string")
         if not Utils.check_id(id=id):
-            from ..types.errors import InvalidID
             raise InvalidID('Invalid Id. The ID must be 32 characters long and must also start with one of the letters "b", "u", "c" or "g".')
     
     @staticmethod
     def check_message_id(id: str) -> bool:
-        return id.isdigit() and len(id) == 19
+        from .validation import is_valid_message_id
+        return is_valid_message_id(id)
 
     @staticmethod
     def check_message_id_raise(id: str):
+        from ..exceptions.api import InvalidID
+        if not isinstance(id, str):
+            raise TypeError("message_id must be a string")
         if not Utils.check_message_id(id=id):
-            from ..types.errors import InvalidID
-            raise InvalidID('Invalid Message Id. The Message Id be 19 characters long and must also is number: 1234567890123456789')
+            raise InvalidID('Invalid Message Id. The Message Id must be 19 digits long.')
     
     @staticmethod
     def clean_dict(data: dict) -> dict:

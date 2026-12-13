@@ -4,7 +4,7 @@ from .update_button import (UpdateButton, UpdateInline,
 from .errors import (
     TokenInvalid, PollInvalid,
     ServerRubikaError, CreateSessionError,
-    InvalidID
+    InvalidID,
 )
 from .prop_update import msg_update
 from .webhook import WebhookConfig

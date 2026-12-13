@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..types.errors import ServerRubikaError
+from ..exceptions.api import ServerRubikaError
 from ..utils.utils import Utils
 from pathlib import Path
 from typing import Any, Literal, TYPE_CHECKING, cast

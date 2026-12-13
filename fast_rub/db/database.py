@@ -1,18 +1,17 @@
-"""Small async-first SQLite data layer used by FastRub
+"""Small async-first SQLite data layer used by FastRub.
 
-The public CRUD method signatures are intentionally kept compatible. By default,
-legacy return values are preserved on SQLite errors; pass ``raise_errors=True``
-to receive typed :mod:`fast_rub.db.exceptions` exceptions instead
+Database operation failures raise typed exceptions by default. Invalid method
+arguments continue to raise the appropriate built-in exceptions.
 """
 
 from __future__ import annotations
 
 from ..core.async_sync import wrap_all_async_methods
-from .exceptions import (
-    DataBaseBackupError, DataBaseConnectionError, DataBaseQueryError,
-    DataBaseSchemaError,
+from ..exceptions.database import (
+    DataBaseError, DataBaseBackupError, DataBaseConnectionError,
+    DataBaseQueryError, DataBaseSchemaError,
 )
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 from datetime import datetime
 from contextlib import asynccontextmanager
 import aiosqlite
@@ -51,8 +50,6 @@ class DataBase:
         journal_mode: Literal["DELETE", "TRUNCATE", "PERSIST", "MEMORY", "WAL", "OFF", "ROLLBACK"] = "WAL",
         synchronous: Literal["OFF", "NORMAL", "FULL", "EXTRA"] = "NORMAL",
         logger: logging.Logger | None = None,
-        *,
-        raise_errors: bool = False,
     ) -> None:
         if timeout < 0:
             raise ValueError("timeout must be >= 0")
@@ -65,7 +62,6 @@ class DataBase:
         if self.synchronous not in {"OFF", "NORMAL", "FULL", "EXTRA"}:
             raise ValueError(f"Unsupported synchronous mode: {synchronous}")
         self.logger = logger or logging.getLogger("fast_rub.db")
-        self.raise_errors = raise_errors
         # DataBase's legacy sync wrapper may run different methods in different
         # event loops. A regular asyncio.Lock is not safe across those loops.
         self.db_lock = _CrossLoopLock()
@@ -133,13 +129,16 @@ class DataBase:
         cursor = await db.execute(sql, params)
         await cursor.close()
 
-    def _error(self, message: str, exc: BaseException, error_type=DataBaseQueryError, default=None):
+    def _error(
+        self,
+        message: str,
+        exc: BaseException,
+        error_type: type[DataBaseError] = DataBaseQueryError,
+    ) -> NoReturn:
         self.logger.error("%s: %s", message, exc, exc_info=self.logger.isEnabledFor(logging.DEBUG))
-        if self.raise_errors:
-            if isinstance(exc, (DataBaseConnectionError, DataBaseQueryError, DataBaseSchemaError, DataBaseBackupError)):
-                raise exc
-            raise error_type(message) from exc
-        return default
+        if isinstance(exc, DataBaseError):
+            raise exc
+        raise error_type(message) from exc
 
     async def connect_db(self) -> aiosqlite.Connection:
         """Create and return an independently managed, configured connection
@@ -271,7 +270,7 @@ class DataBase:
                 row = await cursor.fetchone(); await cursor.close()
             return (row[0] if len(row) == 1 else row) if row is not None else None
         except Exception as exc:
-            return self._error("find failed", exc, default=None)
+            self._error("find failed", exc)
 
     async def write(self, tabel_name: str, values: dict) -> bool:
         if not isinstance(values, dict):
@@ -287,7 +286,7 @@ class DataBase:
                 await db.commit()
             return True
         except Exception as exc:
-            return self._error("write failed", exc, default=False)
+            self._error("write failed", exc)
 
     async def update(self, tabel_name: str, set_values: dict, where_values: dict) -> bool:
         if not isinstance(set_values, dict) or not isinstance(where_values, dict):
@@ -305,7 +304,7 @@ class DataBase:
                 await db.commit()
             return True
         except Exception as exc:
-            return self._error("update failed", exc, default=False)
+            self._error("update failed", exc)
 
     async def delete(self, tabel_name: str, where_values: dict) -> bool:
         table = self._table(tabel_name)
@@ -316,7 +315,7 @@ class DataBase:
                 await db.commit()
             return True
         except Exception as exc:
-            return self._error("delete failed", exc, default=False)
+            self._error("delete failed", exc)
 
     async def len_rows(self, tabel_name: str, where_values: dict | None = None) -> int:
         table = self._table(tabel_name)
@@ -327,7 +326,7 @@ class DataBase:
                 row = await cursor.fetchone(); await cursor.close()
             return int(row[0]) if row else 0
         except Exception as exc:
-            return self._error("len_rows failed", exc, default=0)
+            self._error("len_rows failed", exc)
 
     async def find_all(self, tabel_name: str, result: str = "*", where_values: dict | None = None,
                        order_by: str | None = None, limit: int | None = None,
@@ -353,7 +352,7 @@ class DataBase:
                 rows = await cursor.fetchall(); await cursor.close()
             return list(rows)
         except Exception as exc:
-            return self._error("find_all failed", exc, default=[])
+            self._error("find_all failed", exc)
 
     async def exists(self, tabel_name: str, where_values: dict) -> bool:
         table = self._table(tabel_name)
@@ -364,7 +363,7 @@ class DataBase:
                 row = await cursor.fetchone(); await cursor.close()
             return bool(row[0]) if row else False
         except Exception as exc:
-            return self._error("exists failed", exc, default=False)
+            self._error("exists failed", exc)
 
     async def increment(self, tabel_name: str, column: str, where_values: dict, amount: int = 1) -> bool:
         if not where_values:
@@ -377,7 +376,7 @@ class DataBase:
                 await db.commit()
             return True
         except Exception as exc:
-            return self._error("increment failed", exc, default=False)
+            self._error("increment failed", exc)
 
     async def find_distinct(self, tabel_name: str, result: str, where_values: dict | None = None) -> list:
         table, columns = self._table(tabel_name), self._columns(result)
@@ -388,7 +387,7 @@ class DataBase:
                 rows = await cursor.fetchall(); await cursor.close()
             return [row[0] for row in rows]
         except Exception as exc:
-            return self._error("find_distinct failed", exc, default=[])
+            self._error("find_distinct failed", exc)
 
     async def find_top_n(self, tabel_name: str, group_by: str, count_column: str = "COUNT(*)",
                          where_values: dict | None = None, n: int = 3,
@@ -408,7 +407,7 @@ class DataBase:
                 rows = await cursor.fetchall(); await cursor.close()
             return [{group_by: row[0], "count": row[1]} for row in rows]
         except Exception as exc:
-            return self._error("find_top_n failed", exc, default=[])
+            self._error("find_top_n failed", exc)
 
     async def add_column_if_not_exists(self, table: str, column: str, col_type: str, default: str = "NULL") -> bool:
         table_sql, col_sql = self._table(table), self._identifier(column)
@@ -429,7 +428,7 @@ class DataBase:
             self.logger.info("Column '%s' added to '%s'", column, table)
             return True
         except Exception as exc:
-            return self._error("add_column_if_not_exists failed", exc, DataBaseSchemaError, False)
+            self._error("add_column_if_not_exists failed", exc, DataBaseSchemaError)
 
     async def most_frequent(self, table_name: str, column: str, where_values: dict | None = None) -> str | None:
         table, col = self._table(table_name), self._identifier(column)
@@ -440,7 +439,7 @@ class DataBase:
                 row = await cursor.fetchone(); await cursor.close()
             return row[0] if row else None
         except Exception as exc:
-            return self._error("most_frequent failed", exc, default=None)
+            self._error("most_frequent failed", exc)
 
     async def count_where(self, table_name: str, where_conditions: str, vals: list | None = None) -> int:
         """Count using a caller-supplied WHERE fragment
@@ -457,7 +456,7 @@ class DataBase:
                 row = await cursor.fetchone(); await cursor.close()
             return int(row[0]) if row else 0
         except Exception as exc:
-            return self._error("count_where failed", exc, default=0)
+            self._error("count_where failed", exc)
 
     async def backup(self, path: str | None = None) -> str:
         if path is None:
@@ -478,10 +477,7 @@ class DataBase:
             self.logger.info("Database backup saved: %s", path)
             return path
         except Exception as exc:
-            result = self._error("Database backup failed", exc, DataBaseBackupError, None)
-            if result is None:
-                raise DataBaseBackupError("Database backup failed") from exc
-            return result
+            self._error("Database backup failed", exc, DataBaseBackupError)
 
     async def restore(self, path: str) -> bool:
         if self.db_name == ":memory:":
@@ -489,10 +485,7 @@ class DataBase:
         if os.path.isfile(path) and os.path.isfile(self.db_name) and os.path.samefile(path, self.db_name):
             return True
         if not os.path.isfile(path):
-            if self.raise_errors:
-                raise DataBaseBackupError(f"Backup file does not exist: {path}")
-            self.logger.error("Backup file does not exist: %s", path)
-            return False
+            raise DataBaseBackupError(f"Backup file does not exist: {path}")
         try:
             os.makedirs(os.path.dirname(os.path.abspath(self.db_name)), exist_ok=True)
             async with self.db_lock:
@@ -511,7 +504,7 @@ class DataBase:
                             await target.close()
             return True
         except Exception as exc:
-            return self._error("Database restore failed", exc, DataBaseBackupError, False)
+            self._error("Database restore failed", exc, DataBaseBackupError)
 
 
 wrap_all_async_methods(DataBase)

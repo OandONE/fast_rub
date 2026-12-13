@@ -39,7 +39,7 @@ from ..utils.inline_filters import InlineFilter
 from ..utils.request_filter import RequestFilter
 from ..network.network import Network
 from ..types import Update, UpdateButton, msg_update
-from ..types.errors import PollInvalid
+from ..exceptions.api import PollInvalid
 from ..types.props import props
 from ..types.models import Bot as BotModel, Chat as ChatModel
 from ..types import WebhookConfig, AutoFailoverConfig

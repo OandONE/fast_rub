@@ -7,7 +7,7 @@ from .utils import WaitManager
 from .utils.metadata import MetaData
 from .button.key_pad import KeyPad
 from .db.database import DataBase
-from .types import errors, exceptions
+from .types import errors
 
 __author__ = "Seyyed Mohamad Hosein Moosavi Raja"
 __version__ = v

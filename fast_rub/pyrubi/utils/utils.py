@@ -28,7 +28,8 @@ from os import (
 )
 from .configs import Configs
 from .reacrions import REACTION_MAP
-from ..exceptions import InvalidAuth, NotRegistered, InvalidInput, TooRequests
+from ...exceptions.pyrubi import InvalidAuth, NotRegistered, InvalidInput, TooRequests, InvalidGuid, InvalidMessageId
+from ...utils.validation import is_valid_message_id
 
 
 
@@ -293,15 +294,18 @@ class Utils:
     
     @staticmethod
     def raise_error(result: dict):
-        status_det = result["status_det"]
+        status_det = result.get("status_det")
         errors = {
-            "INVALID_AUTH": InvalidAuth(),
-            "NOT_REGISTERED": NotRegistered(),
-            "INVALID_INPUT": InvalidInput(),
-            "TOO_REQUESTS": TooRequests()
+            "INVALID_AUTH": InvalidAuth,
+            "NOT_REGISTERED": NotRegistered,
+            "INVALID_INPUT": InvalidInput,
+            "TOO_REQUESTS": TooRequests,
         }
-        error = errors[status_det]
-        raise error
+        error_type = errors.get(status_det)
+        if error_type is None:
+            from ...exceptions.pyrubi import ClientException
+            raise ClientException(f"Unknown Rubika API error: {status_det!r}")
+        raise error_type()
     
     @staticmethod
     def check_guid(guid: str) -> bool:
@@ -314,19 +318,21 @@ class Utils:
 
     @staticmethod
     def check_guid_raise(guid: str):
+        if not isinstance(guid, str):
+            raise TypeError("guid must be a string")
         if not Utils.check_guid(guid=guid):
-            from ..exceptions import InvalidGuid
             raise InvalidGuid('Invalid Guid. The Guid must be 32 characters long and must also start with one of the letters "b", "u", "c", "g" or "s".')
     
     @staticmethod
     def check_message_id(id: str) -> bool:
-        return id.isdigit() and len(id) == 19
+        return is_valid_message_id(id)
 
     @staticmethod
     def check_message_id_raise(id: str):
+        if not isinstance(id, str):
+            raise TypeError("message_id must be a string")
         if not Utils.check_message_id(id=id):
-            from ..exceptions import InvalidMessageId
-            raise InvalidMessageId('Invalid Message Id. The Message Id be 19 characters long and must also is number: 1234567890123456789')
+            raise InvalidMessageId('Invalid Message Id. The Message Id must be 19 digits long.')
 
 
 class Colors:

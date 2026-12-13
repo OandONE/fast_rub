@@ -10,6 +10,7 @@ from typing import Any, Callable, TYPE_CHECKING
 
 from .data_form import DataForm
 from .fields import Choice, Number, Text
+from ...exceptions.forms import FormRuntimeError, FormCancelled, FormTimedOut, FormClosed
 from ...utils.utils import Utils
 
 if TYPE_CHECKING:
@@ -19,22 +20,6 @@ if TYPE_CHECKING:
     from ...pyrubi.filters import Filter as FilterUserBot
     from ..client import Client
     from ...pyrubi import Client as ClientUserBot
-
-
-class FormRuntimeError(Exception):
-    """Base exception raised by :class:`DataFormRunTime`"""
-
-
-class FormCancelled(FormRuntimeError):
-    """Raised inside the form coroutine when the user cancels the form"""
-
-
-class FormTimedOut(FormRuntimeError):
-    """Raised when the current field does not receive an answer in time"""
-
-
-class FormClosed(FormRuntimeError):
-    """Raised when a form is closed while an ask() call is waiting"""
 
 
 class _FormData(dict):

@@ -301,18 +301,39 @@ task = asyncio.create_task(
 
 ---
 
+## مدیریت Exceptionها
+
+در نسخهٔ ۷، تعریف Exceptionها در بستهٔ `fast_rub.exceptions` متمرکز شده، اما سلسله‌مراتب هر بخش مستقل مانده است. مسیرهای قدیمی import برای سازگاری حفظ شده‌اند.
+
+```python
+from fast_rub.exceptions import (
+    InvalidID,
+    DataBaseQueryError,
+    PyrubiUploadError,
+)
+from fast_rub.pyrubi.exceptions import InvalidMessageId
+from fast_rub.types.errors import ServerRubikaError
+```
+
+- خطاهای ورودی نامعتبر از `ValueError` یا `TypeError` مناسب استفاده می‌کنند.
+- خطاهای Bot API و Pyrubi مستقل هستند. اعتبارسنجی Message ID مشترک است، اما Bot API خطای `InvalidID` و Pyrubi خطای `InvalidMessageId` خودش را پرتاب می‌کند.
+- آپلود و دانلود Pyrubi در صورت شکست نهایی، `PyrubiUploadError` یا `PyrubiDownloadError` می‌دهند و خطای اصلی را در `__cause__` نگه می‌دارند.
+- Exceptionهای دیتابیس، فرم‌ها و Template در زیرگروه‌های مخصوص خود تعریف شده‌اند.
+
+مسیرهای قدیمی مانند `fast_rub.types.errors`، `fast_rub.pyrubi.exceptions`، `fast_rub.db.exceptions` و `fast_rub.utils.template.exceptions` همچنان قابل استفاده‌اند.
+
 ## ORM
 
 بازطراحی ORM داخلی تا حد ممکن API قبلی را حفظ می‌کند. برای بیشتر استفاده‌های معمول، نیازی به تغییر کد نیست
 
 ### مدیریت خطا
 
-حالت پیش‌فرض همچنان رفتار بازگشتی قدیمی را حفظ می‌کند؛ یعنی خطاهای Query به‌ترتیب با `False`، `None`، `[]` یا `0` گزارش می‌شوند. برای دریافت Exceptionهای قابل‌مدیریت، سازنده را این‌گونه تغییر دهید:
+از نسخه ۷، خطاهای واقعی عملیات دیتابیس به‌صورت پیش‌فرض با Exceptionهای مشخص پرتاب می‌شوند؛ پارامتر `raise_errors` حذف شده است.
 
 ```python
 from fast_rub.db import DataBase, DataBaseQueryError
 
-db = DataBase("bot.db", raise_errors=True)
+db = DataBase("bot.db")
 try:
     result = await db.find("users", "name", {"chat_id": "123"})
 except DataBaseQueryError as exc:
@@ -320,7 +341,9 @@ except DataBaseQueryError as exc:
     ...
 ```
 
-استثناهای جدید در `fast_rub.db.exceptions` تعریف شده‌اند: `DataBaseError`، `DataBaseConnectionError`، `DataBaseQueryError`، `DataBaseSchemaError` و `DataBaseBackupError`.
+اگر در نسخه ۶ از `raise_errors=True` استفاده می‌کردید، آن آرگومان را حذف کنید. اگر قبلاً مقدارهای بازگشتی زمان خطا مثل `False`، `None`، `[]` یا `0` را بررسی می‌کردید، آن بخش را به `try/except` تبدیل کنید.
+
+Exceptionهای دیتابیس از `fast_rub.exceptions.database` قابل import هستند و مسیر قدیمی `fast_rub.db.exceptions` نیز حفظ شده است: `DataBaseError`، `DataBaseConnectionError`، `DataBaseQueryError`، `DataBaseSchemaError` و `DataBaseBackupError`.
 
 ### تغییرات رفتاری مهم
 

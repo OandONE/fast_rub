@@ -176,7 +176,7 @@ class Session:
         )
 
         path = cls._make_path(name)
-        db = DataBase(path, raise_errors=True)
+        db = DataBase(path)
 
         await db.start(tables={
             "session": {
@@ -242,7 +242,7 @@ class Session:
         save_offset_id: bool | None = None,
     ) -> "Session":
         path = cls._make_path(name)
-        db = DataBase(path, raise_errors=True)
+        db = DataBase(path)
 
         await db.start(tables={
             "session": {

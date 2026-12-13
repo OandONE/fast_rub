@@ -33,6 +33,7 @@
 - [⏰ Scheduler](#-scheduler)
 - [📡 Signals](#-signals)
 - [🔌 Plugins](#-plugins)
+- [⚠️ مدیریت خطاها](#️-مدیریت-خطاها)
 - [🗄️ ORM داخلی](#️-orm-داخلی)
 - [📊 داشبورد آمار HTML](#-داشبورد-آمار-html)
 - [🧪 شبیه‌سازی ربات (Dry Run)](#-شبیهسازی-ربات-dry-run)
@@ -631,9 +632,31 @@ await bot.load_plugins("plugins")
 
 ---
 
+## ⚠️ مدیریت خطاها
+
+Exceptionها در بستهٔ `fast_rub.exceptions` به تفکیک بخش‌های کتابخانه قرار دارند. می‌توانید خطاهای مشخص را مستقیماً import کنید یا از کلاس پایهٔ همان بخش برای مدیریت گروهی آن‌ها استفاده کنید.
+
+```python
+from fast_rub.exceptions import DataBaseQueryError
+from fast_rub.db import DataBase
+
+db = DataBase("my_bot.db")
+
+try:
+    await db.find("users", "name", {"chat_id": "123"})
+except DataBaseQueryError as error:
+    print(f"خطای دیتابیس: {error}")
+```
+
+خطاهای ورودی نامعتبر از کلاس‌های استانداردی مثل `ValueError` و `TypeError` استفاده می‌کنند. خطاهای Bot API و Pyrubi مستقل هستند؛ فقط منطق اعتبارسنجی Message ID بین آن‌ها مشترک است و هر کلاینت Exception خودش را پرتاب می‌کند. مسیرهای import قدیمی نیز برای سازگاری حفظ شده‌اند. جزئیات تغییرات نسخهٔ ۷ در [راهنمای مهاجرت](MIGRATION.md) آمده است.
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
 ## 🗄️ ORM داخلی
 
-لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای قرارداد متدها، مدیریت خطا و محدودیت‌های SQL، [راهنمای ORM](docs/orm.md) را ببینید. تغییرات نسخه ۷ و نکات انتقال نیز در [راهنمای مهاجرت](MIGRATION.md) ثبت شده‌اند.
+لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای دیدن پیاده‌سازی ORM به [ماژول دیتابیس](https://github.com/OandONE/fast_rub/tree/main/fast_rub/db) و برای تغییرات نسخهٔ ۷ به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
 
 ```python
 from fast_rub.db import DataBase
@@ -838,126 +861,82 @@ fastrub docs            # مستندات
 
 ## 📁 ساختار پروژه
 
+ساختار زیر، پوشه‌های اصلی و ماژول‌های مهم نسخهٔ فعلی را نشان می‌دهد:
+
 ```
-fast_rub
-├── button # KeyPad
-│   ├── __init__.py
-│   └── key_pad.py # KeyPad | InlineKeyPad
-├── cli.py # CLI - fastrub cmd
-├── core # core fastrub
-│   ├── async_sync.py # Converter async to sync funcs
-│   ├── background.py # BackGround tasks
-│   ├── client.py # Client core fastrub
-│   ├── config.py # Config client
-│   ├── conversation.py # Conversation classic and DataForm
-│   ├── forms # Forms for DataForm conversation
-│   │   ├── config.py # Config the DataForm
-│   │   ├── data_form.py # Config the DataForm
-│   │   ├── data_form_runtime.py # Dynamic coroutine-based forms
-│   │   ├── fields.py # Fields - Number, Text, Choice
-│   │   ├── __init__.py
-│   │   └── manager.py # Manager DataForm in conversation.py
-│   ├── helpers.py # Helpers for client
-│   ├── hotreload.py # Hot reload client
-│   ├── __init__.py
-│   ├── middleware.py # Middleware client
-│   ├── mock.py # Mock Network - Dry Run (شبیه‌سازی ربات بدون اتصال واقعی)
-│   ├── plugins.py # Plugins client
-│   ├── scheduler.py # Scheduler for scheduling tasks
-│   ├── signals.py # Signals (like Django Framework)
-│   ├── stats.py # Stats Messages
-│   ├── dashboard.py # Dashboard for stats Messages
-│   └── webhook_server.py # Web Server client for webhook local
-├── db # DataBases
-│   ├── database.py # DataBase ORM fastrub
-│   ├── __init__.py
-│   ├── message_keeper.py # DB Message Keeper for find message by message id
-│   └── session.py # DB Sessions fastrub({name}.faru)
-├── __init__.py
-├── network # Network fastrub
-│   ├── __init__.py
-│   └── network.py # Network fastrub - Httpx
-├── pyrightconfig.json # Config for Pyright Extension to ignore errors for code that runs synchronously but is async
-├── pyrubi # UserBot - Pyrubi(Forked)
-│   ├── client # core client
-│   │   ├── client.py # core client - API to fast_rub/methods
-│   │   ├── plugins.py # plugin client
-│   │   └── __init__.py
-│   ├── crypto # Cryper
-│   │   ├── crypto.py # De/En cryper Conect UserBot rubika
-│   │   └── __init__.py
-│   ├── enums.py # Enums client
-│   ├── exceptions.py # Exceptions
-│   ├── filters.py # Filters Messages
-│   ├── __init__.py
-│   ├── methods # API Methods
-│   │   ├── __init__.py
-│   │   └── methods.py # Concter to rubika API
-│   ├── network # Network UserBot
-│   │   ├── helper.py # Helper network
-│   │   ├── __init__.py
-│   │   ├── network.py # Network API
-│   │   └── socket.py # Web Socket rubika
-│   ├── sessions # Session
-│   │   ├── __init__.py
-│   │   └── sessions.py # Session manager
-│   ├── types # Types
-│   │   ├── __init__.py
-│   │   └── socket # Types Web Socket
-│   │       ├── __init__.py
-│   │       └── message.py # Message Class
-│   └── utils # Utils UserBot
-│       ├── antispam.py # AntiSpam یوزربات - حذف/اخطار/سکوت/بن
-│       ├── configs.py # Config client
-│       ├── __init__.py
-│       ├── reacrions.py # ReActions utils
-│       └── utils.py # Utils UserBot
-├── type # Conect to types folder
+fast_rub/
+├── button/
+│   └── key_pad.py
+├── core/
+│   ├── forms/
+│   │   ├── config.py
+│   │   ├── data_form.py
+│   │   ├── data_form_runtime.py
+│   │   ├── fields.py
+│   │   └── manager.py
+│   ├── async_sync.py
+│   ├── client.py
+│   ├── config.py
+│   ├── conversation.py
+│   ├── hotreload.py
+│   ├── middleware.py
+│   ├── mock.py
+│   ├── plugins.py
+│   ├── signals.py
+│   ├── stats.py
+│   └── webhook_server.py
+├── db/
+│   ├── database.py
+│   ├── exceptions.py       # مسیر سازگاری برای Exceptionهای دیتابیس
+│   ├── message_keeper.py
+│   └── session.py
+├── exceptions/
+│   ├── api.py
+│   ├── database.py
+│   ├── forms.py
+│   ├── pyrubi.py
+│   ├── template.py
 │   └── __init__.py
-├── types # Types fastrub
-│   ├── errors.py # Exception fastrub
-│   ├── exceptions.py # Alias errors.py
-│   ├── forms.py # Alias fast_rub/core/forms
-│   ├── get_type.py # Utils for Update Class
-│   ├── auto_failover.py # Auto Failover handlers
-│   ├── __init__.py
-│   ├── metadata.py # Utils for Update Class - MetaData Message
-│   ├── models # Models client
-│   │   ├── base_model # Base Models for Bot & Chat Classs
-│   │   ├── bot.py # Bot Model
-│   │   ├── chat.py # Chat Model
-│   │   └── __init__.py
-│   ├── props.py
-│   ├── prop_update.py
-│   ├── update_button.py # Inline Message/Update Type fastrub
-│   ├── update.py # Message/Update Type fastrub
-│   └── webhook.py # WebHook config
-└── utils # Utils fastrub
-    ├── antispam.py # Anti Spam client
-    ├── cache.py # Cache client
-    ├── colors.py # Utils for color print client(display_welcome)
-    ├── encryption.py # Crypter token bot
-    ├── filters.py # Filters for Messages
-    ├── __init__.py
-    ├── inline_filters.py # InlineFilters for Inline Messages
-    ├── logger.py # Logger client
-    ├── metadata.py # Creator text for format Markdown/HTML
-    ├── snapshot.py # SnapShot JSON client
-    └── template # Template Engine
-        ├── __init__.py # Package initialization and public exports
-        ├── context.py # Template context and variable management
-        ├── engine.py # Core template rendering engine
-        ├── exceptions.py # Template-specific exceptions
-        ├── expressions.py # Expression evaluation and value resolution
-        ├── filters.py # Template filters and value transformations
-        ├── lexer.py # Tokenization of template source
-        ├── parser.py # Parsing tokens and template syntax
-        └── loader.py # Loading templates from different sources
-    ├── text_parser.py # Text Parser MetaData for text message - Markdown | HTML
-    ├── utils.py # More utils
-    ├── request_filter.py
-    ├── version.py # Version fastrub
-    └── wait_manager.py # Manager Waiting for sending request(send_message, ban, ...)
+├── network/
+│   └── network.py
+├── pyrubi/
+│   ├── client/
+│   ├── crypto/
+│   ├── methods/
+│   ├── network/
+│   ├── sessions/
+│   ├── types/socket/
+│   ├── utils/
+│   └── exceptions.py       # مسیر سازگاری برای Exceptionهای Pyrubi
+├── types/
+│   ├── models/
+│   ├── errors.py           # مسیر سازگاری برای خطاهای Bot API
+│   ├── exceptions.py       # نام قدیمی errors.py
+│   ├── forms.py
+│   ├── update.py
+│   ├── update_button.py
+│   └── webhook.py
+├── utils/
+│   ├── template/
+│   │   ├── engine.py
+│   │   ├── exceptions.py   # مسیر سازگاری برای Exceptionهای Template
+│   │   ├── expressions.py
+│   │   ├── filters.py
+│   │   ├── lexer.py
+│   │   ├── loader.py
+│   │   └── parser.py
+│   ├── admin.py
+│   ├── antispam.py
+│   ├── background.py
+│   ├── cache.py
+│   ├── cli.py
+│   ├── dashboard.py
+│   ├── filters.py
+│   ├── scheduler.py
+│   ├── utils.py
+│   └── validation.py       # اعتبارسنجی مشترک شناسهٔ پیام
+├── __init__.py
+└── version.py
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -1084,7 +1063,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | مهاجرت به httpx2 | ✅ |
 | جداسازی بخش های غیر حیاتی از core به utils | ✅ |
 | حذف وابستگی websockets به httpx2[ws] | ✅ |
-| تعریف و پرتاب بهتر خطا ها | ❌ |
+| تعریف و پرتاب بهتر خطاها | ✅ |
 | تفکیک ورودی های کلاس کلاینت به کانفیگ های جدا | ❌ |
 | تایین نسخه دقیق وابستگی ها برای ثبات بیشتر | ❌ |
 | تغییر ورودی input به data در نتورک یوزربات برای خوانایی بیشتر | ❌ |
