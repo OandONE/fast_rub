@@ -72,14 +72,14 @@ class Network:
             await self._client.aclose()
             self._client = None
 
-    async def request(self, method: str, input: dict[str, Any] | None=None, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict[str, Any]:
+    async def request(self, method: str, data: dict[str, Any] | None=None, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict[str, Any]:
         """
         Encrypt + send request to the Rubika API.
         Signature matches the original pyrubi network for drop‑in compatibility.
         """
-        if input is None:
-            input = {}
-        input = UtilsFastRub.clean_dict(input)
+        if data is None:
+            data = {}
+        data = UtilsFastRub.clean_dict(data)
 
         # Pyrubi uses GUIDs, not Bot API chat IDs. Validate all GUID-shaped
         # fields through Pyrubi's own utility before sending the request
@@ -99,7 +99,7 @@ class Network:
                 elif field_name.endswith("_guid") and value is not None:
                     Utils.check_guid_raise(value)
 
-            validate_guid_fields(input)
+            validate_guid_fields(data)
 
         url = Helper.get_api_server()
         platform = self.platform.lower()
@@ -113,7 +113,7 @@ class Network:
             client = dict(self._configs.clients['web'])
         auth_key = 'tmp_session' if tmp_session else 'auth'
         auth_value = self.crypto.auth if tmp_session else self.crypto.changeAuthType(self.session_data['auth']) if api_version > 5 else self.session_data['auth']
-        payload = {'api_version': str(api_version), auth_key: auth_value, 'data_enc': self.crypto.encrypt(json.dumps({'method': method, 'input': input, 'client': client}))}
+        payload = {'api_version': str(api_version), auth_key: auth_value, 'data_enc': self.crypto.encrypt(json.dumps({'method': method, 'input': data, 'client': client}))}
         headers = {'Referer': 'https://web.rubika.ir/', 'Content-Type': 'application/json; charset=utf-8', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)'}
         if not tmp_session and api_version > 5:
             payload['sign'] = self.crypto.makeSignFromData(payload['data_enc'])

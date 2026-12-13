@@ -934,7 +934,7 @@ class Client:
         return await self._api_download(object_guid=object_guid, message_id=message_id, save=save, save_as=save_as, file_inline=file_inline)
 
     async def request(self, method: str, input: dict={}, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict:
-        return await self._api_request(method=method, input=input, tmp_session=tmp_session, attempt=attempt, max_attempt=max_attempt)
+        return await self._api_request(method=method, data=input, tmp_session=tmp_session, attempt=attempt, max_attempt=max_attempt)
 
     async def play_voice(self, object_guid: str, file: str) -> None:
         await self._api_play_voice(object_guid=object_guid, file=file)
@@ -1106,57 +1106,57 @@ class Client:
         input: dict = {'phone_number': f'{Utils.phone_number_parse(phone_number)}', 'send_type': 'Internal' if send_internal else 'SMS'}
         if pass_key:
             input['pass_key'] = pass_key
-        return await self.network.request(method='sendCode', input=input, tmp_session=True)
+        return await self.network.request(method='sendCode', data=input, tmp_session=True)
 
     async def _api_sign_in(self, phone_number, phone_code_hash, phone_code) -> dict:
         public_key, private_key = self.crypto.rsaKeyGenrate()
-        data = await self.network.request(method='signIn', input={'phone_number': Utils.phone_number_parse(phone_number), 'phone_code_hash': phone_code_hash, 'phone_code': phone_code, 'public_key': public_key}, tmp_session=True)
+        data = await self.network.request(method='signIn', data={'phone_number': Utils.phone_number_parse(phone_number), 'phone_code_hash': phone_code_hash, 'phone_code': phone_code, 'public_key': public_key}, tmp_session=True)
         data['private_key'] = private_key
         return data
 
     async def _api_register_device(self, device_model) -> dict:
-        return await self.network.request(method='registerDevice', input={'app_version': 'WB_4.3.3' if self.platform == 'web' else 'MA_3.4.3', 'device_hash': Utils.randomDeviceHash(), 'device_model': device_model, 'is_multi_account': False, 'lang_code': 'fa', 'system_version': 'Windows 11' if self.platform == 'web' else 'SDK 28', 'token': '', 'token_type': 'Web' if self.platform == 'web' else 'Firebase'})
+        return await self.network.request(method='registerDevice', data={'app_version': 'WB_4.3.3' if self.platform == 'web' else 'MA_3.4.3', 'device_hash': Utils.randomDeviceHash(), 'device_model': device_model, 'is_multi_account': False, 'lang_code': 'fa', 'system_version': 'Windows 11' if self.platform == 'web' else 'SDK 28', 'token': '', 'token_type': 'Web' if self.platform == 'web' else 'Firebase'})
 
     async def _api_logout(self) -> dict:
         return await self.network.request(method='logout')
 
     @cached(cache_key_func=lambda self, start_id: f'getChats:{start_id}')
     async def _api_get_chats(self, start_id: str | None) -> dict:
-        return await self.network.request(method='getChats', input={'start_id': start_id})
+        return await self.network.request(method='getChats', data={'start_id': start_id})
 
     @cached(cache_key_func=lambda self, username: f"username:{username.replace('@', '')}")
     async def _api_get_object_by_username(self, username: str) -> dict:
         username = username.replace('@', '')
-        return await self.network.request(method='getObjectByUsername', input={'username': username})
+        return await self.network.request(method='getObjectByUsername', data={'username': username})
 
     @cached
     async def get_top_chat_users(self) -> dict:
         return await self.network.request(method='getTopChatUsers')
 
     async def remove_from_top_chat_users(self, object_guid: str) -> dict:
-        return await self.network.request(method='removeFromTopChatUsers', input={'user_guid': object_guid})
+        return await self.network.request(method='removeFromTopChatUsers', data={'user_guid': object_guid})
 
     @cached
     async def _api_get_chat_ads(self) -> dict:
-        return await self.network.request(method='getChatAds', input={'state': Utils.getState()})
+        return await self.network.request(method='getChatAds', data={'state': Utils.getState()})
 
     async def _api_get_chats_updates(self) -> dict:
-        return await self.network.request(method='getChatsUpdates', input={'state': Utils.getState()})
+        return await self.network.request(method='getChatsUpdates', data={'state': Utils.getState()})
 
     async def _api_join_chat(self, guid_or_link: str) -> dict:
         if Utils.checkLink(guid_or_link):
             method: str = 'joinGroup' if Utils.getChatTypeByLink(link=guid_or_link) == 'Group' else 'joinChannelByLink'
         else:
             method: str = 'joinChannelAction'
-        return await self.network.request(method=method, input={'hash_link': guid_or_link.split('/')[-1]} if Utils.checkLink(guid_or_link) else {'channel_guid': guid_or_link, 'action': 'Join'})
+        return await self.network.request(method=method, data={'hash_link': guid_or_link.split('/')[-1]} if Utils.checkLink(guid_or_link) else {'channel_guid': guid_or_link, 'action': 'Join'})
 
     async def _api_action_on_join_request(self, object_guid: str, user_guid: str, action: Literal['Accept', 'Reject']):
         object_type = Utils.getChatTypeByGuid(object_guid)
-        return await self.network.request(method='actionOnJoinRequest', input={'object_guid': object_guid, 'object_type': object_type, 'user_guid': user_guid, 'action': action})
+        return await self.network.request(method='actionOnJoinRequest', data={'object_guid': object_guid, 'object_type': object_type, 'user_guid': user_guid, 'action': action})
 
     @cached(cache_key_func=lambda self, object_guid: f'getJoinRequests:{object_guid}')
     async def _api_get_join_requests(self, object_guid: str):
-        return await self.network.request(method='getJoinRequests', input={'object_guid': object_guid})
+        return await self.network.request(method='getJoinRequests', data={'object_guid': object_guid})
 
     async def _api_leave_chat(self, object_guid: str) -> dict:
         input: dict = {f'{Utils.getChatTypeByGuid(object_guid=object_guid).lower()}_guid': object_guid}
@@ -1165,56 +1165,56 @@ class Client:
         else:
             method: str = 'joinChannelAction'
             input['action'] = 'Leave'
-        return await self.network.request(method=method, input=input)
+        return await self.network.request(method=method, data=input)
 
     async def _api_remove_chat(self, object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'remove{chat_type}', input={f'{chat_type.lower()}_guid': object_guid})
+        return await self.network.request(method=f'remove{chat_type}', data={f'{chat_type.lower()}_guid': object_guid})
 
     @cached(cache_key_func=lambda self, object_guid: f'getChatInfo:{object_guid}')
     async def _api_get_chat_info(self, object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}Info', input={f'{chat_type.lower()}_guid': object_guid})
+        return await self.network.request(method=f'get{chat_type}Info', data={f'{chat_type.lower()}_guid': object_guid})
 
     @cached(cache_key_func=lambda self, username: f"getChatInfoByUsername:{username.replace('@', '')}")
     async def _api_get_chat_info_by_username(self, username: str) -> dict:
         username = username.replace('@', '')
-        return await self.network.request(method='getObjectInfoByUsername', input={'username': username})
+        return await self.network.request(method='getObjectInfoByUsername', data={'username': username})
 
     @cached(cache_key_func=lambda self, object_guid: f'getChatLink:{object_guid}')
     async def get_chat_link(self, object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}Link', input={f'{chat_type.lower()}_guid': object_guid})
+        return await self.network.request(method=f'get{chat_type}Link', data={f'{chat_type.lower()}_guid': object_guid})
 
     async def set_chat_link(self, object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'set{chat_type}Link', input={f'{chat_type.lower()}_guid': object_guid})
+        return await self.network.request(method=f'set{chat_type}Link', data={f'{chat_type.lower()}_guid': object_guid})
 
     async def set_chat_admin(self, object_guid: str, member_guid: str, access_list: list | None, custom_title: str | None, action: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
         input: dict = {f'{chat_type.lower()}_guid': object_guid, 'member_guid': member_guid, 'action': action, 'access_list': access_list or []}
         if custom_title:
             input['custom_title'] = custom_title
-        return await self.network.request(method=f'set{chat_type}Admin', input=input)
+        return await self.network.request(method=f'set{chat_type}Admin', data=input)
 
     async def add_chat_member(self, object_guid: str, member_guids: list) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'add{chat_type}Members', input={f'{chat_type.lower()}_guid': object_guid, 'member_guids': member_guids})
+        return await self.network.request(method=f'add{chat_type}Members', data={f'{chat_type.lower()}_guid': object_guid, 'member_guids': member_guids})
 
     @_managed_action(channel='banning', tracked={'chat_id': 'object_guid'})
     async def ban_chat_member(self, object_guid: str, member_guid: str, action: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'ban{chat_type}Member', input={f'{chat_type.lower()}_guid': object_guid, 'member_guid': member_guid, 'action': action})
+        return await self.network.request(method=f'ban{chat_type}Member', data={f'{chat_type.lower()}_guid': object_guid, 'member_guid': member_guid, 'action': action})
 
     @cached(cache_key_func=lambda self, object_guid, start_id: f'getBannedChatMembers:{object_guid}:{start_id}')
     async def get_banned_chat_members(self, object_guid: str, start_id: str | None) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'getBanned{chat_type}Members', input={f'{chat_type.lower()}_guid': object_guid, 'start_id': start_id})
+        return await self.network.request(method=f'getBanned{chat_type}Members', data={f'{chat_type.lower()}_guid': object_guid, 'start_id': start_id})
 
     @cached(cache_key_func=lambda self, object_guid, search_text, start_id: f'getChatAllMembers:{object_guid}:{search_text}:{start_id}')
     async def _get_chat_all_members_data(self, object_guid: str, search_text: str | None, start_id: str | None) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}AllMembers', input={f'{chat_type.lower()}_guid': object_guid, 'search_text': search_text.replace('@', '') if search_text else search_text, 'start_id': start_id})
+        return await self.network.request(method=f'get{chat_type}AllMembers', data={f'{chat_type.lower()}_guid': object_guid, 'search_text': search_text.replace('@', '') if search_text else search_text, 'start_id': start_id})
 
     async def get_chat_all_members(self, object_guid: str, search_text: str | None, start_id: str | None, just_get_guids: bool=False) -> dict | list:
         data = await self._get_chat_all_members_data(object_guid, search_text, start_id)
@@ -1225,7 +1225,7 @@ class Client:
     @cached(cache_key_func=lambda self, object_guid, start_id: f'getChatAdminMembers:{object_guid}:{start_id}')
     async def _get_chat_admin_members_data(self, object_guid: str, start_id: str | None) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}AdminMembers', input={f'{chat_type.lower()}_guid': object_guid, 'start_id': start_id})
+        return await self.network.request(method=f'get{chat_type}AdminMembers', data={f'{chat_type.lower()}_guid': object_guid, 'start_id': start_id})
 
     async def get_chat_admin_members(self, object_guid: str, start_id: str | None, just_get_guids: bool=False) -> dict | list:
         data = await self._get_chat_admin_members_data(object_guid, start_id)
@@ -1250,18 +1250,18 @@ class Client:
     @cached(cache_key_func=lambda self, object_guid, member_guid: f'getChatAdminAccessList:{object_guid}:{member_guid}')
     async def get_chat_admin_access_list(self, object_guid: str, member_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}AdminAccessList', input={f'{chat_type.lower()}_guid': object_guid, 'member_guid': member_guid})
+        return await self.network.request(method=f'get{chat_type}AdminAccessList', data={f'{chat_type.lower()}_guid': object_guid, 'member_guid': member_guid})
 
     @cached(cache_key_func=lambda self, link: f'chatPreviewByJoinLink:{link}')
     async def chat_preview_by_join_link(self, link: str) -> dict:
-        return await self.network.request(method='groupPreviewByJoinLink' if 'joing' in link else 'channelPreviewByJoinLink', input={'hash_link': link.split('/')[-1]})
+        return await self.network.request(method='groupPreviewByJoinLink' if 'joing' in link else 'channelPreviewByJoinLink', data={'hash_link': link.split('/')[-1]})
 
     async def create_chat_voice_chat(self, object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'create{chat_type}VoiceChat', input={f'{chat_type.lower()}_guid': object_guid})
+        return await self.network.request(method=f'create{chat_type}VoiceChat', data={f'{chat_type.lower()}_guid': object_guid})
 
     async def _api_join_voice_chat(self, object_guid: str, my_guid: str, voice_chat_id: str, sdp_offer_data: str) -> dict:
-        return await self.network.request(method=f'join{Utils.getChatTypeByGuid(object_guid=object_guid)}VoiceChat', input={'chat_guid': object_guid, 'voice_chat_id': voice_chat_id, 'sdp_offer_data': sdp_offer_data, 'self_object_guid': my_guid})
+        return await self.network.request(method=f'join{Utils.getChatTypeByGuid(object_guid=object_guid)}VoiceChat', data={'chat_guid': object_guid, 'voice_chat_id': voice_chat_id, 'sdp_offer_data': sdp_offer_data, 'self_object_guid': my_guid})
 
     async def set_chat_voice_chat_setting(self, object_guid: str, voide_chat_id: str, title: str | None, join_muted: bool | None) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
@@ -1272,113 +1272,113 @@ class Client:
         if join_muted:
             input['join_muted'] = join_muted
             input['updated_parameters'].append('join_muted')
-        return await self.network.request(method=f'set{chat_type}VoiceChatSetting', input=input)
+        return await self.network.request(method=f'set{chat_type}VoiceChatSetting', data=input)
 
     async def get_chat_voice_chat_updates(self, object_guid: str, voide_chat_id: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}VoiceChatUpdates', input={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id, 'state': Utils.getState()})
+        return await self.network.request(method=f'get{chat_type}VoiceChatUpdates', data={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id, 'state': Utils.getState()})
 
     async def get_chat_voice_chat_participants(self, object_guid: str, voide_chat_id: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'get{chat_type}VoiceChatParticipants', input={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
+        return await self.network.request(method=f'get{chat_type}VoiceChatParticipants', data={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
 
     async def set_chat_voice_chat_state(self, object_guid: str, voide_chat_id: str, activity: str, participant_object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'set{chat_type}VoiceChatState', input={'chat_guid': object_guid, 'voice_chat_id': voide_chat_id, 'action': activity, 'participant_object_guid': participant_object_guid})
+        return await self.network.request(method=f'set{chat_type}VoiceChatState', data={'chat_guid': object_guid, 'voice_chat_id': voide_chat_id, 'action': activity, 'participant_object_guid': participant_object_guid})
 
     async def send_chat_voice_chat_activity(self, object_guid: str, voide_chat_id: str, activity: str, participant_object_guid: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'send{chat_type}VoiceChatActivity', input={'chat_guid': object_guid, 'voice_chat_id': voide_chat_id, 'activity': activity, 'participant_object_guid': participant_object_guid})
+        return await self.network.request(method=f'send{chat_type}VoiceChatActivity', data={'chat_guid': object_guid, 'voice_chat_id': voide_chat_id, 'activity': activity, 'participant_object_guid': participant_object_guid})
 
     async def leave_chat_voice_chat(self, object_guid: str, voide_chat_id: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'leave{chat_type}VoiceChat', input={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
+        return await self.network.request(method=f'leave{chat_type}VoiceChat', data={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
 
     async def discard_chat_voice_chat(self, object_guid: str, voide_chat_id: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'discard{chat_type}VoiceChat', input={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
+        return await self.network.request(method=f'discard{chat_type}VoiceChat', data={f'{chat_type.lower()}_guid': object_guid, 'voice_chat_id': voide_chat_id})
 
     async def set_action_chat(self, object_guid: str, action: str) -> dict:
-        return await self.network.request(method='setActionChat', input={'object_guid': object_guid, 'action': action})
+        return await self.network.request(method='setActionChat', data={'object_guid': object_guid, 'action': action})
 
     async def _api_seen_chats(self, seen_list: dict) -> dict:
-        return await self.network.request(method='seenChats', input={'seen_list': seen_list})
+        return await self.network.request(method='seenChats', data={'seen_list': seen_list})
 
     async def seen_chat_messages(self, object_guid: str, min_id: str, max_id: str) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'seen{chat_type}Messages', input={f'{chat_type.lower()}_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
+        return await self.network.request(method=f'seen{chat_type}Messages', data={f'{chat_type.lower()}_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
 
     async def _api_send_chat_activity(self, object_guid: str, activity: str) -> dict:
-        return await self.network.request(method='sendChatActivity', input={'object_guid': object_guid, 'activity': activity})
+        return await self.network.request(method='sendChatActivity', data={'object_guid': object_guid, 'activity': activity})
 
     @cached(cache_key_func=lambda self, object_guid, search_text: f'searchChatMessages:{object_guid}:{search_text}')
     async def _api_search_chat_messages(self, object_guid: str, search_text: str) -> dict:
-        return await self.network.request(method='searchChatMessages', input={'object_guid': object_guid, 'search_text': search_text, 'type': 'Hashtag' if search_text.startswith('#') else 'Text'})
+        return await self.network.request(method='searchChatMessages', data={'object_guid': object_guid, 'search_text': search_text, 'type': 'Hashtag' if search_text.startswith('#') else 'Text'})
 
     async def _api_upload_avatar(self, object_guid: str, main_file: str, thumbnail_file: str | None) -> dict | None:
         upload_main_file_data = await self.network.upload(file=main_file)
         if upload_main_file_data is not None and thumbnail_file is not None:
             uplo_ = await self.network.upload(file=thumbnail_file)
             if isinstance(uplo_, dict):
-                return await self.network.request(method='uploadAvatar', input={'object_guid': object_guid, 'thumbnail_file_id': uplo_['id'] if thumbnail_file else upload_main_file_data['id'], 'main_file_id': upload_main_file_data['id']})
+                return await self.network.request(method='uploadAvatar', data={'object_guid': object_guid, 'thumbnail_file_id': uplo_['id'] if thumbnail_file else upload_main_file_data['id'], 'main_file_id': upload_main_file_data['id']})
         raise ValueError('Error ! Value invalid')
 
     @cached(cache_key_func=lambda self, object_guid: f'getAvatars:{object_guid}')
     async def _api_get_avatars(self, object_guid: str) -> dict:
-        return await self.network.request(method='getAvatars', input={'object_guid': object_guid})
+        return await self.network.request(method='getAvatars', data={'object_guid': object_guid})
 
     async def _api_delete_avatar(self, object_guid: str, avatar_id: str) -> dict:
-        return await self.network.request(method='deleteAvatar', input={'object_guid': object_guid, 'avatar_id': avatar_id})
+        return await self.network.request(method='deleteAvatar', data={'object_guid': object_guid, 'avatar_id': avatar_id})
 
     async def delete_chat_history(self, object_guid: str, last_message_id: str) -> dict:
-        return await self.network.request(method='deleteChatHistory', input={'object_guid': object_guid, 'last_message_id': last_message_id})
+        return await self.network.request(method='deleteChatHistory', data={'object_guid': object_guid, 'last_message_id': last_message_id})
 
     async def _api_delete_user_chat(self, user_guid: str, last_deleted_message_id) -> dict:
-        return await self.network.request(method='deleteUserChat', input={'user_guid': user_guid, 'last_deleted_message_id': last_deleted_message_id})
+        return await self.network.request(method='deleteUserChat', data={'user_guid': user_guid, 'last_deleted_message_id': last_deleted_message_id})
 
     @cached(cache_key_func=lambda self, object_guid: f'getPendingObjectOwner:{object_guid}')
     async def get_pending_object_owner(self, object_guid: str) -> dict:
-        return await self.network.request(method='getPendingObjectOwner', input={'object_guid': object_guid})
+        return await self.network.request(method='getPendingObjectOwner', data={'object_guid': object_guid})
 
     async def request_change_object_owner(self, object_guid: str, member_guid: str) -> dict:
-        return await self.network.request(method='requestChangeObjectOwner', input={'new_owner_user_guid': member_guid, 'object_guid': object_guid})
+        return await self.network.request(method='requestChangeObjectOwner', data={'new_owner_user_guid': member_guid, 'object_guid': object_guid})
 
     async def reply_request_object_owner(self, object_guid: str, action: str) -> dict:
-        return await self.network.request(method='replyRequestObjectOwner', input={'action': action, 'object_guid': object_guid})
+        return await self.network.request(method='replyRequestObjectOwner', data={'action': action, 'object_guid': object_guid})
 
     async def cancel_change_object_owner(self, object_guid: str) -> dict:
-        return await self.network.request(method='cancelChangeObjectOwner', input={'object_guid': object_guid})
+        return await self.network.request(method='cancelChangeObjectOwner', data={'object_guid': object_guid})
 
     @cached(cache_key_func=lambda self, object_guid, min_id, max_id: f'getChatReaction:{object_guid}:{min_id}:{max_id}')
     async def _api_get_chat_reaction(self, object_guid: str, min_id: str, max_id: str) -> dict:
-        return await self.network.request(method='getChatReaction', input={f'object_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
+        return await self.network.request(method='getChatReaction', data={f'object_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
 
     async def report_object(self, object_guid: str, description: str) -> dict:
-        return await self.network.request(method='reportObject', input={'object_guid': object_guid, 'report_description': description, 'report_type': 100, 'report_type_object': 'Object'})
+        return await self.network.request(method='reportObject', data={'object_guid': object_guid, 'report_description': description, 'report_type': 100, 'report_type_object': 'Object'})
 
     async def _api_set_chat_use_time(self, object_guid: str, time: int) -> dict:
-        return await self.network.request(method='setChatUseTime', input={'object_guid': object_guid, 'time': time})
+        return await self.network.request(method='setChatUseTime', data={'object_guid': object_guid, 'time': time})
 
     async def set_block_user(self, object_guid: str, action: str) -> dict:
-        return await self.network.request(method='setBlockUser', input={'user_guid': object_guid, 'action': action})
+        return await self.network.request(method='setBlockUser', data={'user_guid': object_guid, 'action': action})
 
     async def _api_check_user_username(self, username: str) -> dict:
-        return await self.network.request(method='checkUserUsername', input={'username': username})
+        return await self.network.request(method='checkUserUsername', data={'username': username})
 
     async def _api_add_group(self, title: str, member_guids: list) -> dict:
-        return await self.network.request(method='addGroup', input={'title': title, 'member_guids': member_guids})
+        return await self.network.request(method='addGroup', data={'title': title, 'member_guids': member_guids})
 
     @cached(cache_key_func=lambda self, object_guid: f'getGroupDefaultAccess:{object_guid}')
     async def _api_get_group_default_access(self, object_guid: str) -> dict:
-        return await self.network.request(method=f'getGroupDefaultAccess', input={'group_guid': object_guid})
+        return await self.network.request(method=f'getGroupDefaultAccess', data={'group_guid': object_guid})
 
     async def set_chat_default_access(self, object_guid: str, access_list: list) -> dict:
         chat_type = Utils.getChatTypeByGuid(object_guid=object_guid)
-        return await self.network.request(method=f'set{chat_type}DefaultAccess', input={f'group_guid': object_guid, 'access_list': access_list})
+        return await self.network.request(method=f'set{chat_type}DefaultAccess', data={f'group_guid': object_guid, 'access_list': access_list})
 
     @cached(cache_key_func=lambda self, object_guid, search_mention: f'getGroupMentionList:{object_guid}:{search_mention}')
     async def _api_get_group_mention_list(self, object_guid: str, search_mention: str) -> dict:
-        return await self.network.request(method='getGroupMentionList', input={'group_guid': object_guid, 'search_mention': search_mention})
+        return await self.network.request(method='getGroupMentionList', data={'group_guid': object_guid, 'search_mention': search_mention})
 
     async def _api_edit_group_info(self, object_guid: str, title: str | None, description: str | None, slow_mode: int | None, event_messages: bool | None, chat_history_for_new_members: bool | None, reaction_type: str | None, selected_reactions: list[str] | None) -> dict:
         input = {'group_guid': object_guid, 'updated_parameters': []}
@@ -1403,11 +1403,11 @@ class Client:
             else:
                 input['chat_reaction_setting'] = {'reaction_type': reaction_type}
             input['updated_parameters'].append('chat_reaction_setting')
-        return await self.network.request(method='editGroupInfo', input=input)
+        return await self.network.request(method='editGroupInfo', data=input)
 
     async def _api_add_channel(self, title: str, description: str | None, member_guids: list | None, private: bool) -> dict:
         input = {'title': title, 'description': description, 'member_guids': member_guids or [], 'channel_type': 'Private' if private else 'Public'}
-        return await self.network.request(method='addChannel', input=input)
+        return await self.network.request(method='addChannel', data=input)
 
     async def _api_edit_channel_info(self, object_guid: str, title: str | None, description: str | None, username: str | None, private: bool | None, sign_messages: bool | None, reaction_type: str | None, selected_reactions: list | None) -> dict:
         input: dict = {'channel_guid': object_guid, 'updated_parameters': []}
@@ -1433,17 +1433,17 @@ class Client:
             input['updated_parameters'].append('chat_reaction_setting')
         if username:
             await self.update_channel_username(object_guid=object_guid, username=username)
-        return await self.network.request(method='editChannelInfo', input=input)
+        return await self.network.request(method='editChannelInfo', data=input)
 
     async def _api_check_channel_username(self, username: str) -> dict:
-        return await self.network.request(method='checkChannelUsername', input={'username': username})
+        return await self.network.request(method='checkChannelUsername', data={'username': username})
 
     async def update_channel_username(self, object_guid: str, username: str) -> dict:
-        return await self.network.request(method='updateChannelUsername', input={'channel_guid': object_guid, 'username': username})
+        return await self.network.request(method='updateChannelUsername', data={'channel_guid': object_guid, 'username': username})
 
     @cached(cache_key_func=lambda self, object_guid, min_id, max_id: f'getChannelSeenCount:{object_guid}:{min_id}:{max_id}')
     async def _api_get_channel_seen_count(self, object_guid: str, min_id: str, max_id: str) -> dict:
-        return await self.network.request(method='getChannelSeenCount', input={'channel_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
+        return await self.network.request(method='getChannelSeenCount', data={'channel_guid': object_guid, 'min_id': min_id, 'max_id': max_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'}, hooks={'chat_id': 'object_guid', 'text': 'text'})
     async def _api_send_text(self, object_guid: str, text: str, message_id: str | None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict:
@@ -1451,7 +1451,7 @@ class Client:
         input = {'object_guid': object_guid, 'rnd': str(randint(10000000, 999999999)), 'text': text, 'reply_to_message_id': message_id}
         if metadata != []:
             input['metadata'] = {'meta_data_parts': metadata}
-        return await self.network.request(method='sendMessage', input=input)
+        return await self.network.request(method='sendMessage', data=input)
 
     async def _api_send_message(self, object_guid: str, text: str | None=None, mesage_id: str | None=None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', file: str | None=None, file_name: str | None=None, type_file: Literal['Image', 'Video', 'Gif', 'VideoMessage', 'Music', 'Voice', 'File']='File', is_spoil: bool=False, custom_thumb_inline: str | None=None, time: int | None=None, performer: str | None=None, question: str | None=None, options: list | None=None, type_poll: Literal['Regular', 'Quiz']='Regular', is_anonymous: bool=True, correct_option_index: int | None=None, allows_multiple_answers: bool=False, hint: str | None=None, latitude: int | None=None, longitude: int | None=None, first_name: str | None=None, last_name: str | None=None, phone_number: str | None=None, user_guid: str | None=None, context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict | None:
         if file:
@@ -1496,7 +1496,7 @@ class Client:
                 input['text'] = _text
                 if metadata:
                     input['metadata'] = {'meta_data_parts': metadata}
-            return await self.network.request(method='sendMessage', input=input)
+            return await self.network.request(method='sendMessage', data=input)
 
     async def _api_send_file(self, object_guid: str, file: str, message_id: str | None, text: str | None, file_name: str | None=None, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict | None:
         if file_name is None:
@@ -1535,11 +1535,11 @@ class Client:
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_location(self, object_guid: str, latitude: int, longitude: int, message_id: str | None) -> dict:
-        return await self.network.request(method='sendMessage', input={'location': {'latitude': latitude, 'longitude': longitude}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
+        return await self.network.request(method='sendMessage', data={'location': {'latitude': latitude, 'longitude': longitude}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_message_api_call(self, object_guid: str, text: str, message_id: str, button_id: str) -> dict:
-        return await self.network.request(method='sendMessageAPICall', input={'text': text, 'object_guid': object_guid, 'message_id': message_id, 'aux_data': {'button_id': button_id}})
+        return await self.network.request(method='sendMessageAPICall', data={'text': text, 'object_guid': object_guid, 'message_id': message_id, 'aux_data': {'button_id': button_id}})
 
     @_managed_action(channel='editing', tracked={'chat_id': 'object_guid'})
     async def _api_edit_message(self, object_guid: str, text: str, message_id: str | None=None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict:
@@ -1552,10 +1552,10 @@ class Client:
     async def action_on_message_reaction(self, object_guid: str, message_id: str, reaction_id: int | str, action: str) -> dict:
         if type(reaction_id) is str:
             reaction_id = Utils.reaction_to_id(reaction_id)
-        return await self.network.request(method='actionOnMessageReaction', input={'action': action, 'object_guid': object_guid, 'message_id': message_id, 'reaction_id': reaction_id})
+        return await self.network.request(method='actionOnMessageReaction', data={'action': action, 'object_guid': object_guid, 'message_id': message_id, 'reaction_id': reaction_id})
 
     async def set_pin_message(self, object_guid: str, message_id: str, action: str) -> dict:
-        return await self.network.request(method='setPinMessage', input={'object_guid': object_guid, 'message_id': message_id, 'action': action})
+        return await self.network.request(method='setPinMessage', data={'object_guid': object_guid, 'message_id': message_id, 'action': action})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid', 'to_chat_id': 'to_object_guid'})
     async def _api_resend_message(self, object_guid: str | None=None, message_id: str | None=None, to_object_guid: str | None=None, reply_to_message_id: str | None=None, text: str | None=None, file_inline: dict | None=None, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True) -> dict:
@@ -1591,15 +1591,15 @@ class Client:
                 input['metadata'] = {'meta_data_parts': message_data['messages'][0]['metadata']}
         elif metadata != []:
             input['metadata'] = {'meta_data_parts': metadata}
-        return await self.network.request(method='sendMessage', input=input)
+        return await self.network.request(method='sendMessage', data=input)
 
     @_managed_action(channel='forwarding', tracked={'chat_id': 'object_guid', 'to_chat_id': 'to_object_guid'})
     async def _api_forward_messages(self, object_guid: str, message_ids: list, to_object_guid: str) -> dict:
-        return await self.network.request(method='forwardMessages', input={'from_object_guid': object_guid, 'message_ids': message_ids, 'to_object_guid': to_object_guid, 'rnd': Utils.randomRnd()})
+        return await self.network.request(method='forwardMessages', data={'from_object_guid': object_guid, 'message_ids': message_ids, 'to_object_guid': to_object_guid, 'rnd': Utils.randomRnd()})
 
     @_managed_action(channel='deleting', tracked={'chat_id': 'object_guid'})
     async def _api_delete_messages(self, object_guid: str, message_ids: list, delete_for_all: bool=True) -> dict:
-        return await self.network.request(method='deleteMessages', input={'object_guid': object_guid, 'message_ids': message_ids, 'type': 'Global' if delete_for_all else 'Local'})
+        return await self.network.request(method='deleteMessages', data={'object_guid': object_guid, 'message_ids': message_ids, 'type': 'Global' if delete_for_all else 'Local'})
 
     async def _api_auto_delete(self, object_guid: str, message_id: str, time: int, delete_for_all: bool=True):
         await asyncio.sleep(time)
@@ -1607,60 +1607,60 @@ class Client:
 
     @cached(cache_key_func=lambda self, object_guid, middle_message_id: f'getMessagesInterval:{object_guid}:{middle_message_id}')
     async def _api_get_messages_interval(self, object_guid: str, middle_message_id: str) -> dict:
-        return await self.network.request(method='getMessagesInterval', input={'object_guid': object_guid, 'middle_message_id': middle_message_id})
+        return await self.network.request(method='getMessagesInterval', data={'object_guid': object_guid, 'middle_message_id': middle_message_id})
 
     @cached(cache_key_func=lambda self, object_guid, max_id, filter_type, limit: f'getMessages:{object_guid}:{max_id}:{filter_type}:{limit}')
     async def _api_get_messages(self, object_guid: str, max_id: str | None, filter_type: str | None, limit: int) -> dict:
         input = {'object_guid': object_guid, 'sort': 'FromMax', 'max_id': max_id, 'limit': limit}
         if filter_type:
             input['filter_type'] = filter_type
-        return await self.network.request(method='getMessages', input=input)
+        return await self.network.request(method='getMessages', data=input)
 
     @cached(cache_key_func=lambda self, object_guid: f'getMessagesUpdates:{object_guid}')
     async def _api_get_messages_updates(self, object_guid: str) -> dict:
-        return await self.network.request(method='getMessagesUpdates', input={'object_guid': object_guid, 'state': Utils.getState()})
+        return await self.network.request(method='getMessagesUpdates', data={'object_guid': object_guid, 'state': Utils.getState()})
 
     @cached(cache_key_func=lambda self, object_guid, message_ids: f'getMessagesById:{object_guid}:{message_ids}')
     async def _api_get_messages_by_id(self, object_guid: str, message_ids: list | str) -> dict:
         if type(message_ids) is str:
             message_ids = [message_ids]
-        return await self.network.request(method='getMessagesByID', input={'object_guid': object_guid, 'message_ids': message_ids})
+        return await self.network.request(method='getMessagesByID', data={'object_guid': object_guid, 'message_ids': message_ids})
 
     @cached(cache_key_func=lambda self, object_guid, message_id: f'getMessageShareUrl:{object_guid}:{message_id}')
     async def _api_get_message_share_url(self, object_guid: str, message_id: str) -> dict:
-        return await self.network.request(method='getMessageShareUrl', input={'object_guid': object_guid, 'message_id': message_id})
+        return await self.network.request(method='getMessageShareUrl', data={'object_guid': object_guid, 'message_id': message_id})
 
     async def _api_click_message_url(self, object_guid: str, message_id: str, link_url: str) -> dict:
-        return await self.network.request(method='clickMessageUrl', input={'object_guid': object_guid, 'message_id': message_id, 'link_url': link_url})
+        return await self.network.request(method='clickMessageUrl', data={'object_guid': object_guid, 'message_id': message_id, 'link_url': link_url})
 
     @cached(cache_key_func=lambda self, search_text: f'searchGlobalMessages:{search_text}')
     async def _api_search_global_messages(self, search_text: str) -> dict:
-        return await self.network.request(method='search_text', input={'search_text': search_text, 'type': 'Text'})
+        return await self.network.request(method='search_text', data={'search_text': search_text, 'type': 'Text'})
 
     async def _api_request_send_file(self, file_name: str, mime: str, size: int) -> dict:
-        return await self.network.request(method='requestSendFile', input={'file_name': file_name, 'mime': mime, 'size': str(size)})
+        return await self.network.request(method='requestSendFile', data={'file_name': file_name, 'mime': mime, 'size': str(size)})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_contact(self, object_guid: str, first_name: str, last_name: str, phone_number: str, user_guid: str, message_id: str | None) -> dict:
-        return await self.network.request(method='sendMessage', input={'message_contact': {'first_name': first_name, 'last_name': last_name or '', 'phone_number': phone_number, 'user_guid': user_guid}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
+        return await self.network.request(method='sendMessage', data={'message_contact': {'first_name': first_name, 'last_name': last_name or '', 'phone_number': phone_number, 'user_guid': user_guid}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id})
 
     @cached(cache_key_func=lambda self, start_id: f'getContacts:{start_id}')
     async def _api_get_contacts(self, start_id: str | None) -> dict:
-        return await self.network.request(method='getContacts', input={'start_id': start_id})
+        return await self.network.request(method='getContacts', data={'start_id': start_id})
 
     @cached(cache_key_func=lambda self, user_guids: f'getContactsLastOnline:{user_guids}')
     async def _api_get_contacts_last_online(self, user_guids: list) -> dict:
-        return await self.network.request(method='getContactsLastOnline', input={'user_guids': user_guids})
+        return await self.network.request(method='getContactsLastOnline', data={'user_guids': user_guids})
 
     async def _api_add_address_book(self, phone: str, first_name: str, last_name: str) -> dict:
-        return await self.network.request(method='addAddressBook', input={'phone': f'98{Utils.phone_number_parse(phone)}', 'first_name': first_name, 'last_name': last_name})
+        return await self.network.request(method='addAddressBook', data={'phone': f'98{Utils.phone_number_parse(phone)}', 'first_name': first_name, 'last_name': last_name})
 
     async def _api_delete_contact(self, object_guid: str) -> dict:
-        return await self.network.request(method='deleteContact', input={'user_guid': object_guid})
+        return await self.network.request(method='deleteContact', data={'user_guid': object_guid})
 
     @cached
     async def _api_get_contacts_updates(self) -> dict:
-        return await self.network.request(method='getContactsUpdates', input={'state': Utils.getState()})
+        return await self.network.request(method='getContactsUpdates', data={'state': Utils.getState()})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_sticker(self, object_guid: str, emoji: str | None, message_id: str | None, sticker_data: str | None) -> dict:
@@ -1673,32 +1673,32 @@ class Client:
 
     @cached(cache_key_func=lambda self, start_id: f'getTrendStickerSets:{start_id}')
     async def _api_get_trend_sticker_sets(self, start_id: str | None) -> dict:
-        return await self.network.request(method='getTrendStickerSets', input={'start_id': start_id})
+        return await self.network.request(method='getTrendStickerSets', data={'start_id': start_id})
 
     @cached(cache_key_func=lambda self, search_text, start_id: f'searchStickers:{search_text}:{start_id}')
     async def _api_search_stickers(self, search_text: str, start_id: str | None) -> dict:
-        return await self.network.request(method='searchStickers', input={'search_text': search_text, 'start_id': start_id})
+        return await self.network.request(method='searchStickers', data={'search_text': search_text, 'start_id': start_id})
 
     async def action_on_sticker_set(self, sticker_set_id: str, action: str) -> dict:
-        return await self.network.request(method='actionOnStickerSet', input={'sticker_set_id': sticker_set_id, 'action': action})
+        return await self.network.request(method='actionOnStickerSet', data={'sticker_set_id': sticker_set_id, 'action': action})
 
     @cached(cache_key_func=lambda self, emoji: f'getStickersByEmoji:{emoji}')
     async def _api_get_stickers_by_emoji(self, emoji: str) -> dict:
-        return await self.network.request(method='getStickersByEmoji', input={'emoji_character': emoji, 'suggest_by': 'All'})
+        return await self.network.request(method='getStickersByEmoji', data={'emoji_character': emoji, 'suggest_by': 'All'})
 
     @cached(cache_key_func=lambda self, sticker_set_ids: f'getStickersBySetIDs:{sticker_set_ids}')
     async def _api_get_stickers_by_set_ids(self, sticker_set_ids: list) -> dict:
-        return await self.network.request(method='getStickersBySetIDs', input={'sticker_set_ids': sticker_set_ids})
+        return await self.network.request(method='getStickersBySetIDs', data={'sticker_set_ids': sticker_set_ids})
 
     @cached
     async def _api_get_my_gif_set(self) -> dict:
         return await self.network.request(method='getMyGifSet')
 
     async def add_to_my_gif_set(self, object_guid: str, message_id: str) -> dict:
-        return await self.network.request(method='addToMyGifSet', input={'message_id': message_id, 'object_guid': object_guid})
+        return await self.network.request(method='addToMyGifSet', data={'message_id': message_id, 'object_guid': object_guid})
 
     async def remove_from_my_gif_set(self, file_id: str) -> dict:
-        return await self.network.request(method='removeFromMyGifSet', input={'file_id': file_id})
+        return await self.network.request(method='removeFromMyGifSet', data={'file_id': file_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_poll(self, object_guid: str, question: str, options: list, allows_multiple_responses: bool=True, is_anonymous: bool=False, type: Literal['Quiz', 'Regular']='Regular', message_id: str | None=None, correct_option_index: int | None=None, hint: str | None=None) -> dict:
@@ -1710,18 +1710,18 @@ class Client:
         if type == 'Quiz':
             data['correct_option_index'] = correct_option_index
             data['explanation'] = hint
-        return await self.network.request(method='createPoll', input=data)
+        return await self.network.request(method='createPoll', data=data)
 
     async def _api_vote_poll(self, poll_id: str, selection_index: int) -> dict:
-        return await self.network.request(method='votePoll', input={'poll_id': poll_id, 'selection_index': selection_index})
+        return await self.network.request(method='votePoll', data={'poll_id': poll_id, 'selection_index': selection_index})
 
     @cached(cache_key_func=lambda self, poll_id: f'getPollStatus:{poll_id}')
     async def _api_get_poll_status(self, poll_id: str) -> dict:
-        return await self.network.request(method='getPollStatus', input={'poll_id': poll_id})
+        return await self.network.request(method='getPollStatus', data={'poll_id': poll_id})
 
     @cached(cache_key_func=lambda self, poll_id, selection_index, start_id: f'getPollOptionVoters:{poll_id}:{selection_index}:{start_id}')
     async def _api_get_poll_option_voters(self, poll_id: str, selection_index: int, start_id: str | None=None) -> dict:
-        return await self.network.request(method='getPollOptionVoters', input={'poll_id': poll_id, 'selection_index': selection_index, 'start_id': start_id})
+        return await self.network.request(method='getPollOptionVoters', data={'poll_id': poll_id, 'selection_index': selection_index, 'start_id': start_id})
 
     @_managed_action(channel='sending', tracked={'chat_id': 'object_guid'})
     async def _api_send_live(self, object_guid: str, thumb_inline: bytes | str) -> dict:
@@ -1737,27 +1737,27 @@ class Client:
                     by = file.read()
         else:
             raise ValueError('thumbInline is byte or str !')
-        return await self.network.request(method='sendLive', input={'thumb_inline': Utils.getImageThumbnail(by), 'device_type': 'Software', 'object_guid': object_guid, 'rnd': Utils.randomRnd()})
+        return await self.network.request(method='sendLive', data={'thumb_inline': Utils.getImageThumbnail(by), 'device_type': 'Software', 'object_guid': object_guid, 'rnd': Utils.randomRnd()})
 
     async def _api_add_live_comment(self, access_token: str, live_id: str, text: str) -> dict:
-        return await self.network.request(method='addLiveComment', input={'access_token': access_token, 'live_id': live_id, 'text': text})
+        return await self.network.request(method='addLiveComment', data={'access_token': access_token, 'live_id': live_id, 'text': text})
 
     async def _api_get_live_status(self, access_token: str, live_id: str) -> dict:
-        return await self.network.request(method='getLiveStatus', input={'access_token': access_token, 'live_id': live_id, 'type': 'LiveViewer'})
+        return await self.network.request(method='getLiveStatus', data={'access_token': access_token, 'live_id': live_id, 'type': 'LiveViewer'})
 
     @cached(cache_key_func=lambda self, access_token, live_id: f'getLiveComments:{access_token}:{live_id}')
     async def _api_get_live_comments(self, access_token: str, live_id: str) -> dict:
-        return await self.network.request(method='getLiveComments', input={'access_token': access_token, 'live_id': live_id})
+        return await self.network.request(method='getLiveComments', data={'access_token': access_token, 'live_id': live_id})
 
     @cached(cache_key_func=lambda self, access_token, live_id: f'getLivePlayUrl:{access_token}:{live_id}')
     async def _api_get_live_play_url(self, access_token: str, live_id: str) -> dict:
-        return await self.network.request(method='getLivePlayUrl', input={'access_token': access_token, 'live_id': live_id})
+        return await self.network.request(method='getLivePlayUrl', data={'access_token': access_token, 'live_id': live_id})
 
     async def _api_request_call(self, object_guid: str, call_type: str) -> dict:
-        return await self.network.request(method='requestCall', input={'call_type': call_type, 'library_versions': ['2.7.7', '2.4.4'], 'max_layer': 92, 'min_layer': 65, 'sip_version': 1, 'support_call_out': True, 'user_guid': object_guid})
+        return await self.network.request(method='requestCall', data={'call_type': call_type, 'library_versions': ['2.7.7', '2.4.4'], 'max_layer': 92, 'min_layer': 65, 'sip_version': 1, 'support_call_out': True, 'user_guid': object_guid})
 
     async def _api_discard_call(self, call_id: str, duration: int, reason: str) -> dict:
-        return await self.network.request(method='discardCall', input={'call_id': call_id, 'duration': duration, 'reason': reason})
+        return await self.network.request(method='discardCall', data={'call_id': call_id, 'duration': duration, 'reason': reason})
 
     async def _api_set_setting(self, show_my_last_online: bool | None, show_my_phone_number: bool | None, show_my_profile_photo: bool | None, link_forward_message: bool | None, can_join_chat_by: bool | None) -> dict:
         input: dict = {'settings': {}, 'update_parameters': []}
@@ -1776,21 +1776,21 @@ class Client:
         if not can_join_chat_by is None:
             input['settings']['can_join_chat_by'] = 'Everybody' if can_join_chat_by else 'MyContacts'
             input['update_parameters'].append('can_join_chat_by')
-        return await self.network.request(method='setSetting', input=input)
+        return await self.network.request(method='setSetting', data=input)
 
     async def _api_add_folder(self, folder_name: str, folder_id: str, exclude_chat_ids: list, exclude_chat_types: list, include_chat_ids: list, include_chat_types: list) -> dict:
-        return await self.network.request(method='addFolder', input={'exclude_object_guids': exclude_chat_ids, 'include_object_guids': exclude_chat_types, 'exclude_chat_types': include_chat_ids, 'include_chat_types': include_chat_types, 'folder_id': folder_id, 'is_add_to_top': True, 'name': folder_name})
+        return await self.network.request(method='addFolder', data={'exclude_object_guids': exclude_chat_ids, 'include_object_guids': exclude_chat_types, 'exclude_chat_types': include_chat_ids, 'include_chat_types': include_chat_types, 'folder_id': folder_id, 'is_add_to_top': True, 'name': folder_name})
 
     @cached(cache_key_func=lambda self, last_state: f'getFolders:{last_state}')
     async def _api_get_folders(self, last_state: str | None) -> dict:
-        return await self.network.request(method='getFolders', input={'last_state': last_state})
+        return await self.network.request(method='getFolders', data={'last_state': last_state})
 
     @cached
     async def _api_get_suggested_folders(self) -> dict:
         return await self.network.request(method='getSuggestedFolders')
 
     async def _api_delete_folder(self, folder_id: str) -> dict:
-        return await self.network.request(method='deleteFolder', input={'folder_id': folder_id})
+        return await self.network.request(method='deleteFolder', data={'folder_id': folder_id})
 
     async def _api_update_profile(self, first_name: str | None, lastname: str | None, bio: str | None, username: str | None) -> dict:
         input: dict = {'first_name': first_name, 'last_name': lastname, 'bio': bio, 'updated_parameters': []}
@@ -1801,38 +1801,38 @@ class Client:
         if bio:
             input['updated_parameters'].append('bio')
         if username:
-            response: dict = await self.network.request(method='updateUsername', input={'username': username})
+            response: dict = await self.network.request(method='updateUsername', data={'username': username})
             if not input['updated_parameters']:
                 return response
-        return await self.network.request(method='updateProfile', input=input)
+        return await self.network.request(method='updateProfile', data=input)
 
     @cached
     async def _api_get_my_sessions(self) -> dict:
         return await self.network.request(method='getMySessions')
 
     async def _api_terminate_session(self, session_key: str) -> dict:
-        return await self.network.request(method='terminateSession', input={'session_key': session_key})
+        return await self.network.request(method='terminateSession', data={'session_key': session_key})
 
     async def _api_terminate_other_sessions(self):
         return await self.network.request('terminateOtherSessions')
 
     async def _api_check_two_step_passcode(self, password: str) -> dict:
-        return await self.network.request(method='checkTwoStepPasscode', input={'password': password})
+        return await self.network.request(method='checkTwoStepPasscode', data={'password': password})
 
     async def _api_setup_two_step_verification(self, password: str, hint: str, recovery_email: str) -> dict:
-        return await self.network.request(method='setupTwoStepVerification', input={'password': password, 'hint': hint, 'recovery_email': recovery_email})
+        return await self.network.request(method='setupTwoStepVerification', data={'password': password, 'hint': hint, 'recovery_email': recovery_email})
 
     async def _api_request_recovery_email(self, password: str, recovery_email: str) -> dict:
-        return await self.network.request(method='requestRecoveryEmail', input={'password': password, 'recovery_email': recovery_email})
+        return await self.network.request(method='requestRecoveryEmail', data={'password': password, 'recovery_email': recovery_email})
 
     async def _api_verify_recovery_email(self, password: str, code: str) -> dict:
-        return await self.network.request(method='verifyRecoveryEmail', input={'password': password, 'code': code})
+        return await self.network.request(method='verifyRecoveryEmail', data={'password': password, 'code': code})
 
     async def _api_turn_off_two_step(self, password: str) -> dict:
-        return await self.network.request(method='turnOffTwoStep', input={'password': password})
+        return await self.network.request(method='turnOffTwoStep', data={'password': password})
 
     async def _api_change_password(self, password: str, new_password: str, new_hint: str) -> dict:
-        return await self.network.request(method='changePassword', input={'password': password, 'new_password': new_password, 'new_hint': new_hint})
+        return await self.network.request(method='changePassword', data={'password': password, 'new_password': new_password, 'new_hint': new_hint})
 
     @cached
     async def _api_get_two_passcode_status(self) -> dict:
@@ -1844,7 +1844,7 @@ class Client:
 
     @cached(cache_key_func=lambda self, start_id: f'getBlockedUsers:{start_id}')
     async def _api_get_blocked_users(self, start_id: str | None) -> dict:
-        return await self.network.request(method='getBlockedUsers', input={'start_id': start_id})
+        return await self.network.request(method='getBlockedUsers', data={'start_id': start_id})
 
     @cached
     async def _api_get_me(self) -> dict:
@@ -1853,12 +1853,12 @@ class Client:
         return data
 
     async def _api_transcribe_voice(self, object_guid: str, message_id: str) -> dict:
-        response = await self.network.request(method='transcribeVoice', input={'object_guid': object_guid, 'message_id': message_id})
+        response = await self.network.request(method='transcribeVoice', data={'object_guid': object_guid, 'message_id': message_id})
         if response['status'] != 'OK':
             return response
         while True:
             sleep(0.5)
-            result = await self.network.request(method='getTranscription', input={'message_id': message_id, 'transcription_id': response['transcription_id']})
+            result = await self.network.request(method='getTranscription', data={'message_id': message_id, 'transcription_id': response['transcription_id']})
             if result['status'] != 'OK':
                 continue
             return result
@@ -1872,18 +1872,18 @@ class Client:
 
     @cached(cache_key_func=lambda self, object_guids: f'getAbsObjects:{object_guids}')
     async def _api_get_abs_objects(self, object_guids: list) -> dict:
-        return await self.network.request(method='getAbsObjects', input={'object_guids': object_guids})
+        return await self.network.request(method='getAbsObjects', data={'object_guids': object_guids})
 
     @cached(cache_key_func=lambda self, url: f'getLinkFromAppUrl:{url}')
     async def _api_get_link_from_app_url(self, url: str) -> dict:
-        return await self.network.request(method='getLinkFromAppUrl', input={'app_url': url})
+        return await self.network.request(method='getLinkFromAppUrl', data={'app_url': url})
 
     @cached(cache_key_func=lambda self, search_text, filters: f'searchGlobalObjects:{search_text}:{filters}')
     async def _api_search_global_objects(self, search_text: str, filters: list | None) -> dict:
         input: dict = {'search_text': search_text}
         if filters:
             input['filter_types'] = filters
-        return await self.network.request(method='searchGlobalObjects', input=input)
+        return await self.network.request(method='searchGlobalObjects', data=input)
 
     @cached(cache_key_func=lambda self, object_guid, user_guid: f'checkJoin:{object_guid}:{user_guid}')
     async def _api_check_join(self, object_guid: str, user_guid: str) -> bool | None:
@@ -1896,7 +1896,7 @@ class Client:
 
     @cached(cache_key_func=lambda self, object_guid: f'getProfileLinkItems:{object_guid}')
     async def _api_get_profile_link_items(self, object_guid: str) -> dict:
-        return await self.network.request(method='getProfileLinkItems', input={'object_guid': object_guid})
+        return await self.network.request(method='getProfileLinkItems', data={'object_guid': object_guid})
 
     @cached(cache_key_func=lambda self, object_guid, message_id, file_inline: f'getDownloadLink:{object_guid}:{message_id}:{file_inline}')
     async def _api_get_download_link(self, object_guid: str, message_id: str | None, file_inline: dict | None) -> str | None:
@@ -1920,8 +1920,8 @@ class Client:
                 file_inline['file'] = downloaded_data
                 return file_inline
 
-    async def _api_request(self, method: str, input: dict={}, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict:
-        return await self.network.request(method=method, input=input, tmp_session=tmp_session, attempt=attempt, max_attempt=max_attempt)
+    async def _api_request(self, method: str, data: dict={}, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict:
+        return await self.network.request(method=method, data=data, tmp_session=tmp_session, attempt=attempt, max_attempt=max_attempt)
 
     async def _api_play_voice(self, object_guid: str, file: str) -> None:
         try:
