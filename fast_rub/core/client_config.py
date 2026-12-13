@@ -29,7 +29,7 @@ class NetworkConfig:
     user_agent: str | None = None
     time_out: float = 60.0
     proxy: str | None = None
-    base_urls: list = field(default_factory=lambda: ["https://botapi.rubika.ir/"])
+    base_urls: list[str] = field(default_factory=lambda: ["https://botapi.rubika.ir/"])
     max_retries: int = 5
     ssl_verify: bool = True
     network_limits: httpx2.Limits | None = None

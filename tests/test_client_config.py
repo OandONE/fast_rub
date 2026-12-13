@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import unittest
 
@@ -130,7 +129,7 @@ class ClientConfigTests(unittest.TestCase):
         self.assertEqual(client.time_out, 25.0)
 
     def test_from_config_builds_nested_group_configs(self):
-        client = asyncio.run(Client.from_config({
+        client = Client.from_config({
             "name_session": {"name_session": "json-session", "token": "json-token"},
             "network_config": {"proxy": "http://127.0.0.1:8080"},
             "polling_config": {"poll_interval": 2.0},
@@ -139,7 +138,7 @@ class ClientConfigTests(unittest.TestCase):
                 "defult_wait": 0.75,
             },
             "dry_run": True,
-        }))
+        })
         self.assertEqual(client.name_session, "json-session")
         self.assertEqual(client.token, "json-token")
         self.assertEqual(client.proxy, "http://127.0.0.1:8080")
