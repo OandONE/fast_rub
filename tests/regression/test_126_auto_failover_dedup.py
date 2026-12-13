@@ -12,6 +12,7 @@ class AutoFailoverDedupTests(unittest.IsolatedAsyncioTestCase):
             dry_run=True,
             logging_config=LoggingConfig(save_logs=False, view_logs=False),
         )
+        await self.bot.start()
 
     async def asyncTearDown(self):
         await self.bot.close()
