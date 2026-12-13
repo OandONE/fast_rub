@@ -102,7 +102,15 @@ python -m pip install -e ".[pyrubi]"
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions همین مجموعه را برای Python 3.10 تا 3.15 در هر Push و Pull Request اجرا می‌کند. تست جدید باید رفتار قابل مشاهده، ورودی مرزی یا مسیر خطای مشخصی را بررسی کند؛ تست صرفاً برای افزایش تعداد فایل اضافه نکنید.
+برای مشاهدهٔ پوشش خط و branch نیز می‌توانید از این دستورها استفاده کنید:
+
+```bash
+python -m pip install coverage
+python -m coverage run --branch --source=fast_rub -m unittest discover -s tests
+python -m coverage report --show-missing
+```
+
+GitHub Actions همین مجموعه را برای Python 3.10 تا 3.15 در هر Push و Pull Request اجرا می‌کند و گزارش پوشش را هم تولید می‌کند. تست جدید باید رفتار قابل مشاهده، ورودی مرزی یا مسیر خطای مشخصی را بررسی کند؛ تست صرفاً برای افزایش تعداد فایل اضافه نکنید.
 
 ---
 
