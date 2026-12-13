@@ -1,0 +1,335 @@
+"""LifecycleMethods: lifecycle responsibilities for the Bot API Client."""
+
+from typing import TYPE_CHECKING
+
+from ._common import *  # noqa: F403
+
+if TYPE_CHECKING:
+    from .client import Client
+
+
+class LifecycleMethods:
+    async def start(self: "Client"):
+        """Initialize Client runtime resources / آماده‌سازی منابع کلاینت"""
+        self._is_started = True
+        self._running = False
+        # Rebuild these flags from registered handlers. Resetting them here made
+        # handlers registered before run() disappear from run-time validation.
+        failover_enabled = bool(self._message_handlers_failover)
+        self._fetch_messages_webhook = bool(self._message_handlers_webhook or failover_enabled)
+        self._fetch_messages_polling = bool(self._message_handlers_polling or failover_enabled)
+        self._fetch_buttons = bool(self._button_handlers)
+        self._fetch_edit = any(
+            info.get("edited_messages") for info in
+            (self._message_handlers_polling + self._message_handlers_webhook + self._message_handlers_failover)
+        )
+        self.next_offset_id_get_message = None
+        self.geted_u = 0
+        self.list_commands = []
+        self.messages = deque(maxlen=self.keeper_messages_ram)
+        self.messages_db = MessageKeeper(
+            db_path=self.name_session,
+            number_keeper=self.keeper_messages_db
+        )
+        self.signals = SignalManager(
+            logger=self.logger
+        )
+        self.scheduler = Scheduler(self.logger)
+        self.snapshots = SnapshotManager(self)
+        if self.dry_run:
+            # Try run - no session, database, valid token
+            self.token = self.token or ("0" * 64)
+            self.session = MockSession(
+                token=self.token,
+                user_agent=self.user_agent,
+                time_out=self.time_out,
+                display_welcome=self.display_welcome,
+                view_logs=self.view_logs or False,
+                save_logs=self.save_logs or False,
+                offset_id=self.offset_id,
+                save_offset_id=self.save_offset_id,
+            )
+            self.logger.info("حالت Dry Run فعال است - اتصال واقعی به سرور روبیکا وجود ندارد")
+        else:
+            self.session = await Session.open(
+                name=self.name_session,
+                token=self.token,
+                user_agent=self.user_agent,
+                time_out=self.time_out,
+                display_welcome=self.display_welcome,
+                view_logs=self.view_logs,
+                save_logs=self.save_logs,
+                offset_id=self.offset_id,
+                save_offset_id=self.save_offset_id
+            )
+            await self.session.close()
+        self.token: str = self.session.token
+        self.time_out = self.session.time_out
+        self.user_agent = self.session.user_agent
+        try:
+            self.log_to_file = self.session.save_logs
+            self.log_to_console = self.session.view_logs
+        except KeyError:
+            pass
+        if self.log_to_file is None:
+            self.log_to_file = False
+        if self.log_to_console is None:
+            self.log_to_console = False
+        setup_logging(
+            log_to_console=self.log_to_console,
+            log_to_file=self.log_to_file
+        )
+        self.exists_wait_manager = bool(self.wait_manager)
+        self.main_url = self.base_urls[0]
+        self.base_urls = Utils.format_url(self.base_urls)
+        self.next_offset_id = self.session.offset_id
+        self.save_offset_id = self.session.save_offset_id
+        if self.dry_run:
+            self.network = self.mock
+        else:
+            self.network = Network(
+                client=self,
+                logger=self.logger,
+                user_agent=self.user_agent,
+                proxy=self.proxy,
+                ssl_verify=self.ssl_verify,
+                rate_limit=self.network_rate_limit,
+            )
+            await self.network.start(
+                start_worker=True,
+                limits=self.network_limits
+            )
+        self._webhook_server = None
+        if self.webhook:
+            self._webhook_server = WebhookServer(client=self, config=self.webhook, logger=self.logger)
+        self._middleware_manager = MiddlewareManager(self.logger)
+        self._background = BackgroundManager(self.logger)
+        if self._cache is not None:
+            self.cache = self._cache
+        else:
+            self.cache = None
+        self._is_live = False
+        if self.enable_stats:
+            db_path = self.stats_db_path
+            if db_path is None:
+                db_path = f"messages_state-fastrub-{self.name_session}.db"
+            self.stats = StatsTracker(db_path=db_path, logger=self.logger)
+            self.stats.attach_client(self)
+            await self.stats.start()
+            self.logger.info(f"📊 Stats enabled (DB: {db_path})")
+        def _log_callback(log_entry):
+            for handler in self._log_handlers:
+                try:
+                    result = handler(log_entry)
+                    if asyncio.iscoroutine(result):
+                        asyncio.create_task(result)
+                except Exception:
+                    pass
+        set_log_callback(_log_callback)
+        await self._process_on_start()
+        await self._process_on_ready()
+        if self.display_welcome:
+            Utils.print_time("Welcome To FastRub", color=Colors.GREEN)
+        self.logger.info("سشن اماده است")
+
+    async def _run_all(self: "Client"):
+        """Start configured receiver tasks / راه‌اندازی مسیرهای دریافت آپدیت"""
+        tasks = []
+        
+        auto_failover_enabled = bool(self._message_handlers_failover)
+        if auto_failover_enabled and self._webhook_server is None:
+            raise ValueError("failover_on_message() requires webhook=WebhookConfig(...)")
+
+        if self._webhook_server and (
+            self._message_handlers_webhook or self._button_handlers or auto_failover_enabled
+        ):
+            tasks.append(self._webhook_server.start())
+
+        if self._fetch_messages_polling and (self._message_handlers_polling or auto_failover_enabled):
+            tasks.append(self._process_messages_polling())
+        
+        if not tasks:
+            raise ValueError("No handlers registered. Use decorator first.")
+        
+        try:
+            messages = await self.get_updates(limit=100)
+            self.next_offset_id_get_message = messages["next_offset_id"]
+        except KeyError:
+            pass
+        
+        if tasks:
+            await self._process_on_run()
+        
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def run(
+        self: "Client",
+        poll_interval: float = 0.0,
+        reload: bool | HotReloadConfig = False
+    ):
+        """اجرای کلاینت؛ برای Hot Reload می‌توان True یا HotReloadConfig داد"""
+
+        if await run_hot_reload_if_enabled(reload, logger=self.logger):
+            return
+
+        try:
+            if not self._is_started:
+                await self.start()
+
+            if not (
+                self._fetch_messages_webhook
+                or self._fetch_buttons
+                or self._fetch_messages_polling
+                or self._fetch_edit
+            ):
+                raise ValueError("No update types selected. Use decorator first.")
+
+            has_failover_handlers = bool(self._message_handlers_failover)
+            if (
+                self._fetch_messages_webhook and not (self._message_handlers_webhook or has_failover_handlers)
+            ) or (
+                self._fetch_messages_polling and not (self._message_handlers_polling or has_failover_handlers)
+            ):
+                raise ValueError(
+                    "Message handlers registered but no message callbacks defined."
+                )
+
+            if self._fetch_buttons and not self._button_handlers:
+                raise ValueError(
+                    "Button handlers registered but no button callbacks defined."
+                )
+
+            if self._fetch_edit and not (
+                self._message_handlers_polling or self._message_handlers_webhook or self._message_handlers_failover
+            ):
+                raise ValueError(
+                    "Edit handlers registered but no message callbacks defined."
+                )
+
+            if poll_interval != 0.0:
+                self.poll_interval = poll_interval
+            else:
+                env_pi = os.environ.get("FASTRUB_POLL_INTERVAL")
+                if env_pi:
+                    try:
+                        self.poll_interval = float(env_pi)
+                        self.logger.info(
+                            f"poll_interval از متغیر محیطی تنظیم شد: {self.poll_interval}"
+                        )
+                    except ValueError:
+                        self.logger.warning(
+                            f"مقدار نامعتبر FASTRUB_POLL_INTERVAL: {env_pi!r}"
+                        )
+
+            self._running = True
+
+            await self._process_before_run()
+
+            self.logger.info("ربات در حال دریافت پیام ها")
+            if self.display_welcome:
+                Utils.print_time("Start", color=Colors.BLUE)
+
+            await self._run_all()
+
+        except KeyboardInterrupt:
+            self.logger.info("Ctrl+C received")
+        finally:
+            if self._is_started:
+                await self._process_after_run()
+                await self.close()
+
+
+    run_sync = run
+
+    async def close(
+        self: "Client",
+        type_stop: Literal["all", "running"] = "all"
+    ):
+        """خاموش کردن گرفتن آپدیت ها / off the getting updates"""
+        self.logger.info("ربات متوقف شد !")
+        self._running = False
+        
+        if self._dashboard_task is not None:
+            self._dashboard_task.cancel()
+            try:
+                await self._dashboard_task
+            except (asyncio.CancelledError, Exception):
+                pass
+            self._dashboard_task = None
+            if self._dashboard:
+                await self._dashboard.stop()
+
+        if self._admin_task is not None:
+            self._admin_task.cancel()
+            try:
+                await self._admin_task
+            except (asyncio.CancelledError, Exception):
+                pass
+            self._admin_task = None
+            if self._admin:
+                try:
+                    await self._admin.stop()
+                except Exception:
+                    pass
+            self._admin = None
+
+        if getattr(self, "stats", None) is not None:
+            try:
+                await self.stats.close() # pyright: ignore[reportOptionalMemberAccess]
+            except Exception:
+                pass
+            self.stats = None
+        for task in self._pending_tasks:
+            task.cancel()
+        if self._pending_tasks:
+            await asyncio.gather(*self._pending_tasks, return_exceptions=True)
+        self._pending_tasks.clear()
+        if type_stop == "all":
+            await self.network.close()
+            del self.network
+            del self.session
+            del self.token
+            del self.name_session
+            del self.logger
+            del self.base_urls
+            del self.main_url
+            await self._process_on_shutdown()
+
+    async def stop(
+        self: "Client"
+    ):
+        """stop getting updates / متوقف شدن گرفتن آپدیت ها"""
+        await self.close(type_stop="running")
+
+    def __enter__(self: "Client"):
+        self.start() # type: ignore
+        return self
+
+    def __exit__(self: "Client", exc_type, exc_val, exc_tb):
+        self.close() # type: ignore
+
+    async def __aenter__(self: "Client"):
+        await self.start()
+        return self
+
+    async def __aexit__(self: "Client", exc_type, exc_val, exc_tb):
+        await self.close()
+
+    @property
+    def TOKEN(self: "Client"):
+        self.logger.warning("توکن دریافت شد")
+        return self.token
+
+    @TOKEN.setter
+    def TOKEN(
+        self: "Client",
+        value: str
+    ):
+        self.token = value
+        self.logger.info("توکن تغییر کرد")
+
+    # endregion
+
+    # ═══════════════════════════════════
+    # region ⚙️ Internal Utils | متدهای داخلی
+    # ═══════════════════════════════════
