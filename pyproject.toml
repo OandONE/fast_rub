@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools==80.10.2"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -27,9 +27,9 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
 ]
 dependencies = [
-    "httpx2",
-    "aiofiles<=24.1.0",
-    "aiosqlite<=0.21.0"
+    "httpx2==2.14.0",
+    "aiofiles==25.1.0",
+    "aiosqlite==0.22.1",
 ]
 
 [project.urls]
@@ -46,28 +46,39 @@ fast_rub = ["pyrightconfig.json"]
 version = {attr = "fast_rub.version.v"}
 
 [project.optional-dependencies]
-pyrubi = ["pycryptodome", "httpx2[ws]", "mutagen", "filetype"]
-userbot = ["pycryptodome", "httpx2[ws]", "mutagen", "filetype"]
-pyrubi-rtc = ["aiortc"]
-userbot-rtc = ["aiortc"]
-rtc = ["aiortc"]
-aiortc = ["aiortc"]
-pyrubi-pillow = ["pillow"]
-userbot-pillow = ["pillow"]
-pillow = ["pillow"]
-pyrubi-moviepy = ["moviepy"]
-userbot-moviepy = ["moviepy"]
-moviepy = ["moviepy"]
-movie = ["moviepy"]
-pyrubi-full = ["pycryptodome", "httpx2[ws]", "mutagen", "filetype", "aiortc", "pillow"]
-userbot-full = ["pycryptodome", "httpx2[ws]", "mutagen", "filetype", "aiortc", "pillow"]
-hotreload = ["watchfiles"]
-fastapi = ["fastapi", "uvicorn"]
-flask = ["flask"]
-jalali = ["jdatetime"]
-tqdm = ["tqdm<=4.69.1"]
-progress = ["tqdm<=4.69.1"]
-full = ["fastapi", "uvicorn", "flask", "watchfiles", "jdatetime", "pycryptodome", "httpx2[ws]", "mutagen", "filetype", "aiortc", "pillow", "tqdm<=4.69.1"]
+pyrubi = ["pycryptodome==3.23.0", "httpx2[ws]==2.14.0", "mutagen==1.48.1", "filetype==1.2.0"]
+userbot = ["pycryptodome==3.23.0", "httpx2[ws]==2.14.0", "mutagen==1.48.1", "filetype==1.2.0"]
+pyrubi-rtc = ["aiortc==1.14.0"]
+userbot-rtc = ["aiortc==1.14.0"]
+rtc = ["aiortc==1.14.0"]
+aiortc = ["aiortc==1.14.0"]
+pyrubi-pillow = ["pillow==12.3.0"]
+userbot-pillow = ["pillow==12.3.0"]
+pillow = ["pillow==12.3.0"]
+pyrubi-moviepy = ["moviepy==2.2.1"]
+userbot-moviepy = ["moviepy==2.2.1"]
+moviepy = ["moviepy==2.2.1"]
+movie = ["moviepy==2.2.1"]
+hotreload = ["watchfiles==1.2.0"]
+fastapi = ["fastapi==0.135.0", "uvicorn==0.53.0"]
+flask = ["flask==3.1.3"]
+jalali = ["jdatetime==6.1.1"]
+tqdm = ["tqdm==4.70.1"]
+progress = ["tqdm==4.70.1"]
+full = [
+    "fastapi==0.135.0",
+    "uvicorn==0.53.0",
+    "flask==3.1.3",
+    "watchfiles==1.2.0",
+    "jdatetime==6.1.1",
+    "pycryptodome==3.23.0",
+    "httpx2[ws]==2.14.0",
+    "mutagen==1.48.1",
+    "filetype==1.2.0",
+    "aiortc==1.14.0",
+    "pillow==12.3.0",
+    "tqdm==4.70.1",
+]
 
 [project.scripts]
 fastrub = "fast_rub.utils.cli:main"
