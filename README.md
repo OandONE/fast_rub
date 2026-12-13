@@ -13,6 +13,8 @@
   <a href="https://fast-rub.ParsSource.ir"><img src="https://img.shields.io/badge/docs-document-6c5ce7" alt="مستندات"></a>
 </p>
 
+<p align="center">نسخهٔ توسعهٔ v7: <code>7.0.0.dev24</code></p>
+
 ---
 
 ## 📑 فهرست مطالب
@@ -921,7 +923,19 @@ fast_rub/
 │   │   ├── fields.py
 │   │   └── manager.py
 │   ├── async_sync.py
-│   ├── client.py
+│   ├── client/
+│   │   ├── __init__.py
+│   │   ├── _common.py
+│   │   ├── client.py
+│   │   ├── chats.py
+│   │   ├── files.py
+│   │   ├── handlers.py
+│   │   ├── internal.py
+│   │   ├── lifecycle.py
+│   │   ├── messages.py
+│   │   ├── updates.py
+│   │   ├── utils.py
+│   │   └── webhooks.py
 │   ├── config.py
 │   ├── conversation.py
 │   ├── hotreload.py
@@ -1113,7 +1127,7 @@ workflow آماده: [`.github/workflows/docs.yml`](.github/workflows/docs.yml:1
 | تفکیک ورودی های کلاس کلاینت به کانفیگ های جدا | ✅ |
 | تایین نسخه دقیق وابستگی ها برای ثبات بیشتر | ❌ |
 | تغییر ورودی input به data در نتورک یوزربات برای خوانایی بیشتر | ❌ |
-| بخش بندی و ماژولار کردن کلاس Client | ❌ |
+| بخش بندی و ماژولار کردن کلاس Client | ✅ |
 | اضافه شدن قابلیت های جانبی کلاینت یوزربات برای ربات هایی مانند موزیکال | ❌ |
 | بازنویسی داکیومنت برای تبدیل داکیومنت به داک استرینگ و خواندن اطلاعات از تایپ هینت ها و داک استرینگ ها | ❌ |
 | نوشتن تست های خودکار | ❌ |

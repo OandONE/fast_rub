@@ -2,6 +2,10 @@
 
 ## نسخه ۷.۰.۰ (در حال توسعه)
 
+### معماری Client (Bot API)
+- تفکیک کلاس بزرگ Client به Mixinهای مسئولیت‌محور در ماژول‌های مستقل داخل `fast_rub.core.client`.
+- حفظ API عمومی و مسیر واردسازی `fast_rub.core.client.Client` بدون تغییر.
+
 ### کانفیگ‌های Client
 - اضافه‌شدن کانفیگ‌های گروهی مستقل برای Session، Network، Logging، Polling، Message، Storage، Stats و Wait.
 - حفظ ورودی‌های قبلی سازندهٔ Client برای سازگاری؛ کانفیگ هر گروه در صورت ارائه، مرجع مقدارهای همان گروه است.
