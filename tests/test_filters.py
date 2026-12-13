@@ -47,6 +47,16 @@ class MessageFilterTests(unittest.TestCase):
                 new_message=SimpleNamespace(text="dev@example.com")
             )
         ))
+        self.assertTrue(filters.validate(
+            is_digit=True, min_length=3, max_length=5
+        )(
+            SimpleNamespace(new_message=SimpleNamespace(text="12345"))
+        ))
+        self.assertFalse(filters.validate(
+            is_digit=True, min_length=3, max_length=4
+        )(
+            SimpleNamespace(new_message=SimpleNamespace(text="12345"))
+        ))
 
     def test_custom_sync_and_async_checks(self):
         sync_check = filters.check(lambda update: update.sender_type == "User")
