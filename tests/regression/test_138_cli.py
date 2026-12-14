@@ -15,8 +15,8 @@ class FastRubCliTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         previous = os.getcwd()
         os.chdir(directory.name)
-        self.addCleanup(os.chdir, previous)
         self.addCleanup(directory.cleanup)
+        self.addCleanup(os.chdir, previous)
         return Path(directory.name)
 
     def test_new_command_creates_project_scaffold_and_refuses_overwrite(self):
@@ -27,6 +27,7 @@ class FastRubCliTests(unittest.TestCase):
 
         project = root / "sample_bot"
         self.assertTrue((project / "main.py").is_file())
+        self.assertIn("from fast_rub.types import Message", (project / "main.py").read_text(encoding="utf-8"))
         self.assertTrue((project / "config.py").is_file())
         self.assertTrue((project / "plugins" / "example.py").is_file())
         for folder in ("plugins", "snapshots", "backups", "logs"):
