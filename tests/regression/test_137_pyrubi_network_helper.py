@@ -31,7 +31,7 @@ class PyrubiNetworkHelperTests(unittest.IsolatedAsyncioTestCase):
         Helper._client_lock = self.old_lock
 
     async def test_get_client_is_shared_and_recreated_when_closed(self):
-        client = type("FakeClient", (), {"is_closed": False})()
+        client = type("FakeClient", (), {"is_closed": False, "aclose": AsyncMock()})()
         with patch("fast_rub.pyrubi.network.helper.httpx2.AsyncClient", return_value=client) as factory:
             first, second = await __import__("asyncio").gather(
                 Helper._get_client(), Helper._get_client()
@@ -40,7 +40,7 @@ class PyrubiNetworkHelperTests(unittest.IsolatedAsyncioTestCase):
         factory.assert_called_once()
 
         client.is_closed = True
-        replacement = type("FakeClient", (), {"is_closed": False})()
+        replacement = type("FakeClient", (), {"is_closed": False, "aclose": AsyncMock()})()
         with patch("fast_rub.pyrubi.network.helper.httpx2.AsyncClient", return_value=replacement):
             self.assertIs(await Helper._get_client(), replacement)
 

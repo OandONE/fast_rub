@@ -22,7 +22,7 @@ class PyrubiSessionTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertTrue(sessions.check_session_exists())
             self.assertEqual(sessions.load_session_data(), expected)
-            self.assertIs(sessions.cheackSessionExists, sessions.check_session_exists)
+            self.assertTrue(sessions.cheackSessionExists())
 
     async def test_create_session_retries_phone_passkey_and_code_then_persists(self):
         with tempfile.TemporaryDirectory() as directory:
