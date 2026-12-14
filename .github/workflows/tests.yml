@@ -3,7 +3,7 @@ name: Tests
 # Avoid keeping obsolete matrix runs queued when a newer commit is pushed
 # to the same branch. Push and pull_request events share the same group.
 concurrency:
-  group: tests-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
