@@ -98,7 +98,7 @@ git push origin fix/antispam-bug
 برای اجرای کامل تست‌ها:
 
 ```bash
-python -m pip install -e ".[pyrubi]"
+python -m pip install -e ".[full]"
 python -m unittest discover -s tests -v
 ```
 
