@@ -91,7 +91,7 @@ class TextParserTests(unittest.TestCase):
         self.assertEqual(html_meta[0]["length"], 1)
 
     def test_internal_match_helpers_cover_overlap_and_priority(self):
-        patterns = {"Bold": [r"\\*\\*([^*]+)\\*\\*"], "CodeInline": [r"`([^`]+)`"]}
+        patterns = {"Bold": [r"\*\*([^*]+)\*\*"], "CodeInline": [r"`([^`]+)`"]}
         matches = _collect_matches("**bold** and `code`", patterns, {"Bold": 1, "CodeInline": 2})
         self.assertEqual(len(matches), 2)
         self.assertEqual(matches[0]["content"], "bold")
