@@ -43,6 +43,7 @@ class TextParserTests(unittest.TestCase):
         )
         self.assertIn("print(1)", result)
         self.assertIn("first\nsecond", result)
+        self.assertEqual(result, "before\nprint(1)\nfirst\nsecond\nafter")
         self.assertEqual([item["type"] for item in metadata], ["Pre", "Quote"])
         self.assertEqual(metadata[0]["length"], len("print(1)"))
         self.assertEqual(metadata[1]["length"], len("first\nsecond"))

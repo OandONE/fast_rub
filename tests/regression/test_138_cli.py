@@ -55,7 +55,7 @@ class FastRubCliTests(unittest.TestCase):
         with patch.object(cli.subprocess, "run") as run:
             cli.cmd_run(SimpleNamespace(poll_interval=0.25, reload=True))
         command, kwargs = run.call_args
-        self.assertEqual(command[-1], "--reload")
+        self.assertEqual(command[0], [cli.sys.executable, "main.py", "--reload"])
         self.assertEqual(kwargs["env"]["FASTRUB_POLL_INTERVAL"], "0.25")
 
     def test_run_command_swallows_keyboard_interrupt(self):

@@ -111,7 +111,7 @@ class NetworkTransferTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, {"file_id": "file-1"})
         self.assertIn(b'filename="example.bin"', client.uploaded_body)
         self.assertIn(b"payload", client.uploaded_body)
-        self.assertIn(b"multipart/form-data", client.calls[0][2]["headers"]["Content-Type"])
+        self.assertIn("multipart/form-data", client.calls[0][2]["headers"]["Content-Type"])
 
     async def test_upload_rejects_error_status_and_invalid_json_shape(self):
         client = TransferHTTPClient(FakeResponse(status_code=400, text="bad request"))
