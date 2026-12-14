@@ -51,10 +51,9 @@ class BaseModels:
         self,
         key
     ):
-        result = self.get(key)
-        if not result:
+        if key not in self.raw_data:
             raise KeyError(f"The {key} has not in datas .")
-        return result
+        return self.raw_data[key]
 
     def __str__(self) -> str:
         return json.dumps(
@@ -247,8 +246,8 @@ class NewMessage(BaseModels):
         """sender id message / سندر آیدی کاربر ارسال کننده"""
         return self.raw_data['sender_id']
     @property
-    def is_edited(self):
-        return self.raw_data['is_edited']
+    def is_edited(self) -> bool:
+        return self.raw_data.get("is_edited", False)
     @property
     def reply_to_message_id(self) -> str | None:
         """message id replyed / آیدی پیام ریپلای شده"""

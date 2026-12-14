@@ -622,7 +622,7 @@ class validate(Filter):
         if len(text) < self.min_length:
             return False
         
-        if self.max_length != float('inf') and len(text) > self.max_length:
+        if self.max_length >= 0 and len(text) > self.max_length:
             return False
         
         return True

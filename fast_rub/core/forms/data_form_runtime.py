@@ -374,7 +374,11 @@ class DataFormRunTime(DataForm):
         pending = self._pending_update
         if pending is None or pending.done():
             return
+        # Bot API Update exposes message text through new_message.text;
+        # userbot Message objects expose it directly as text.
         text = getattr(update, "text", None)
+        if text is None:
+            text = getattr(getattr(update, "new_message", None), "text", None)
         if text is None or text == "None":
             return
         message_type = getattr(update, "message_type", None)
@@ -421,12 +425,19 @@ class DataFormRunTime(DataForm):
                 self._retry_counts[name] = 0
                 return None, False
 
-            if not hasattr(update_or_command, "text"):
+            incoming_update = update_or_command
+            raw_text = getattr(incoming_update, "text", None)
+            if raw_text is None:
+                raw_text = getattr(
+                    getattr(incoming_update, "new_message", None),
+                    "text",
+                    None,
+                )
+            if raw_text is None:
                 raw_text = str(update_or_command)
                 incoming_update = None
             else:
-                incoming_update = update_or_command
-                raw_text = incoming_update.text or ""
+                raw_text = raw_text or ""
 
             if raw_text == "/cancel":
                 await self.cancel()

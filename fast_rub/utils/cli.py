@@ -12,7 +12,7 @@ Fast Rub Bot - {bot_name}
 import os
 import asyncio
 from fast_rub import Client
-from fast_rub.type import Message
+from fast_rub.types import Message
 
 bot = Client("{bot_name}", token="YOUR_TOKEN")
 

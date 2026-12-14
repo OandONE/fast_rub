@@ -57,7 +57,7 @@ class StatsTracker:
                 "chat_stats": {
                     "chat_id": "TEXT",
                     "title": "TEXT",
-                    "chat_type": "TEXT DEFAULT 'unknown'",
+                    "chat_type": "TEXT",
                     "count": "INTEGER DEFAULT 0",
                     "today_count": "INTEGER DEFAULT 0",
                     "last_date": "TEXT",

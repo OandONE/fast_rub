@@ -301,6 +301,29 @@ def _pick_matches_allowing_nested(
     return chosen
 
 
+def _exclude_nested_preformatted_matches(
+    matches: list[dict[str, Any]],
+    pre_styles: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    """Ignore formatting candidates contained inside preformatted blocks."""
+    pre_ranges = [
+        (match["start"], match["end"])
+        for match in matches
+        if match["style"] in pre_styles
+    ]
+    if not pre_ranges:
+        return matches
+
+    return [
+        match for match in matches
+        if match["style"] in pre_styles
+        or not any(
+            start <= match["start"] and match["end"] <= end
+            for start, end in pre_ranges
+        )
+    ]
+
+
 class TextParser:
     @staticmethod
     def markdown(text: str) -> tuple[list[dict[str, Any]], str]:
@@ -328,7 +351,7 @@ class TextParser:
             "Strike": [r"~~([^~]+?)~~"],
             "Underline": [r"__([^_]+?)__"],
             "Italic": [r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"(?<!_)_([^_\n]+?)_(?!_)"],
-            "Quote": [r"((?:^> [^\n]*(?:\n|$))+)"]
+            "Quote": [r"((?:^> [^\n]*(?:\n(?=> ))?)+)"]
         }
 
         priority = {
@@ -338,6 +361,7 @@ class TextParser:
         }
 
         all_matches = _collect_matches(text, patterns, priority)
+        all_matches = _exclude_nested_preformatted_matches(all_matches, ("Pre",))
 
         chosen = _pick_matches_allowing_nested(all_matches)
 
@@ -424,6 +448,7 @@ class TextParser:
         }
 
         all_matches = _collect_matches(text, patterns, priority)
+        all_matches = _exclude_nested_preformatted_matches(all_matches, ("PreHTML",))
         chosen = _pick_matches_allowing_nested(all_matches)
 
         if not chosen:

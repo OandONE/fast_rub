@@ -1,5 +1,11 @@
 name: Tests
 
+# Avoid keeping obsolete matrix runs queued when a newer commit is pushed
+# to the same branch. Push and pull_request events share the same group.
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -27,7 +33,23 @@ jobs:
       - name: Install package and dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e '.[pyrubi]'
+          python -m pip install -e '.[full]'
 
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+      - name: Check regression test suite size
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          test_files = sorted(Path("tests/regression").glob("test_*.py"))
+          print(f"Found {len(test_files)} regression test modules.")
+          if len(test_files) < 100:
+              raise SystemExit("At least 100 regression test modules are required.")
+          PY
+
+      - name: Install coverage tool
+        run: python -m pip install coverage
+
+      - name: Run unit tests and measure coverage
+        run: |
+          python -m coverage run --branch --source=fast_rub -m unittest discover -s tests -v
+          python -m coverage report --show-missing

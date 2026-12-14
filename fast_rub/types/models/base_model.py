@@ -34,10 +34,9 @@ class _BaseModels:
         self,
         key
     ):
-        result = self.get(key)
-        if not result:
+        if key not in self.data:
             raise KeyError(f"The {key} has not in datas .")
-        return result
+        return self.data[key]
 
     def __str__(self) -> str:
         return json.dumps(

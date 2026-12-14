@@ -44,7 +44,6 @@ class HotReload:
 
         watch_paths = self._resolve_watch_paths(script)
         env = os.environ.copy()
-        env["FASTRUB_RELOAD_CHILD"] = "1"
         self._stop_event = asyncio.Event()
 
         self.logger.info(
@@ -105,10 +104,12 @@ class HotReload:
         return tuple(str(path) for path in paths)
 
     async def _spawn(self, script_path: str, env: dict[str, str]) -> None:
+        child_env = env.copy()
+        child_env["FASTRUB_RELOAD_CHILD"] = "1"
         self._process = await asyncio.create_subprocess_exec(
             sys.executable,
             script_path,
-            env=env,
+            env=child_env,
         )
         self.logger.info("ربات با PID %s شروع شد", self._process.pid)
 
