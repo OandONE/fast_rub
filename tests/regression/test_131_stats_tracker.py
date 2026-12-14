@@ -117,7 +117,6 @@ class StatsTrackerTests(unittest.IsolatedAsyncioTestCase):
                 raise RuntimeError("offline")
 
         self.stats.attach_client(BrokenClient())
-        await self.stats._enriching.add(chat_id) if False else None
         self.stats._enriching.add(chat_id)
         await self.stats._enrich(chat_id)
         self.assertNotIn(chat_id, self.stats._enriching)

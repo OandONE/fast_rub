@@ -94,9 +94,8 @@ class NetworkRequestTests(unittest.IsolatedAsyncioTestCase):
             network._resolve_retries(0)
 
     async def test_build_client_kwargs_and_lifecycle(self):
-        network, _ = self.make_network()
-        network.proxy = "http://proxy.test:8080"
-        network.ssl_verify = False
+        network = Network(make_core(), proxy="http://proxy.test:8080", ssl_verify=False)
+        network.user_agent = "FastRub-Test"
         kwargs = network._build_client_kwargs()
         self.assertEqual(kwargs["proxy"], "http://proxy.test:8080")
         self.assertFalse(kwargs["verify"])

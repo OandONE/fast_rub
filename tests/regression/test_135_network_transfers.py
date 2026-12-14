@@ -1,12 +1,29 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx2
 
 from fast_rub.network.network import Network
 from fast_rub.exceptions.api import ServerRubikaError
-from tests.regression.test_134_network_requests import FakeHTTPClient, FakeResponse, make_core
+
+
+class FakeResponse:
+    def __init__(self, status_code=200, payload=None, headers=None, text=""):
+        self.status_code = status_code
+        self.payload = {"status": "OK", "data": {}} if payload is None else payload
+        self.headers = headers or {}
+        self.text = text
+        self.is_success = 200 <= status_code < 300
+
+    def json(self):
+        return self.payload
+
+    def raise_for_status(self):
+        if not self.is_success:
+            request = httpx2.Request("GET", "https://example.test")
+            httpx2.Response(self.status_code, request=request).raise_for_status()
 
 
 class FakeStreamResponse(FakeResponse):
@@ -30,11 +47,12 @@ class FakeStreamContext:
         return False
 
 
-class TransferHTTPClient(FakeHTTPClient):
+class TransferHTTPClient:
     def __init__(self, response=None):
-        super().__init__()
         self.transfer_response = response
+        self.is_closed = False
         self.uploaded_body = b""
+        self.calls = []
 
     def stream(self, method, url):
         self.calls.append((method, url, {}))
@@ -46,6 +64,18 @@ class TransferHTTPClient(FakeHTTPClient):
         if content is not None:
             self.uploaded_body = b"".join([chunk async for chunk in content])
         return self.transfer_response
+
+
+def make_core():
+    return SimpleNamespace(
+        max_retries=2,
+        max_retries_download=1,
+        max_retries_upload=1,
+        config=SimpleNamespace(retry_on_timeout=True),
+        default_disable_notification=None,
+        base_urls=[],
+        token="token",
+    )
 
 
 class NetworkTransferTests(unittest.IsolatedAsyncioTestCase):
