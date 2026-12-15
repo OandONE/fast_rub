@@ -2,6 +2,14 @@
 
 ## نسخه ۷.۰.۰ (در حال توسعه)
 
+### پخش و مدیریت Voice Chat در Userbot
+- اضافه‌شدن `VoiceChatManager` برای مدیریت Sessionهای جداگانهٔ گروه و کانال از طریق `client.voice_chats`.
+- اضافه‌شدن `VoiceChatSession` برای اتصال، پخش منبع صوتی، تعویض منبع و آزادسازی منابع.
+- اضافه‌شدن `VoiceChatPlayer` با کنترل‌های مکث، ادامه، توقف و تنظیم حجم صدا.
+- اضافه‌شدن Timeline برای زمان‌بندی عملیات Player و رویدادهای پایان پخش و تغییر وضعیت.
+- اضافه‌شدن Extraهای اختیاری RTC همراه NumPy؛ نصب پیشنهادی: `pip install "fastrub[userbot,userbot-rtc]"`.
+- کنترل Seek و تغییر سرعت پخش در این مرحله ارائه نشده‌اند؛ Queue و Playlist نیز در سطح برنامه باقی می‌مانند.
+
 ### معماری Client (Bot API)
 - تفکیک کلاس بزرگ Client به Mixinهای مسئولیت‌محور در ماژول‌های مستقل داخل `fast_rub.core.client`.
 - حفظ API عمومی و مسیر واردسازی `fast_rub.core.client.Client` بدون تغییر.

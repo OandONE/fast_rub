@@ -3824,5 +3824,127 @@
       }
     ],
     "example": "from fast_rub.pyrubi import Client, filters\n\nbot = Client(\"my_bot\")\n\n# لود همه پلاگین‌ها از پوشه\nbot.load_plugins(\"my_plugins\")\n\n# لود یه پلاگین خاص\nbot.load_plugin(\"plugins/admin.py\")\n\n# محتوای یه پلاگین نمونه (plugins/admin.py)\nasync def setup(client):\n    @client.on_message(filters.text(\"/admin\"))\n    async def admin_panel(msg):\n        await msg.reply(\"🔧 پنل ادمین\")\n\n@bot.on_message()\nasync def handler(msg):\n    await msg.reply(\"سلام!\")\n\nawait bot.run()"
+  },
+  {
+    "id": "PyrubiVoiceChat",
+    "title": "🎧 پخش و مدیریت Voice Chat",
+    "description": "API سطح بالای Userbot برای مدیریت مستقل Voice Chatها و پخش منبع صوتی. هر object_guid یک Session مستقل دارد.",
+    "note": "برای نصب قابلیت‌های Userbot و RTC از pip install \"fastrub[userbot,userbot-rtc]\" استفاده کنید. منبع می‌تواند مسیر فایل محلی یا URL مستقیم باشد. این نسخه کنترل حجم صدا، pause، resume، stop، تعویض منبع و زمان‌بندی عملیات را ارائه می‌کند؛ Seek و تغییر سرعت فعلاً پشتیبانی نمی‌شوند.",
+    "class_signature": "VoiceChatManager / VoiceChatSession / VoiceChatPlayer",
+    "methods": [
+      {
+        "name": "voice_chats",
+        "signature": "bot.voice_chats",
+        "description": "مدیر Sessionهای Voice Chat؛ به‌صورت lazy روی Client ساخته می‌شود.",
+        "params": []
+      },
+      {
+        "name": "for_chat",
+        "signature": "bot.voice_chats.for_chat(object_guid, voice_chat_id=None)",
+        "description": "گرفتن یا ساخت Session مخصوص یک گروه یا کانال. Sessionهای چت‌های متفاوت از هم مستقل‌اند.",
+        "params": [
+          [
+            "object_guid",
+            "str",
+            "GUID گروه یا کانال"
+          ],
+          [
+            "voice_chat_id",
+            "str | None = None",
+            "شناسهٔ Voice Chat؛ در صورت ندادن، از اطلاعات چت تشخیص داده می‌شود یا ایجاد می‌شود"
+          ]
+        ]
+      },
+      {
+        "name": "play",
+        "signature": "await session.play(source, volume=1.0)",
+        "description": "پخش فایل محلی یا URL مستقیم صوتی. اگر Session از قبل متصل باشد، منبع قبلی با منبع جدید جایگزین می‌شود.",
+        "params": [
+          [
+            "source",
+            "str | os.PathLike",
+            "مسیر فایل یا URL مستقیم"
+          ],
+          [
+            "volume",
+            "float = 1.0",
+            "حجم اولیه از 0.0 تا 1.0"
+          ]
+        ],
+        "returns": "VoiceChatPlayer"
+      },
+      {
+        "name": "set_volume",
+        "signature": "await player.set_volume(0.7)",
+        "description": "تنظیم نرم‌افزاری حجم صدای خروجی از 0.0 تا 1.0.",
+        "params": [
+          [
+            "volume",
+            "float",
+            "حجم جدید بین 0.0 و 1.0"
+          ]
+        ]
+      },
+      {
+        "name": "pause / resume / stop",
+        "signature": "await player.pause(); await player.resume(); await player.stop()",
+        "description": "مکث، ادامه یا توقف منبع. stop اتصال Voice Chat را باز نگه می‌دارد.",
+        "params": []
+      },
+      {
+        "name": "timeline",
+        "signature": "player.timeline.at(60).set_volume(0.7)",
+        "description": "زمان‌بندی عملیات Player برحسب ثانیه از زمان ثبت همان عملیات. متدهای set_volume، pause، resume و stop در دسترس‌اند.",
+        "params": [
+          [
+            "seconds",
+            "float",
+            "زمان اجرای عملیات برحسب ثانیه"
+          ]
+        ]
+      },
+      {
+        "name": "on",
+        "signature": "player.on('ended', callback)",
+        "description": "ثبت رویدادهای ended، paused، resumed، stopped و volume_changed.",
+        "params": [
+          [
+            "event",
+            "str",
+            "نام رویداد"
+          ],
+          [
+            "callback",
+            "Callable",
+            "تابع همگام یا ناهمگام دریافت‌کنندهٔ Player"
+          ]
+        ]
+      },
+      {
+        "name": "close",
+        "signature": "await session.close()",
+        "description": "توقف Player، آزادسازی PeerConnection و Taskهای heartbeat و ترک Voice Chat.",
+        "params": [
+          [
+            "leave",
+            "bool = True",
+            "ترک Voice Chat پس از بستن اتصال"
+          ]
+        ]
+      },
+      {
+        "name": "close_all",
+        "signature": "await bot.voice_chats.close_all()",
+        "description": "بستن تمام Sessionهای مدیریت‌شده توسط Client.",
+        "params": [
+          [
+            "leave",
+            "bool = True",
+            "ترک Voice Chatها پس از بستن اتصال"
+          ]
+        ]
+      }
+    ],
+    "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"music_userbot\")\n\nasync def main():\n    await bot.start()\n    session = bot.voice_chats.for_chat(\"g0YOUR_GROUP_GUID\")\n    player = await session.play(\"https://example.com/audio.mp3\")\n\n    player.timeline.at(60).set_volume(0.7)\n    await asyncio.sleep(30)\n    await player.pause()\n    await player.resume()\n    await session.close()\n    await bot.voice_chats.close_all()\n\nasyncio.run(main())"
   }
 ]
