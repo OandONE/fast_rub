@@ -58,6 +58,12 @@ class VoiceChatSession:
             raise ValueError("volume must be between 0.0 and 1.0")
 
         async with self._lock:
+            if self._joined and not self.connected:
+                raise VoiceChatConnectionError(
+                    "The previous Voice Chat connection is no longer active. "
+                    "Call 'await session.close()' before starting playback again."
+                )
+
             try:
                 from aiortc import RTCPeerConnection, RTCSessionDescription
                 from aiortc.contrib.media import MediaPlayer
@@ -81,18 +87,26 @@ class VoiceChatSession:
                     f"The source does not contain an audio stream: {source_value}"
                 )
 
-            track = create_controlled_audio_track(source_track, float(volume))
+            try:
+                track = create_controlled_audio_track(source_track, float(volume))
+            except BaseException:
+                self._stop_media_player(media_player)
+                raise
+
             previous_player = self.player
-            player = VoiceChatPlayer(
-                session=self,
-                source=source_value,
-                media_player=media_player,
-                source_track=source_track,
-                track=track,
-                volume=float(volume),
-            )
+            player = None
 
             try:
+                # Register the source-ended event before WebRTC starts consuming frames.
+                player = VoiceChatPlayer(
+                    session=self,
+                    source=source_value,
+                    media_player=media_player,
+                    source_track=source_track,
+                    track=track,
+                    volume=float(volume),
+                )
+
                 if not self.connected:
                     self._pc = RTCPeerConnection()
                     self._sender = self._pc.addTrack(track)
@@ -107,12 +121,18 @@ class VoiceChatSession:
                         voice_chat_id=self.voice_chat_id,
                         sdp_offer_data=self._pc.localDescription.sdp,
                     )
-                    answer_sdp = joined.get("sdp_answer_data")
+                    answer_sdp = (
+                        joined.get("sdp_answer_data")
+                        if isinstance(joined, dict)
+                        else None
+                    )
                     if not answer_sdp:
                         raise VoiceChatConnectionError(
                             "Rubika did not return sdp_answer_data while joining the voice chat"
                         )
 
+                    # The server accepted the join; make cleanup leave even if SDP setup fails.
+                    self._joined = True
                     await self.client.set_voice_chat_state(
                         object_guid=self.object_guid,
                         voice_chat_id=self.voice_chat_id,
@@ -122,7 +142,6 @@ class VoiceChatSession:
                     await self._pc.setRemoteDescription(
                         RTCSessionDescription(answer_sdp, "answer")
                     )
-                    self._joined = True
                     self._start_heartbeat()
                 else:
                     if self._sender is None:
@@ -142,19 +161,52 @@ class VoiceChatSession:
                 if previous_player is not None:
                     await previous_player.stop()
                 return player
-            except Exception:
+            except BaseException:
                 try:
                     track.stop()
                 except Exception:
                     self._stop_media_player(media_player)
-                if self._pc is not None and self._pc.connectionState != "closed":
-                    await self._pc.close()
+
+                if previous_player is not None:
+                    try:
+                        await previous_player.stop()
+                    except Exception:
+                        logger = getattr(self.client, "logger", None)
+                        if logger is not None:
+                            logger.warning(
+                                "Could not stop the previous Voice Chat player",
+                                exc_info=True,
+                            )
+
+                self.player = None
+                pc = self._pc
                 self._pc = None
                 self._sender = None
+                was_joined = self._joined
                 self._joined = False
-                await self._cancel_heartbeat()
-                raise
 
+                try:
+                    await self._cancel_heartbeat()
+                finally:
+                    try:
+                        if pc is not None and pc.connectionState != "closed":
+                            await pc.close()
+                    finally:
+                        if was_joined and self.voice_chat_id:
+                            try:
+                                await self.client.leave_voice_chat(
+                                    object_guid=self.object_guid,
+                                    voice_chat_id=self.voice_chat_id,
+                                )
+                            except Exception:
+                                logger = getattr(self.client, "logger", None)
+                                if logger is not None:
+                                    logger.warning(
+                                        "Could not leave voice chat %s after playback setup failed",
+                                        self.object_guid,
+                                        exc_info=True,
+                                    )
+                raise
     def _get_user_guid(self) -> str:
         session_data = getattr(self.client, "session_data", None) or {}
         user = session_data.get("user") or {}
