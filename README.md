@@ -4,7 +4,7 @@
 
 <h1 align="center">Fast Rub ⚡</h1>
 
-<p align="center"><strong>سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون</strong></p>
+<p align="center"><strong>کتابخانهٔ پایتون برای ساخت ربات‌های روبیکا؛ از دریافت پیام و مدیریت مکالمه تا فرم، دیتابیس و ابزارهای توسعه</strong></p>
 
 <p align="center">
   <a href="https://pypi.org/project/fastrub/"><img src="https://img.shields.io/pypi/v/fastrub?color=blue" alt="PyPI"></a>
@@ -52,33 +52,26 @@
 
 ## ✨ ویژگی‌های کلیدی
 
-- ⚡ **Async-First** - سریع‌ترین فریم‌ورک روبیکا با `httpx`
-- 🧠 **WaitManager** - مدیریت هوشمند Rate Limit (فقط به Client بدهید - بقیه خودکار)
-- 📋 **DataForm** - فرم‌های هوشمند با اعتبارسنجی، کیبورد و callbackهای شرطی همراه با فرم های پویا در DataFormRunTime
-- 💬 **Conversation** - مکالمات چندمرحله‌ای با State Machine داخلی (کلاسیک + مدرن)
-- 🔍 **۲۰۰+ فیلتر** - فیلترهای آماده و ترکیبی (AND/OR/NOT) + Inline Filters
-- 🔄 **Hot Reload** - توسعهٔ سریع بدون توقف ربات
-- ⏰ **Scheduler** - زمان‌بندی کارها (interval + daily at)
-- 📡 **Signals** - سیستم Event-driven برای ارتباط ماژول‌ها
-- 🔌 **Plugins** - سیستم پلاگین با لود خودکار از پوشه و انعطاف پذیری بالا
-- 🗄️ **ORM داخلی** - دیتابیس SQLite با API ساده و SQL پارامتری
-- 📸 **Snapshots** - Version Control برای تنظیمات ربات
-- 🌐 **Webhook Server** - سرور داخلی (FastAPI/Flask)
-- 💻 **CLI** - ابزار خط فرمان (`fastrub new`, `fastrub run --reload`)
-- 🛡️ **AntiSpam** - سیستم ضد اسپم پیشرفته برای بات و یوزربات (حذف/اخطار/سکوت موقت/بن خودکار)
-- 🧪 **Dry Run** - شبیه‌سازی و تست ربات بدون توکن و بدون اینترنت (`dry_run=True`)
-- 🛡️ **پنل ادمین** - پنل وب با احراز هویت داخلی: لاگ لحظه‌ای، تنظیمات زنده، آمار و ابزارها
-- 🚀 **Middleware, Cache, BackGround-Task** هم ابزاری که فکر بکنید
-- 📊 **Dashboard HTML** - پنل وب آماده برای آمار پیام‌ها با رتبه‌بندی، جستجو، خروجی JSON و پشتیبانی FastAPI/Flask
-- 📈 **قدرت انتخاب** انتخاب با شماست هوشمند یا دستی. تنظیم poll_interval, ssl_verify, keeper_messages, ...
-- 📌 **تایپ‌هینت کامل** - تایپ‌هینت قوی و سراسری روی تمام متودها؛ بدون حذف یا مخدوش‌کردن امضای (signature) متودهای کلاس‌هایی مثل `Message` و غیره، همراه با پشتیبانی کامل از Autocomplete در IDE
-- 🪶 **فوق‌العاده سبک** - تست شده روی ۲۵۶MB RAM DDR1 با Alpine Linux
-- 🔒 **امنیت** - SQL پارامتری، sanitize خودکار، middleware امنیتی و همچنین Markdown/HTML Injection Protection
-- ⚙️ **سادگی** - بدون نیاز به یادگیری یا درگیری با قسمت هایی از فریمورک که نیاز به استفاده از آن ندارید
-- 👥 **یوزربات** - پشتیبانی از یوزربات با فورکی از کتابخانه معروف پایروبی
-- 🔄 **Auto Failover** - جابه‌جایی خودکار بین Webhook و Polling هنگام اختلال، با تلاش برای بازیابی و جلوگیری از پردازش تکراری آپدیت‌ها
-- 🔄 **داکیومنت کامل** - داکیومنت کامل و آپدیت شده مناسب انسان و AI
-- 🤸 **انعطاف پذیری** از کنترل دیتا قبل از ارسال درخواست تا مدیریت بخش های داخلی ربات
+- 👥 **Bot API و UserBot** - ساخت ربات با توکن یا کار با اکانت کاربری از طریق Pyrubi
+- 📋 **DataForm و DataFormRunTime** - ساخت فرم‌های مرحله‌ای و پویا با اعتبارسنجی و کیبورد
+- 💬 **Conversation** - مدیریت مکالمه‌های چندمرحله‌ای با State Machine
+- 🧠 **WaitManager** - مدیریت فاصلهٔ درخواست‌ها و کنترل ترافیک API
+- 🗄️ **ORM داخلی** - کار با SQLite از طریق API ساده و کوئری‌های پارامتری
+- 🔍 **۲۰۰+ فیلتر** - فیلترهای آماده و ترکیبی (AND/OR/NOT) برای پیام‌ها و دکمه‌ها
+- 🧪 **Dry Run** - اجرای مسیر واقعی پردازش و تست ربات بدون توکن و اینترنت
+- 🛡️ **AntiSpam** - تشخیص اسپم و اجرای اکشن‌های قابل تنظیم برای بات و یوزربات
+- 🔌 **Plugins** - بارگذاری پلاگین‌ها از پوشه و جداکردن بخش‌های پروژه
+- ⏰ **Scheduler و Signals** - زمان‌بندی کارها و ارتباط رویدادمحور بین بخش‌ها
+- 🚀 **Middleware، Cache و Background Tasks** - ابزارهای تکمیلی برای ساختاردهی برنامه
+- 🔄 **Hot Reload** - راه‌اندازی مجدد خودکار هنگام تغییر فایل‌های پروژه
+- 🌐 **Webhook و Auto Failover** - دریافت آپدیت با وب‌هوک و جابه‌جایی خودکار به Polling هنگام اختلال
+- 🔒 **امنیت و محافظت از متن** - SQL پارامتری، اعتبارسنجی و Markdown/HTML Injection Protection
+- 📸 **Snapshots** - نگه‌داری نسخه‌هایی از تنظیمات ربات
+- 📊 **Dashboard و پنل ادمین** - نمایش آمار، لاگ‌ها و ابزارهای مدیریتی از طریق وب
+- 💻 **CLI** - ساخت و اجرای پروژه از خط فرمان (`fastrub new` و `fastrub run`)
+- 📌 **تایپ‌هینت و Autocomplete** - راهنمایی نوع‌ها در IDE برای کار راحت‌تر با API
+- ⚙️ **تنظیم‌پذیری** - کنترل تنظیمات شبکه، Polling، ذخیره‌سازی، لاگ و سایر بخش‌ها
+- 📚 **مستندات و مثال‌ها** - مستندات آنلاین و فایل‌های راهنما برای آشنایی با API
 
 ---
 
@@ -106,43 +99,63 @@ pip install -i https://package-mirror.liara.ir/repository/pypi/simple fastrub
 
 ## 🚀 شروع سریع
 
-### دریافت پیام‌ها (Polling)
+برای شروع، توکن ربات را از روبیکا بگیرید و در نمونه‌ها جایگزین `YOUR_TOKEN` کنید.
 
-```python
-import asyncio
-from fast_rub import Client, filters
-from fast_rub.types import Update
+### ۱. پاسخ به پیام‌ها
 
-async def main():
-    bot = Client("my_bot")
-
-    @bot.on_message(filters.text("سلام"))
-    async def say_hello(msg: Update):
-        await msg.reply("**سلام** از طرف فست روب ⚡")
-
-    await bot.run()
-
-asyncio.run(main())
-```
-
-### کلیک روی دکمه‌های Inline
+یک نمونهٔ کامل و حداقلی برای دریافت پیام و پاسخ‌دادن:
 
 ```python
 import asyncio
 from fast_rub import Client
+
+bot = Client("my_bot", token="YOUR_TOKEN")
+
+@bot.on_message()
+async def reply_to_message(msg):
+    text = msg.new_message.text
+    if text:
+        await msg.reply(f"پیامت این بود: {text}")
+
+asyncio.run(bot.run())
+```
+
+### ۲. پاسخ به یک دستور مشخص
+
+اگر فقط می‌خواهید به دستور خاصی مثل `/start` واکنش نشان دهید، از فیلتر استفاده کنید:
+
+```python
+from fast_rub import filters
+
+@bot.on_message(filters.text("/start"))
+async def start(msg):
+    await msg.reply("سلام! به ربات خوش اومدی 👋")
+```
+
+این هندلر را می‌توانید کنار نمونهٔ قبلی در همان فایل قرار دهید.
+
+### ۳. دریافت کلیک دکمهٔ شیشه‌ای
+
+برای مدیریت کلیک‌ها، یک هندلر جدا ثبت کنید:
+
+```python
 from fast_rub.types import UpdateButton
 
-async def main():
-    bot = Client("my_bot")
-
-    @bot.on_button()
-    async def button_click(msg: UpdateButton):
-        await msg.send_text(f"دکمهٔ {msg.new_message.aux_data.button_id} فشرده شد")
-
-    await bot.run()
-
-asyncio.run(main())
+@bot.on_button()
+async def button_click(msg: UpdateButton):
+    button_id = msg.new_message.aux_data.button_id
+    await msg.send_text(f"دکمهٔ {button_id} انتخاب شد.")
 ```
+
+### اجرای ربات
+
+در انتهای فایل، اجرای کلاینت را قرار دهید:
+
+```python
+asyncio.run(bot.run())
+```
+
+نمونه‌ها از همان `bot` استفاده می‌کنند؛ بنابراین فقط یک بار کلاینت را بسازید و در پایان برنامه اجرا کنید.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
