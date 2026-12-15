@@ -448,6 +448,19 @@ def create_controlled_audio_track(source_track: Any, volume: float = 1.0) -> Any
             self._resumed = asyncio.Event()
             self._resumed.set()
 
+        @property
+        def position(self) -> float:
+            return float(getattr(self._source, "position", 0.0))
+
+        @property
+        def duration(self) -> float | None:
+            duration = getattr(self._source, "duration", None)
+            return float(duration) if duration is not None else None
+
+        @property
+        def speed(self) -> float:
+            return float(getattr(self._source, "speed", 1.0))
+
         async def recv(self) -> Any:
             await self._resumed.wait()
             if self.readyState != "live":
@@ -636,16 +649,16 @@ class VoiceChatPlayer:
 
     @property
     def position(self) -> float:
-        return float(getattr(self._source_track, "position", 0.0))
+        return float(getattr(self._track, "position", getattr(self._source_track, "position", 0.0)))
 
     @property
     def duration(self) -> float | None:
-        duration = getattr(self._source_track, "duration", None)
+        duration = getattr(self._track, "duration", getattr(self._source_track, "duration", None))
         return float(duration) if duration is not None else None
 
     @property
     def speed(self) -> float:
-        return float(getattr(self._source_track, "speed", 1.0))
+        return float(getattr(self._track, "speed", getattr(self._source_track, "speed", 1.0)))
 
     def on(self, event: str, callback: Callable[..., Any]) -> Callable[..., Any]:
         if event not in self._EVENTS:
