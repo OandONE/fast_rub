@@ -170,7 +170,7 @@ bot = Client(
 
 با مشخص‌کردن یک مقدار، بقیهٔ گزینه‌های همان گروه روی پیش‌فرض می‌مانند. برای مثال `NetworkConfig(proxy="...")` همچنان از timeout پیش‌فرض ۶۰ ثانیه استفاده می‌کند.
 
-کانفیگ‌های موجود: `SessionConfig`، `NetworkConfig`، `LoggingConfig`، `PollingConfig`، `MessageConfig`، `StorageConfig`، `StatsConfig` و `WaitConfig`.
+کانفیگ‌های موجود: `SessionConfig`، `NetworkConfig`، `LoggingConfig`، `PollingConfig`، `MessageConfig`، `StorageConfig`، `StatsConfig` و `WaitConfig`. همچنین ورودی رشته‌ای، ورودی‌های قدیمی سازنده و `Client.from_config()` پشتیبانی می‌شوند.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -232,11 +232,11 @@ async def done(msg, data):
 bot.add_conversation(register)
 ```
 
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+**callbackهای شرطی:** با گزینه‌هایی مانند `repeat_if`، `skip_if` و `cancel_if` می‌توان رفتار فرم را بر اساس پاسخ‌ها کنترل کرد.
 
 ### فرم‌های پویا (DataFormRunTime)
 
-برای ساخت فرم‌هایی که فیلدهایشان هنگام اجرا و بر اساس پاسخ‌های قبلی مشخص می‌شوند، از `DataFormRunTime` استفاده کنید.
+برای ساخت فرم‌هایی که فیلدهایشان هنگام اجرا و بر اساس پاسخ‌های قبلی مشخص می‌شوند، از `DataFormRunTime` استفاده کنید. این قابلیت در Bot API و UserBot در دسترس است.
 
 ```python
 from fast_rub.core.forms import DataFormRunTime, Text, Number, Choice
@@ -260,7 +260,24 @@ async def register(update):
 
 ### استفاده در UserBot (Pyrubi)
 
-همین `Conversation`، `DataForm` و `DataFormRunTime` در یوزربات هم قابل استفاده‌اند؛ پیاده‌سازی جداگانه‌ای برای فرم‌ها لازم نیست. در Pyrubi شناسهٔ مسیر مکالمه از `Message.object_guid` گرفته می‌شود، نه از شناسهٔ نویسنده. چون UserBot کیپد Bot API را ندارد، گزینهٔ `keypad` نادیده گرفته می‌شود و گزینه‌های `Choice` به‌صورت متن نمایش داده می‌شوند؛ کاربر پاسخ را تایپ می‌کند و اعتبارسنجی معمول فیلد همچنان اجرا می‌شود.
+همین `Conversation`، `DataForm` و `DataFormRunTime` در یوزربات هم قابل استفاده‌اند. در Pyrubi مسیر مکالمه با `object_guid` تعیین می‌شود و گزینه‌های `Choice` به‌صورت متنی نمایش داده می‌شوند.
+
+```python
+from fast_rub.pyrubi import Client, Conversation, DataForm, Text
+
+user = Client("my_userbot")
+
+class ProfileForm(DataForm):
+    name: Text = Text("نامت را وارد کن:")
+
+profile = Conversation("profile-form")
+
+@profile.entry_form(ProfileForm, commands=["/profile"])
+async def profile_done(message, data):
+    await message.reply(f"سلام {data['name']}!")
+
+user.add_conversation(profile)
+```
 
 
 ---
@@ -371,7 +388,7 @@ bot.run()
 await msg.reply("سلام **{{ name }}**", context={"name": msg.new_message.text})
 ```
 
-این قابلیت از تغییر ناخواستهٔ قالب پیام توسط متن دریافتی از کاربر جلوگیری می‌کند.
+این قابلیت از تغییر ناخواستهٔ قالب پیام توسط متن دریافتی از کاربر جلوگیری می‌کند و برای استفاده از متغیرهای `context` در متن پیام کاربرد دارد.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -406,6 +423,8 @@ text, entities = bot.render(
     skills=["Python", "C#", "SQL"],
 )
 ```
+
+قالب‌ها از متغیرها، شرط‌ها، حلقه‌ها و فیلترها پشتیبانی می‌کنند.
 
 ---
 
@@ -458,7 +477,7 @@ await asyncio.gather(
 # $ fastrub run --reload
 ```
 
-Hot Reload را می‌توان از طریق تنظیمات یا متغیر محیطی `FASTRUB_RELOAD=1` نیز فعال کرد.
+برای کنترل مسیرها و رفتار Watcher می‌توانید از `HotReloadConfig` استفاده کنید. همچنین فعال‌سازی سراسری با متغیر محیطی `FASTRUB_RELOAD=1` امکان‌پذیر است.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
