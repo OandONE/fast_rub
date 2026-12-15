@@ -61,10 +61,10 @@ userbot = [
     "mutagen>=1.48.1,<2.0.0",
     "filetype>=1.2.0,<2.0.0",
 ]
-pyrubi-rtc = ["aiortc>=1.14.0,<2.0.0"]
-userbot-rtc = ["aiortc>=1.14.0,<2.0.0"]
-rtc = ["aiortc>=1.14.0,<2.0.0"]
-aiortc = ["aiortc>=1.14.0,<2.0.0"]
+pyrubi-rtc = ["aiortc>=1.14.0,<2.0.0", "numpy>=2.0.0,<3.0.0"]
+userbot-rtc = ["aiortc>=1.14.0,<2.0.0", "numpy>=2.0.0,<3.0.0"]
+rtc = ["aiortc>=1.14.0,<2.0.0", "numpy>=2.0.0,<3.0.0"]
+aiortc = ["aiortc>=1.14.0,<2.0.0", "numpy>=2.0.0,<3.0.0"]
 pyrubi-pillow = ["pillow>=12.3.0,<13.0.0"]
 userbot-pillow = ["pillow>=12.3.0,<13.0.0"]
 pillow = ["pillow>=12.3.0,<13.0.0"]
@@ -90,6 +90,7 @@ full = [
     "mutagen>=1.48.1,<2.0.0",
     "filetype>=1.2.0,<2.0.0",
     "aiortc>=1.14.0,<2.0.0",
+    "numpy>=2.0.0,<3.0.0",
     "pillow>=12.3.0,<13.0.0",
     "tqdm>=4.70.1,<5.0.0",
 ]

@@ -5,6 +5,8 @@ from .pyrubi import (
     ClientException, InvalidAuth, NotRegistered, InvalidInput, TooRequests,
     InvalidGuid, InvalidMessageId as PyrubiInvalidMessageId,
     PyrubiTransferError, PyrubiUploadError, PyrubiDownloadError,
+    VoiceChatError, VoiceChatDependencyError, VoiceChatStateError,
+    VoiceChatConnectionError,
 )
 from .database import (
     DataBaseError, DataBaseConnectionError, DataBaseQueryError,
@@ -21,8 +23,10 @@ __all__ = [
     "InvalidID", "PyrubiInvalidMessageId",
     "ClientException", "InvalidAuth", "NotRegistered", "InvalidInput",
     "TooRequests", "InvalidGuid", "PyrubiTransferError", "PyrubiUploadError",
-    "PyrubiDownloadError", "DataBaseError", "DataBaseConnectionError",
-    "DataBaseQueryError", "DataBaseSchemaError", "DataBaseBackupError",
+    "PyrubiDownloadError", "VoiceChatError", "VoiceChatDependencyError",
+    "VoiceChatStateError", "VoiceChatConnectionError",
+    "DataBaseError", "DataBaseConnectionError", "DataBaseQueryError",
+    "DataBaseSchemaError", "DataBaseBackupError",
     "FormRuntimeError", "FormCancelled", "FormTimedOut", "FormClosed",
     "TemplateError", "TemplateSyntaxError", "TemplateNotFound",
     "TemplateExpressionError", "TemplateUndefinedError",

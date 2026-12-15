@@ -2,19 +2,31 @@
 
 ## نسخه ۷.۰.۰ (در حال توسعه)
 
+### پخش و مدیریت Voice Chat در Userbot
+- اضافه‌شدن \`VoiceChatManager\` برای مدیریت Sessionهای مستقل گروه و کانال از طریق \`client.voice_chats\`.
+- اضافه‌شدن \`VoiceChatSession\` و \`VoiceChatPlayer\` برای پخش فایل، URL و استریم‌های سازگار با PyAV/FFmpeg.
+- اضافه‌شدن کنترل‌های pause، resume، stop، تنظیم حجم صدا، seek و تغییر سرعت در بازهٔ ۰٫۵ تا ۲ برابر.
+- اضافه‌شدن ویژگی‌های position، duration و speed و رویدادهای seeked و speed_changed.
+- گسترش Timeline برای زمان‌بندی seek و تغییر سرعت در کنار کنترل‌های قبلی.
+- جایگزینی ورودی MediaPlayer با ترک صوتی PyAV؛ فقط استریم صوتی decode می‌شود و منابع decode با بستن Player آزاد می‌شوند.
+- اضافه‌شدن پشتیبانی پارامترهای format، options و timeout برای تنظیم ورودی‌های FFmpeg/PyAV.
+- اضافه‌شدن Extraهای اختیاری RTC همراه NumPy؛ نصب پیشنهادی: \`pip install "fastrub[userbot,userbot-rtc]"\`.
+- Seek برای منبع‌های قابل جست‌وجو در دسترس است؛ محدودیت‌های HLS و استریم زنده به demuxer و سرور منبع بستگی دارد.
+- Queue و Playlist در سطح برنامه باقی می‌مانند.
+
 ### معماری Client (Bot API)
-- تفکیک کلاس بزرگ Client به Mixinهای مسئولیت‌محور در ماژول‌های مستقل داخل `fast_rub.core.client`.
-- حفظ API عمومی و مسیر واردسازی `fast_rub.core.client.Client` بدون تغییر.
+- تفکیک کلاس بزرگ Client به Mixinهای مسئولیت‌محور در ماژول‌های مستقل داخل \`fast_rub.core.client\`.
+- حفظ API عمومی و مسیر واردسازی \`fast_rub.core.client.Client\` بدون تغییر.
 
 ### کانفیگ‌های Client
 - اضافه‌شدن کانفیگ‌های گروهی مستقل برای Session، Network، Logging، Polling، Message، Storage، Stats و Wait.
 - حفظ ورودی‌های قبلی سازندهٔ Client برای سازگاری؛ کانفیگ هر گروه در صورت ارائه، مرجع مقدارهای همان گروه است.
-- پشتیبانی از دریافت `SessionConfig` به‌عنوان ورودی اول Client و تبدیل خودکار رشتهٔ نام سشن به آن.
-- پشتیبانی از دیکشنری‌های تو‌در‌تو برای کانفیگ‌های جدید در `Client.from_config()`.
+- پشتیبانی از دریافت \`SessionConfig\` به‌عنوان ورودی اول Client و تبدیل خودکار رشتهٔ نام سشن به آن.
+- پشتیبانی از دیکشنری‌های تو‌در‌تو برای کانفیگ‌های جدید در \`Client.from_config()\`.
 
 ### تغییرات ناسازگار
-- انتقال تعریف Exceptionها به بستهٔ مستقل `fast_rub.exceptions`؛ مسیرهای قدیمی import برای سازگاری حفظ شدند.
-- حذف پارامتر `raise_errors` از `DataBase`؛ خطاهای واقعی دیتابیس اکنون به‌صورت پیش‌فرض با Exceptionهای نوع‌دار پرتاب می‌شوند.
+- انتقال تعریف Exceptionها به بستهٔ مستقل \`fast_rub.exceptions\`؛ مسیرهای قدیمی import برای سازگاری حفظ شدند.
+- حذف پارامتر \`raise_errors\` از \`DataBase\`؛ خطاهای واقعی دیتابیس اکنون به‌صورت پیش‌فرض با Exceptionهای نوع‌دار پرتاب می‌شوند.
 - تغییر مکان ورودی متود send_text در کلاس Client. ورودی text به عنوان ورودی دوم شد و ورودی chat_id به عنوان ورودی اول(استاندارد تمام متود ها)
 - تغییر مسیر فایل cli.py از ریشه منبع پروژه به utils/
 - تغییر مسیر فایل version.py از utils/ به ریشه منبع پروژه
@@ -34,11 +46,11 @@
 - تغییر وابستگی websockets در socket.py در نتورک یوزربات به httpx2[ws]
 
 ### بهبودهای مدیریت خطا
-- استفاده از `ValueError` و `TypeError` برای خطاهای مربوط به مقدار و نوع ورودی، در مواردی که با معنای خطا سازگارند.
-- انتقال Exceptionهای Bot API، Pyrubi، ORM، فرم‌ها و Template به ماژول‌های مستقل در بستهٔ `fast_rub.exceptions`.
+- استفاده از \`ValueError\` و \`TypeError\` برای خطاهای مربوط به مقدار و نوع ورودی، در مواردی که با معنای خطا سازگارند.
+- انتقال Exceptionهای Bot API، Pyrubi، ORM، فرم‌ها و Template به ماژول‌های مستقل در بستهٔ \`fast_rub.exceptions\`.
 - مشترک‌سازی منطق بررسی Message ID بدون ادغام سلسله‌مراتب خطاهای Bot API و Pyrubi.
-- اضافه‌شدن `PyrubiUploadError` و `PyrubiDownloadError`؛ خطای اصلی انتقال پس از پایان تلاش‌ها به‌عنوان علت Exception حفظ می‌شود.
-- اصلاح مسیر پرتاب خطاهای پاسخ API در Pyrubi و مدیریت پاسخ‌های خطای ناشناخته با Exception نوع‌دار به‌جای `KeyError`.
+- اضافه‌شدن \`PyrubiUploadError\` و \`PyrubiDownloadError\`؛ خطای اصلی انتقال پس از پایان تلاش‌ها به‌عنوان علت Exception حفظ می‌شود.
+- اصلاح مسیر پرتاب خطاهای پاسخ API در Pyrubi و مدیریت پاسخ‌های خطای ناشناخته با Exception نوع‌دار به‌جای \`KeyError\`.
 
 ### راهنمای مهاجرت
 برای مشاهده تغییرات ناسازگار و نحوه انتقال پروژه از نسخه ۶ به ۷، به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.

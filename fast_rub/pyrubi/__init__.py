@@ -42,6 +42,16 @@ from .utils.antispam import (
     SpamViolation,
     UserBotAntiSpam,
 )
+from .voice_chat import (
+    PlayerState,
+    VoiceChatConnectionError,
+    VoiceChatDependencyError,
+    VoiceChatError,
+    VoiceChatManager,
+    VoiceChatPlayer,
+    VoiceChatSession,
+    VoiceChatStateError,
+)
 
 __all__ = [
     "Client",
@@ -62,6 +72,14 @@ __all__ = [
     "AntiSpamRule",
     "SpamViolation",
     "UserBotAntiSpam",
+    "PlayerState",
+    "VoiceChatConnectionError",
+    "VoiceChatDependencyError",
+    "VoiceChatError",
+    "VoiceChatManager",
+    "VoiceChatPlayer",
+    "VoiceChatSession",
+    "VoiceChatStateError",
 ]
 
 __version__ = "3.6.0-fork"
