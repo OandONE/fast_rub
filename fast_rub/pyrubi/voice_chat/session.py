@@ -5,7 +5,7 @@ import os
 from collections.abc import Mapping
 from typing import Any
 
-from .errors import VoiceChatConnectionError, VoiceChatDependencyError
+from ...exceptions.pyrubi import VoiceChatConnectionError, VoiceChatDependencyError
 from ..utils.utils import Utils
 from .player import (
     PlayerState,
