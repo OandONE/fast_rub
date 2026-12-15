@@ -103,7 +103,7 @@ pip install -i https://package-mirror.liara.ir/repository/pypi/simple fastrub
 
 ### ۱. پاسخ به پیام‌ها
 
-یک نمونهٔ کامل و حداقلی برای دریافت پیام و پاسخ‌دادن:
+یک نمونهٔ ساده برای دریافت پیام و پاسخ‌دادن:
 
 ```python
 import asyncio
@@ -116,8 +116,6 @@ async def reply_to_message(msg):
     text = msg.new_message.text
     if text:
         await msg.reply(f"پیامت این بود: {text}")
-
-asyncio.run(bot.run())
 ```
 
 ### ۲. پاسخ به یک دستور مشخص
@@ -132,7 +130,7 @@ async def start(msg):
     await msg.reply("سلام! به ربات خوش اومدی 👋")
 ```
 
-این هندلر را می‌توانید کنار نمونهٔ قبلی در همان فایل قرار دهید.
+این هندلر را در همان فایل، کنار هندلر قبلی و پیش از اجرای ربات قرار دهید.
 
 ### ۳. دریافت کلیک دکمهٔ شیشه‌ای
 
@@ -149,7 +147,7 @@ async def button_click(msg: UpdateButton):
 
 ### اجرای ربات
 
-در انتهای فایل، اجرای کلاینت را قرار دهید:
+پس از ثبت هندلرهای موردنیاز، در انتهای فایل کلاینت را اجرا کنید:
 
 ```python
 asyncio.run(bot.run())
