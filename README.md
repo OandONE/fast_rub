@@ -4,7 +4,7 @@
 
 <h1 align="center">Fast Rub ⚡</h1>
 
-<p align="center"><strong>کتابخانهٔ پایتون برای ساخت ربات‌های روبیکا؛ از دریافت پیام و مدیریت مکالمه تا فرم، دیتابیس و ابزارهای توسعه</strong></p>
+<p align="center"><strong>سریع‌ترین، راحت ترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون</strong></p>
 
 <p align="center">
   <a href="https://pypi.org/project/fastrub/"><img src="https://img.shields.io/pypi/v/fastrub?color=blue" alt="PyPI"></a>
