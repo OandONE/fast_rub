@@ -1,10 +1,14 @@
 import asyncio
+import sys
+import types
 import unittest
+from unittest.mock import patch
 
 from fast_rub.pyrubi.voice_chat import (
     PlayerState,
     VoiceChatManager,
     VoiceChatPlayer,
+    VoiceChatSession,
     VoiceChatStateError,
 )
 from fast_rub.pyrubi.exceptions import InvalidGuid
@@ -104,6 +108,132 @@ class VoiceChatManagerAsyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(first.closed)
         self.assertNotIn(first_guid, manager.sessions)
         self.assertIs(manager.sessions[second_guid], second)
+
+
+
+class VoiceChatSessionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_failed_sdp_setup_closes_peer_and_leaves_chat(self):
+        class SourceTrack:
+            kind = "audio"
+
+            def __init__(self):
+                self.listeners = {}
+                self.ended = False
+
+            def on(self, event, callback):
+                self.listeners[event] = callback
+
+            def stop(self):
+                if self.ended:
+                    return
+                self.ended = True
+                callback = self.listeners.get("ended")
+                if callback is not None:
+                    callback()
+
+        class FakeMediaPlayer:
+            def __init__(self, source, decode=True):
+                self.audio = SourceTrack()
+                self.video = None
+
+        class FakeMediaStreamTrack:
+            def __init__(self):
+                self.readyState = "live"
+
+            def stop(self):
+                self.readyState = "ended"
+
+        class Sender:
+            def __init__(self, track):
+                self.track = track
+
+            def replaceTrack(self, track):
+                self.track = track
+
+        peer_connections = []
+
+        class FakePeerConnection:
+            def __init__(self):
+                self.connectionState = "new"
+                self.localDescription = None
+                self.closed = False
+                self.senders = []
+                peer_connections.append(self)
+
+            def addTrack(self, track):
+                sender = Sender(track)
+                self.senders.append(sender)
+                return sender
+
+            def getSenders(self):
+                return self.senders
+
+            async def createOffer(self):
+                return types.SimpleNamespace(sdp="offer-sdp")
+
+            async def setLocalDescription(self, description):
+                self.localDescription = description
+
+            async def setRemoteDescription(self, description):
+                raise RuntimeError("invalid remote SDP")
+
+            async def close(self):
+                self.closed = True
+                self.connectionState = "closed"
+
+        class FakeClient:
+            session_data = {"user": {"user_guid": "u0" + "3" * 30}}
+            logger = None
+
+            def __init__(self):
+                self.left_voice_chats = []
+
+            async def get_chat_info(self, object_guid):
+                return {"chat": {"group_voice_chat_id": "voice-chat-1"}}
+
+            async def join_voice_chat(self, **kwargs):
+                return {"sdp_answer_data": "answer-sdp"}
+
+            async def set_voice_chat_state(self, **kwargs):
+                return {}
+
+            async def leave_voice_chat(self, object_guid, voice_chat_id):
+                self.left_voice_chats.append((object_guid, voice_chat_id))
+
+        aiortc = types.ModuleType("aiortc")
+        aiortc.__path__ = []
+        aiortc.MediaStreamTrack = FakeMediaStreamTrack
+        aiortc.RTCPeerConnection = FakePeerConnection
+        aiortc.RTCSessionDescription = lambda sdp, type: types.SimpleNamespace(
+            sdp=sdp, type=type
+        )
+        contrib = types.ModuleType("aiortc.contrib")
+        contrib.__path__ = []
+        media = types.ModuleType("aiortc.contrib.media")
+        media.MediaPlayer = FakeMediaPlayer
+
+        client = FakeClient()
+        session = VoiceChatSession(client, "g0" + "1" * 30)
+
+        with patch.dict(
+            sys.modules,
+            {
+                "aiortc": aiortc,
+                "aiortc.contrib": contrib,
+                "aiortc.contrib.media": media,
+            },
+        ):
+            with self.assertRaisesRegex(RuntimeError, "invalid remote SDP"):
+                await session.play("sample.mp3")
+
+        self.assertEqual(
+            client.left_voice_chats,
+            [("g0" + "1" * 30, "voice-chat-1")],
+        )
+        self.assertIsNone(session._pc)
+        self.assertFalse(session._joined)
+        self.assertTrue(peer_connections[0].closed)
+        await asyncio.sleep(0.01)
 
 
 class VoiceChatPlayerTests(unittest.IsolatedAsyncioTestCase):
