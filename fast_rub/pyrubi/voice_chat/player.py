@@ -197,6 +197,14 @@ class AVAudioSourceTrack(_MediaStreamTrack):
         trimmed.time_base = frame.time_base
         return trimmed
 
+    def _flush_resampler(self, speed: float) -> None:
+        """Queue samples buffered by the current resampler before replacing it."""
+        for frame in self._resampler.resample(None):
+            frame.pts = self._output_samples
+            frame.time_base = Fraction(1, self.OUTPUT_RATE)
+            self._output_samples += frame.samples
+            self._pending.append((frame, speed))
+
     def _flush_pipeline(self) -> None:
         if self._graph is not None:
             try:
@@ -206,11 +214,7 @@ class AVAudioSourceTrack(_MediaStreamTrack):
             self._drain_graph(self._speed)
             self._graph = None
 
-        for frame in self._resampler.resample(None):
-            frame.pts = self._output_samples
-            frame.time_base = Fraction(1, self.OUTPUT_RATE)
-            self._output_samples += frame.samples
-            self._pending.append((frame, self._speed))
+        self._flush_resampler(self._speed)
         self._pipeline_flushed = True
 
     def _next_output_frame(self) -> tuple[Any, float] | None:
@@ -349,11 +353,15 @@ class AVAudioSourceTrack(_MediaStreamTrack):
         if speed == self._speed:
             return
 
-        # Configure the new graph first so a filter error leaves the current
-        # playback speed and graph intact.
+        # Prepare replacement processing objects before mutating the active pipeline.
+        # PyAV's AudioResampler locks onto the format/layout/rate of its first input.
+        # Frames emitted by FFmpeg's atempo filter can use a different format from
+        # the decoder frames sent directly at 1.0x, so reusing the old resampler
+        # across a speed transition raises "Frame does not match AudioResampler setup".
         new_graph = self._new_tempo_graph(speed)
+        new_resampler = self._new_resampler()
 
-        # Drain the previous filter so its buffered audio is played at its old rate.
+        # Drain the old filter and resampler so buffered audio is not lost.
         if self._graph is not None:
             try:
                 self._graph.push(None)
@@ -361,8 +369,11 @@ class AVAudioSourceTrack(_MediaStreamTrack):
                 pass
             self._drain_graph(self._speed)
 
+        self._flush_resampler(self._speed)
+
         self._speed = speed
         self._graph = new_graph
+        self._resampler = new_resampler
 
     def stop(self) -> None:
         if self.readyState != "ended":

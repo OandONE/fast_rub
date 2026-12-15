@@ -395,8 +395,16 @@ class AVAudioSourceTrackTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertAlmostEqual(source.duration, 2.0, delta=0.05)
 
-        await source.set_speed(2.0)
-        self.assertEqual(source.speed, 2.0)
+        # Exercise transitions between decoder frames and atempo-filter frames.
+        # Each transition must replace the format-locked AudioResampler.
+        frame = await source.recv()
+        self.assertEqual(frame.sample_rate, 48_000)
+
+        for speed in (0.5, 2.0, 1.0, 1.5, 1.0):
+            await source.set_speed(speed)
+            self.assertEqual(source.speed, speed)
+            frame = await source.recv()
+            self.assertEqual(frame.sample_rate, 48_000)
 
         await source.seek(0.75)
         frame = await source.recv()
