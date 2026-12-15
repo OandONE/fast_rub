@@ -17,62 +17,33 @@
 
 ## 📑 فهرست مطالب
 
-- [✨ ویژگی‌های کلیدی](#-ویژگی‌های-کلیدی)
 - [📥 نصب](#-نصب)
 - [🚀 شروع سریع](#-شروع-سریع)
-  - [دریافت پیام‌ها (Polling)](#دریافت-پیام‌ها-polling)
-  - [کلیک روی دکمه‌های Inline](#کلیک-روی-دکمه‌های-inline)
-- [⚙️ کانفیگ‌های Client](#️-کانفیگهای-client)
-- [🧠 WaitManager](#-waitmanager)
+- [✨ قابلیت‌های Fast Rub](#-قابلیتهای-fast-rub)
 - [📋 DataForm](#-dataform)
 - [💬 Conversation](#-conversation)
 - [🔍 فیلترها](#-فیلترها)
+- [🗄️ ORM داخلی](#️-orm-داخلی)
+- [🧠 WaitManager](#-waitmanager)
+- [⚙️ کانفیگ‌های Client](#️-کانفیگهای-client)
+- [🧪 شبیه‌سازی ربات (Dry Run)](#-شبیهسازی-ربات-dry-run)
 - [🛡️ AntiSpam یوزربات](#️-antispam-یوزربات)
-- [🛡️ محافظت از متن (Injection Protection)](#️-محافظت-از-متن-injection-protection)
+- [🧩 Template Engine](#-template-engine)
+- [🛡️ محافظت از متن](#️-محافظت-از-متن-injection-protection)
 - [⌨️ ساختن کیبورد](#️-ساختن-کیبورد)
 - [🔄 Hot Reload](#-hot-reload)
 - [⏰ Scheduler](#-scheduler)
 - [📡 Signals](#-signals)
 - [🔌 Plugins](#-plugins)
 - [⚠️ مدیریت خطاها](#️-مدیریت-خطاها)
-- [🗄️ ORM داخلی](#️-orm-داخلی)
 - [📊 داشبورد آمار HTML](#-داشبورد-آمار-html)
-- [🧪 شبیه‌سازی ربات (Dry Run)](#-شبیهسازی-ربات-dry-run)
 - [🛡️ پنل ادمین](#️-پنل-ادمین)
 - [💻 CLI](#-cli)
 - [📁 ساختار پروژه](#-ساختار-پروژه)
-- [⚠️ نکته درباره pyrubi](#️-نکته-درباره-pyrubi)
-- [⚡ کارایی](#-کارایی)
 - [📚 مستندات](#-مستندات)
 - [🗺️ رودمپ](#️-رودمپ-تکمیل-نشده)
 - [❤️ مشارکت](#️-مشارکت)
 - [📄 لایسنس](#-لایسنس)
-
----
-
-## ✨ ویژگی‌های کلیدی
-
-- 👥 **Bot API و UserBot** - ساخت ربات با توکن یا کار با اکانت کاربری از طریق Pyrubi
-- 📋 **DataForm و DataFormRunTime** - ساخت فرم‌های مرحله‌ای و پویا با اعتبارسنجی و کیبورد
-- 💬 **Conversation** - مدیریت مکالمه‌های چندمرحله‌ای با State Machine
-- 🧠 **WaitManager** - مدیریت فاصلهٔ درخواست‌ها و کنترل ترافیک API
-- 🗄️ **ORM داخلی** - کار با SQLite از طریق API ساده و کوئری‌های پارامتری
-- 🔍 **۲۰۰+ فیلتر** - فیلترهای آماده و ترکیبی (AND/OR/NOT) برای پیام‌ها و دکمه‌ها
-- 🧪 **Dry Run** - اجرای مسیر واقعی پردازش و تست ربات بدون توکن و اینترنت
-- 🛡️ **AntiSpam** - تشخیص اسپم و اجرای اکشن‌های قابل تنظیم برای بات و یوزربات
-- 🔌 **Plugins** - بارگذاری پلاگین‌ها از پوشه و جداکردن بخش‌های پروژه
-- ⏰ **Scheduler و Signals** - زمان‌بندی کارها و ارتباط رویدادمحور بین بخش‌ها
-- 🚀 **Middleware، Cache و Background Tasks** - ابزارهای تکمیلی برای ساختاردهی برنامه
-- 🔄 **Hot Reload** - راه‌اندازی مجدد خودکار هنگام تغییر فایل‌های پروژه
-- 🌐 **Webhook و Auto Failover** - دریافت آپدیت با وب‌هوک و جابه‌جایی خودکار به Polling هنگام اختلال
-- 🔒 **امنیت و محافظت از متن** - SQL پارامتری، اعتبارسنجی و Markdown/HTML Injection Protection
-- 📸 **Snapshots** - نگه‌داری نسخه‌هایی از تنظیمات ربات
-- 📊 **Dashboard و پنل ادمین** - نمایش آمار، لاگ‌ها و ابزارهای مدیریتی از طریق وب
-- 💻 **CLI** - ساخت و اجرای پروژه از خط فرمان (`fastrub new` و `fastrub run`)
-- 📌 **تایپ‌هینت و Autocomplete** - راهنمایی نوع‌ها در IDE برای کار راحت‌تر با API
-- ⚙️ **تنظیم‌پذیری** - کنترل تنظیمات شبکه، Polling، ذخیره‌سازی، لاگ و سایر بخش‌ها
-- 📚 **مستندات و مثال‌ها** - مستندات آنلاین و فایل‌های راهنما برای آشنایی با API
-
 ---
 
 ## 📥 نصب
@@ -103,15 +74,15 @@ pip install -i https://package-mirror.liara.ir/repository/pypi/simple fastrub
 
 ### ۱. پاسخ به پیام‌ها
 
-یک نمونهٔ ساده برای دریافت پیام و پاسخ‌دادن:
+این هندلر پیام‌های متنی را پاسخ می‌دهد، به‌جز دستور `/start` که در نمونهٔ بعدی جداگانه مدیریت می‌شود:
 
 ```python
 import asyncio
-from fast_rub import Client
+from fast_rub import Client, filters
 
 bot = Client("my_bot", token="YOUR_TOKEN")
 
-@bot.on_message()
+@bot.on_message(~filters.text("/start"))
 async def reply_to_message(msg):
     text = msg.new_message.text
     if text:
@@ -123,8 +94,6 @@ async def reply_to_message(msg):
 اگر فقط می‌خواهید به دستور خاصی مثل `/start` واکنش نشان دهید، از فیلتر استفاده کنید:
 
 ```python
-from fast_rub import filters
-
 @bot.on_message(filters.text("/start"))
 async def start(msg):
     await msg.reply("سلام! به ربات خوش اومدی 👋")
@@ -159,66 +128,41 @@ asyncio.run(bot.run())
 
 ---
 
-## ⚙️ کانفیگ‌های Client
+## ✨ قابلیت‌های Fast Rub
 
-برای مرتب‌کردن تنظیمات سازندهٔ `Client` می‌توانید از کانفیگ‌های گروهی استفاده کنید. هر کلاس مقدارهای پیش‌فرض دارد؛ بنابراین لازم نیست تمام گزینه‌ها را وارد کنید.
+برای انتخاب سریع، قابلیت‌ها را در دو سطح معرفی کرده‌ایم: ابتدا امکاناتی که در ساخت ربات روزمره بیشتر با آن‌ها سروکار دارید؛ سپس ابزارهای تخصصی‌تر که هنگام بزرگ‌شدن پروژه به کار می‌آیند. توضیحات و بخش‌های تخصصی README در ادامه حفظ شده‌اند.
 
-```python
-from fast_rub import (
-    Client, SessionConfig, NetworkConfig, PollingConfig, MessageConfig,
-)
+### امکانات اصلی
 
-bot = Client(
-    SessionConfig("my_bot", token="YOUR_TOKEN"),
-    network_config=NetworkConfig(
-        proxy="http://127.0.0.1:8080",
-        time_out=30.0,
-    ),
-    polling_config=PollingConfig(poll_interval=1.0),
-    message_config=MessageConfig(main_parse_mode="HTML"),
-)
-```
+- 👥 **Bot API و UserBot** - ساخت ربات با توکن یا کار با اکانت کاربری از طریق Pyrubi
+- 📋 **DataForm و DataFormRunTime** - فرم‌های مرحله‌ای و پویا با اعتبارسنجی، کیبورد و callbackهای شرطی
+- 💬 **Conversation** - مدیریت مکالمه‌های چندمرحله‌ای با State Machine؛ هم روش کلاسیک و هم فرم‌محور
+- 🔍 **۲۰۰+ فیلتر** - فیلترهای آماده و ترکیبی (AND/OR/NOT) برای پیام‌ها و دکمه‌ها
+- 🗄️ **ORM داخلی** - کار با SQLite از طریق API ساده و کوئری‌های پارامتری
+- 🧠 **WaitManager** - مدیریت فاصلهٔ درخواست‌ها و کنترل ترافیک API
+- 🧪 **Dry Run** - اجرای مسیر واقعی پردازش و تست ربات بدون توکن و اینترنت
 
-با مشخص‌کردن یک مقدار، بقیهٔ گزینه‌های همان گروه روی پیش‌فرض می‌مانند. برای مثال `NetworkConfig(proxy="...")` همچنان از timeout پیش‌فرض ۶۰ ثانیه استفاده می‌کند.
+### ابزارهای تخصصی و زیرساختی
 
-کانفیگ‌های موجود: `SessionConfig`، `NetworkConfig`، `LoggingConfig`، `PollingConfig`، `MessageConfig`، `StorageConfig`، `StatsConfig` و `WaitConfig`. همچنین ورودی رشته‌ای، ورودی‌های قدیمی سازنده و `Client.from_config()` پشتیبانی می‌شوند.
+- ⚙️ **Client Configs** - تنظیم جداگانهٔ Session، Network، Polling، Logging، Storage و سایر بخش‌ها
+- 🛡️ **AntiSpam** - تشخیص اسپم و اجرای اکشن‌های قابل تنظیم برای بات و یوزربات
+- 🔒 **Injection Protection** - محافظت از قالب پیام در برابر ورودی‌های کنترل‌نشده
+- 🧩 **Template Engine** - قالب‌سازی پیام با متغیر، شرط، حلقه و فیلتر
+- ⌨️ **Keypad و Inline Keypad** - ساخت کیبورد معمولی و شیشه‌ای
+- 🔄 **Hot Reload** - راه‌اندازی مجدد خودکار هنگام تغییر فایل‌های پروژه
+- ⏰ **Scheduler و Signals** - زمان‌بندی کارها و ارتباط رویدادمحور بین بخش‌ها
+- 🔌 **Plugins** - بارگذاری پلاگین‌ها از پوشه و جداکردن بخش‌های پروژه
+- 🌐 **Webhook و Auto Failover** - دریافت آپدیت با وب‌هوک و جابه‌جایی خودکار به Polling هنگام اختلال
+- 🚀 **Middleware، Cache و Background Tasks** - ابزارهای تکمیلی برای ساختاردهی برنامه
+- 📊 **Dashboard و پنل ادمین** - نمایش آمار، لاگ‌ها و ابزارهای مدیریتی از طریق وب
+- 💻 **CLI** - ساخت و اجرای پروژه از خط فرمان
+- 📸 **Snapshots** - نگه‌داری نسخه‌هایی از تنظیمات ربات
+- ⚠️ **مدیریت خطاها** - Exceptionهای دسته‌بندی‌شده برای بخش‌های مختلف کتابخانه
+- 📌 **تایپ‌هینت و Autocomplete** - راهنمایی نوع‌ها در IDE برای کار راحت‌تر با API
+- 🪶 **اجرای سبک و انعطاف‌پذیر** - تنظیم‌پذیری شبکه، Polling و سایر اجزا متناسب با پروژه
+- 📚 **مستندات و داده‌های ساختاریافته** - مستندات آنلاین و خروجی‌های JSON برای جست‌وجو و ابزارهای توسعه
 
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
----
-
-## 🧠 WaitManager
-
-مدیریت هوشمند ترافیک - قوی‌ترین سیستم مدیریت Rate Limit در بین تمام فریم‌ورک‌های روبیکا. کافی است به Client بدهید - بقیه خودکار انجام می‌شود.
-
-```python
-from fast_rub import Client, WaitManager
-
-bot = Client(
-    "my_bot",
-    wait_manager=WaitManager(
-        low_traffic=60,
-        medium_traffic=100,
-        low_wait=0.0,
-        medium_wait=1.0,
-        high_wait=3.0,
-        time_window=60.0,
-        auto_track=True,  # همه چیز خودکار
-    )
-)
-
-@bot.on_message()
-async def handler(msg: Message):
-    await msg.reply("سلام!")  # WaitManager خودکار تأخیر را مدیریت می‌کند
-
-await bot.run()
-```
-
-**کانال‌های قابل ردیابی:**
-
-کانال‌ها: `sending`، `banning`، `forwarding`، `uploading`، `editing` و `deleting`.
-
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
 ---
 
@@ -348,6 +292,125 @@ from fast_rub import filters
 
 ---
 
+## 🗄️ ORM داخلی
+
+لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای دیدن پیاده‌سازی ORM به [ماژول دیتابیس](https://github.com/OandONE/fast_rub/tree/main/fast_rub/db) و برای تغییرات نسخهٔ ۷ به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
+
+```python
+from fast_rub.db import DataBase
+
+db = DataBase("my_bot.db")
+await db.start({"users": {"chat_id": "TEXT", "name": "TEXT"}})
+
+await db.write("users", {"chat_id": "123", "name": "علی"})
+user = await db.find("users", "*", {"chat_id": "123"})
+```
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
+## 🧠 WaitManager
+
+مدیریت هوشمند ترافیک - قوی‌ترین سیستم مدیریت Rate Limit در بین تمام فریم‌ورک‌های روبیکا. کافی است به Client بدهید - بقیه خودکار انجام می‌شود.
+
+```python
+from fast_rub import Client, WaitManager
+
+bot = Client(
+    "my_bot",
+    wait_manager=WaitManager(
+        low_traffic=60,
+        medium_traffic=100,
+        low_wait=0.0,
+        medium_wait=1.0,
+        high_wait=3.0,
+        time_window=60.0,
+        auto_track=True,  # همه چیز خودکار
+    )
+)
+
+@bot.on_message()
+async def handler(msg: Message):
+    await msg.reply("سلام!")  # WaitManager خودکار تأخیر را مدیریت می‌کند
+
+await bot.run()
+```
+
+**کانال‌های قابل ردیابی:**
+
+کانال‌ها: `sending`، `banning`، `forwarding`، `uploading`، `editing` و `deleting`.
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
+## ⚙️ کانفیگ‌های Client
+
+برای مرتب‌کردن تنظیمات سازندهٔ `Client` می‌توانید از کانفیگ‌های گروهی استفاده کنید. هر کلاس مقدارهای پیش‌فرض دارد؛ بنابراین لازم نیست تمام گزینه‌ها را وارد کنید.
+
+```python
+from fast_rub import (
+    Client, SessionConfig, NetworkConfig, PollingConfig, MessageConfig,
+)
+
+bot = Client(
+    SessionConfig("my_bot", token="YOUR_TOKEN"),
+    network_config=NetworkConfig(
+        proxy="http://127.0.0.1:8080",
+        time_out=30.0,
+    ),
+    polling_config=PollingConfig(poll_interval=1.0),
+    message_config=MessageConfig(main_parse_mode="HTML"),
+)
+```
+
+با مشخص‌کردن یک مقدار، بقیهٔ گزینه‌های همان گروه روی پیش‌فرض می‌مانند. برای مثال `NetworkConfig(proxy="...")` همچنان از timeout پیش‌فرض ۶۰ ثانیه استفاده می‌کند.
+
+کانفیگ‌های موجود: `SessionConfig`، `NetworkConfig`، `LoggingConfig`، `PollingConfig`، `MessageConfig`، `StorageConfig`، `StatsConfig` و `WaitConfig`. همچنین ورودی رشته‌ای، ورودی‌های قدیمی سازنده و `Client.from_config()` پشتیبانی می‌شوند.
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
+## 🧪 شبیه‌سازی ربات (Dry Run)
+
+ربات را **بدون توکن واقعی و بدون اینترنت** اجرا و تست کنید. یک `MockNetwork` جای شبکهٔ واقعی می‌نشیند؛ آپدیت‌ها را شما شبیه‌سازی می‌کنید، همه‌چیز (فیلترها، کانورسیشن، middleware، آمار) از خط لولهٔ واقعی رد می‌شود و ارسال‌های ربات ثبت می‌گردد - عالی برای تست و CI.
+
+```python
+import asyncio
+from fast_rub import Client, filters
+from fast_rub.utils import FakeGenerator
+
+async def main():
+    bot = Client("my_bot", dry_run=True)  # ✅ بدون توکن و بدون اینترنت
+
+    @bot.on_message(filters.text("سلام"))
+    async def hello(msg):
+        await msg.reply("سلام! ⚡")
+
+    await bot.start()
+
+    fake_chat_id = FakeGenerator.chat_id("b")
+
+    # شبیه‌سازی پیام کاربر
+    await bot.mock.receive_text(chat_id=fake_chat_id, text="سلام")
+
+    # بررسی ارسال‌های ربات
+    assert bot.mock.last_sent["data"]["text"] == "سلام! ⚡"
+    print(len(bot.mock.requests), "درخواست شبیه‌سازی شد")
+
+    await bot.close()
+
+asyncio.run(main())
+```
+
+`bot.mock` امکان شبیه‌سازی پیام، کلیک دکمه، ویرایش و حذف پیام، تزریق آپدیت، ثبت درخواست‌ها و پاسخ‌ها و شبیه‌سازی خطاها را فراهم می‌کند.
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
 ## 🛡️ AntiSpam یوزربات
 
 همان موتور ضد اسپم FastRub، این بار برای اکانت کاربری (Pyrubi). یک بار به `Client` بدهید؛ پیام‌ها **قبل از رسیدن به هندلرها** بررسی می‌شوند و در صورت اسپم، اکشن انتخاب‌شده اجرا می‌شود.
@@ -391,20 +454,6 @@ bot.run()
 
 ---
 
-## 🛡️ محافظت از متن (Injection Protection)
-
-با `context` می‌تونی متغیر توی متن بذاری. مارکدوانِ خودت **فعال می‌مونه**، ولی هرچی از `context` میاد **خنثی می‌شه**. یعنی کاربر نمی‌تونه با فرستادن `**bold**` یا لینک، فرمت پیامت رو عوض کنه.
-
-```python
-await msg.reply("سلام **{{ name }}**", context={"name": msg.new_message.text})
-```
-
-این قابلیت از تغییر ناخواستهٔ قالب پیام توسط متن دریافتی از کاربر جلوگیری می‌کند و برای استفاده از متغیرهای `context` در متن پیام کاربرد دارد.
-
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
-
----
-
 ## 🧩 Template Engine
 
 قالب‌سازی پویا برای پیام‌های ربات با پشتیبانی از متغیرها، شرط‌ها، حلقه‌ها و فیلترها.
@@ -436,6 +485,20 @@ text, entities = bot.render(
 ```
 
 قالب‌ها از متغیرها، شرط‌ها، حلقه‌ها و فیلترها پشتیبانی می‌کنند.
+
+---
+
+## 🛡️ محافظت از متن (Injection Protection)
+
+با `context` می‌تونی متغیر توی متن بذاری. مارکدوانِ خودت **فعال می‌مونه**، ولی هرچی از `context` میاد **خنثی می‌شه**. یعنی کاربر نمی‌تونه با فرستادن `**bold**` یا لینک، فرمت پیامت رو عوض کنه.
+
+```python
+await msg.reply("سلام **{{ name }}**", context={"name": msg.new_message.text})
+```
+
+این قابلیت از تغییر ناخواستهٔ قالب پیام توسط متن دریافتی از کاربر جلوگیری می‌کند و برای استفاده از متغیرهای `context` در متن پیام کاربرد دارد.
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
 ---
 
@@ -553,46 +616,6 @@ await bot.load_plugins("plugins")
 
 ---
 
-## ⚠️ مدیریت خطاها
-
-Exceptionها در بستهٔ `fast_rub.exceptions` به تفکیک بخش‌های کتابخانه قرار دارند. می‌توانید خطاهای مشخص را مستقیماً import کنید یا از کلاس پایهٔ همان بخش برای مدیریت گروهی آن‌ها استفاده کنید.
-
-```python
-from fast_rub.exceptions import DataBaseQueryError
-from fast_rub.db import DataBase
-
-db = DataBase("my_bot.db")
-
-try:
-    await db.find("users", "name", {"chat_id": "123"})
-except DataBaseQueryError as error:
-    print(f"خطای دیتابیس: {error}")
-```
-
-برای جزئیات تغییرات نسخهٔ ۷، [راهنمای مهاجرت](MIGRATION.md) را ببینید.
-
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
-
----
-
-## 🗄️ ORM داخلی
-
-لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای دیدن پیاده‌سازی ORM به [ماژول دیتابیس](https://github.com/OandONE/fast_rub/tree/main/fast_rub/db) و برای تغییرات نسخهٔ ۷ به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
-
-```python
-from fast_rub.db import DataBase
-
-db = DataBase("my_bot.db")
-await db.start({"users": {"chat_id": "TEXT", "name": "TEXT"}})
-
-await db.write("users", {"chat_id": "123", "name": "علی"})
-user = await db.find("users", "*", {"chat_id": "123"})
-```
-
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
-
----
-
 ## 📊 داشبورد آمار HTML
 
 پنل وب آماده با نمایش لحظه‌ای آمار پیام‌ها - تعداد پیام‌های هر گروه/کانال/کاربر، رتبه‌بندی، جستجو و ریست. خروجی HTML زیبا + API JSON.
@@ -630,44 +653,6 @@ asyncio.run(main())
 سپس در مرورگر: **`http://127.0.0.1:8080/dashboard`**
 
 داشبورد شامل آمار لحظه‌ای، رتبه‌بندی، جستجو، ریست و خروجی JSON است و از FastAPI و Flask پشتیبانی می‌کند.
-
-[⬆ بازگشت به فهرست](#-فهرست-مطالب)
-
----
-
-## 🧪 شبیه‌سازی ربات (Dry Run)
-
-ربات را **بدون توکن واقعی و بدون اینترنت** اجرا و تست کنید. یک `MockNetwork` جای شبکهٔ واقعی می‌نشیند؛ آپدیت‌ها را شما شبیه‌سازی می‌کنید، همه‌چیز (فیلترها، کانورسیشن، middleware، آمار) از خط لولهٔ واقعی رد می‌شود و ارسال‌های ربات ثبت می‌گردد - عالی برای تست و CI.
-
-```python
-import asyncio
-from fast_rub import Client, filters
-from fast_rub.utils import FakeGenerator
-
-async def main():
-    bot = Client("my_bot", dry_run=True)  # ✅ بدون توکن و بدون اینترنت
-
-    @bot.on_message(filters.text("سلام"))
-    async def hello(msg):
-        await msg.reply("سلام! ⚡")
-
-    await bot.start()
-
-    fake_chat_id = FakeGenerator.chat_id("b")
-
-    # شبیه‌سازی پیام کاربر
-    await bot.mock.receive_text(chat_id=fake_chat_id, text="سلام")
-
-    # بررسی ارسال‌های ربات
-    assert bot.mock.last_sent["data"]["text"] == "سلام! ⚡"
-    print(len(bot.mock.requests), "درخواست شبیه‌سازی شد")
-
-    await bot.close()
-
-asyncio.run(main())
-```
-
-`bot.mock` امکان شبیه‌سازی پیام، کلیک دکمه، ویرایش و حذف پیام، تزریق آپدیت، ثبت درخواست‌ها و پاسخ‌ها و شبیه‌سازی خطاها را فراهم می‌کند.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -717,6 +702,28 @@ fastrub run --reload    # اجرا با Hot Reload
 fastrub version         # نسخه
 fastrub docs            # مستندات
 ```
+
+[⬆ بازگشت به فهرست](#-فهرست-مطالب)
+
+---
+
+## ⚠️ مدیریت خطاها
+
+Exceptionها در بستهٔ `fast_rub.exceptions` به تفکیک بخش‌های کتابخانه قرار دارند. می‌توانید خطاهای مشخص را مستقیماً import کنید یا از کلاس پایهٔ همان بخش برای مدیریت گروهی آن‌ها استفاده کنید.
+
+```python
+from fast_rub.exceptions import DataBaseQueryError
+from fast_rub.db import DataBase
+
+db = DataBase("my_bot.db")
+
+try:
+    await db.find("users", "name", {"chat_id": "123"})
+except DataBaseQueryError as error:
+    print(f"خطای دیتابیس: {error}")
+```
+
+برای جزئیات تغییرات نسخهٔ ۷، [راهنمای مهاجرت](MIGRATION.md) را ببینید.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
