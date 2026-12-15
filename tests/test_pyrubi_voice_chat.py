@@ -1,7 +1,11 @@
 import asyncio
+import importlib.util
 import sys
+import tempfile
 import types
 import unittest
+import wave
+from pathlib import Path
 from unittest.mock import patch
 
 from fast_rub.pyrubi.voice_chat import (
@@ -20,9 +24,18 @@ class FakeTrack:
         self.volume = 1.0
         self.paused = False
         self.stopped = False
+        self.position = 0.0
+        self.duration = 100.0
+        self.speed = 1.0
 
     def set_volume(self, volume):
         self.volume = volume
+
+    async def seek(self, position):
+        self.position = position
+
+    async def set_speed(self, speed):
+        self.speed = speed
 
     def pause(self):
         self.paused = True
@@ -33,13 +46,31 @@ class FakeTrack:
     def stop(self):
         self.stopped = True
 
+    async def aclose(self):
+        self.stop()
+
 
 class FakeSourceTrack:
     def __init__(self):
         self.listeners = {}
+        self.position = 0.0
+        self.duration = 100.0
+        self.speed = 1.0
+        self.ended = False
 
     def on(self, event, callback):
         self.listeners[event] = callback
+
+    def stop(self):
+        if self.ended:
+            return
+        self.ended = True
+        callback = self.listeners.get("ended")
+        if callback is not None:
+            callback()
+
+    async def aclose(self):
+        self.stop()
 
 
 class FakeMediaPlayer:
@@ -110,32 +141,8 @@ class VoiceChatManagerAsyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(manager.sessions[second_guid], second)
 
 
-
 class VoiceChatSessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_sdp_setup_closes_peer_and_leaves_chat(self):
-        class SourceTrack:
-            kind = "audio"
-
-            def __init__(self):
-                self.listeners = {}
-                self.ended = False
-
-            def on(self, event, callback):
-                self.listeners[event] = callback
-
-            def stop(self):
-                if self.ended:
-                    return
-                self.ended = True
-                callback = self.listeners.get("ended")
-                if callback is not None:
-                    callback()
-
-        class FakeMediaPlayer:
-            def __init__(self, source, decode=True):
-                self.audio = SourceTrack()
-                self.video = None
-
         class FakeMediaStreamTrack:
             def __init__(self):
                 self.readyState = "live"
@@ -207,21 +214,22 @@ class VoiceChatSessionTests(unittest.IsolatedAsyncioTestCase):
         aiortc.RTCSessionDescription = lambda sdp, type: types.SimpleNamespace(
             sdp=sdp, type=type
         )
-        contrib = types.ModuleType("aiortc.contrib")
-        contrib.__path__ = []
-        media = types.ModuleType("aiortc.contrib.media")
-        media.MediaPlayer = FakeMediaPlayer
+        media_streams = types.ModuleType("aiortc.mediastreams")
+        media_streams.MediaStreamError = type("MediaStreamError", (Exception,), {})
 
         client = FakeClient()
         session = VoiceChatSession(client, "g0" + "1" * 30)
+        source_track = FakeSourceTrack()
 
         with patch.dict(
             sys.modules,
             {
                 "aiortc": aiortc,
-                "aiortc.contrib": contrib,
-                "aiortc.contrib.media": media,
+                "aiortc.mediastreams": media_streams,
             },
+        ), patch(
+            "fast_rub.pyrubi.voice_chat.session.create_audio_source_track",
+            return_value=source_track,
         ):
             with self.assertRaisesRegex(RuntimeError, "invalid remote SDP"):
                 await session.play("sample.mp3")
@@ -278,12 +286,41 @@ class VoiceChatPlayerTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(TypeError):
             await player.set_volume(True)
 
+    async def test_seek_and_speed(self):
+        player, track, _ = self.make_player()
+
+        await player.seek(25.0)
+        await player.set_speed(2.0)
+
+        self.assertEqual(track.position, 25.0)
+        self.assertEqual(track.speed, 2.0)
+        self.assertEqual(player.position, 25.0)
+        self.assertEqual(player.speed, 2.0)
+
+    async def test_seek_and_speed_validation(self):
+        player, _, _ = self.make_player()
+
+        with self.assertRaises(ValueError):
+            await player.seek(-1)
+        with self.assertRaises(ValueError):
+            await player.seek(101)
+        with self.assertRaises(TypeError):
+            await player.seek(True)
+        with self.assertRaises(ValueError):
+            await player.set_speed(2.1)
+        with self.assertRaises(TypeError):
+            await player.set_speed(False)
+
     async def test_invalid_state_operations_raise(self):
         player, _, _ = self.make_player()
         await player.stop()
 
         with self.assertRaises(VoiceChatStateError):
             await player.pause()
+        with self.assertRaises(VoiceChatStateError):
+            await player.seek(1)
+        with self.assertRaises(VoiceChatStateError):
+            await player.set_speed(1.5)
 
     async def test_timeline_schedules_volume_change(self):
         player, track, _ = self.make_player()
@@ -292,6 +329,16 @@ class VoiceChatPlayerTests(unittest.IsolatedAsyncioTestCase):
         await task
         self.assertEqual(track.volume, 0.4)
         self.assertEqual(player.volume, 0.4)
+
+    async def test_timeline_schedules_seek_and_speed(self):
+        player, track, _ = self.make_player()
+
+        seek_task = player.timeline.at(0.01).seek(12.0)
+        speed_task = player.timeline.at(0.01).set_speed(1.5)
+        await asyncio.gather(seek_task, speed_task)
+
+        self.assertEqual(track.position, 12.0)
+        self.assertEqual(track.speed, 1.5)
 
     async def test_timeline_rejects_negative_delay(self):
         player, _, _ = self.make_player()
@@ -315,6 +362,47 @@ class VoiceChatPlayerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(player.state, PlayerState.ENDED)
         self.assertTrue(track.stopped)
+
+
+@unittest.skipUnless(
+    importlib.util.find_spec("av") and importlib.util.find_spec("aiortc"),
+    "PyAV and aiortc are optional RTC dependencies",
+)
+class AVAudioSourceTrackTests(unittest.IsolatedAsyncioTestCase):
+    def create_wave_file(self):
+        temporary = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+        path = Path(temporary.name)
+        temporary.close()
+
+        with wave.open(str(path), "wb") as stream:
+            stream.setnchannels(2)
+            stream.setsampwidth(2)
+            stream.setframerate(48_000)
+            stream.writeframes(b"\x00\x00\x00\x00" * 96_000)
+        self.addCleanup(path.unlink, missing_ok=True)
+        return path
+
+    async def test_audio_source_exposes_duration_seek_and_tempo(self):
+        from fast_rub.pyrubi.voice_chat.player import create_audio_source_track
+
+        path = self.create_wave_file()
+        source = await asyncio.to_thread(
+            create_audio_source_track,
+            str(path),
+            loop=asyncio.get_running_loop(),
+        )
+        self.addAsyncCleanup(source.aclose)
+
+        self.assertAlmostEqual(source.duration, 2.0, delta=0.05)
+
+        await source.set_speed(2.0)
+        self.assertEqual(source.speed, 2.0)
+
+        await source.seek(0.75)
+        frame = await source.recv()
+
+        self.assertGreaterEqual(source.position, 0.75)
+        self.assertEqual(frame.sample_rate, 48_000)
 
 
 if __name__ == "__main__":

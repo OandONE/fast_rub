@@ -2,11 +2,17 @@ from __future__ import annotations
 
 import asyncio
 import os
+from collections.abc import Mapping
 from typing import Any
 
 from .errors import VoiceChatConnectionError, VoiceChatDependencyError
 from ..utils.utils import Utils
-from .player import PlayerState, VoiceChatPlayer, create_controlled_audio_track
+from .player import (
+    PlayerState,
+    VoiceChatPlayer,
+    create_audio_source_track,
+    create_controlled_audio_track,
+)
 
 
 class VoiceChatSession:
@@ -46,6 +52,9 @@ class VoiceChatSession:
         source: str | os.PathLike[str],
         *,
         volume: float = 1.0,
+        format: str | None = None,
+        options: Mapping[str, str] | None = None,
+        timeout: float | tuple[float, float] | None = None,
     ) -> VoiceChatPlayer:
         if not isinstance(source, (str, os.PathLike)):
             raise TypeError("source must be a path or URL")
@@ -56,6 +65,17 @@ class VoiceChatSession:
             raise TypeError("volume must be a number between 0.0 and 1.0")
         if not 0.0 <= volume <= 1.0:
             raise ValueError("volume must be between 0.0 and 1.0")
+        if format is not None and not isinstance(format, str):
+            raise TypeError("format must be a string or None")
+        if options is not None:
+            if not isinstance(options, Mapping):
+                raise TypeError("options must be a mapping of FFmpeg option strings")
+            if any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in options.items()
+            ):
+                raise TypeError("FFmpeg option keys and values must be strings")
+            options = dict(options)
 
         async with self._lock:
             if self._joined and not self.connected:
@@ -66,31 +86,32 @@ class VoiceChatSession:
 
             try:
                 from aiortc import RTCPeerConnection, RTCSessionDescription
-                from aiortc.contrib.media import MediaPlayer
             except ImportError as error:
                 raise VoiceChatDependencyError(
-                    "Voice Chat playback requires aiortc. Install it with "
-                    "`pip install 'fastrub[userbot,userbot-rtc]'`."
+                    "Voice Chat playback requires aiortc. "
+                    "Install it with pip install 'fastrub[userbot,userbot-rtc]'."
                 ) from error
 
+            loop = asyncio.get_running_loop()
             try:
-                media_player = MediaPlayer(source_value, decode=True)
-            except Exception as error:
-                raise VoiceChatConnectionError(
-                    f"Could not open audio source: {source_value}"
-                ) from error
-
-            source_track = media_player.audio
-            if source_track is None:
-                self._stop_media_player(media_player)
-                raise VoiceChatConnectionError(
-                    f"The source does not contain an audio stream: {source_value}"
+                source_track = await asyncio.to_thread(
+                    create_audio_source_track,
+                    source_value,
+                    format=format,
+                    options=options,
+                    timeout=timeout,
+                    loop=loop,
                 )
+            except (VoiceChatConnectionError, VoiceChatDependencyError):
+                raise
 
             try:
                 track = create_controlled_audio_track(source_track, float(volume))
             except BaseException:
-                self._stop_media_player(media_player)
+                source_track.stop()
+                close = getattr(source_track, "aclose", None)
+                if callable(close):
+                    await close()
                 raise
 
             previous_player = self.player
@@ -101,7 +122,7 @@ class VoiceChatSession:
                 player = VoiceChatPlayer(
                     session=self,
                     source=source_value,
-                    media_player=media_player,
+                    media_player=None,
                     source_track=source_track,
                     track=track,
                     volume=float(volume),
@@ -164,8 +185,18 @@ class VoiceChatSession:
             except BaseException:
                 try:
                     track.stop()
-                except Exception:
-                    self._stop_media_player(media_player)
+                finally:
+                    close = getattr(track, "aclose", None)
+                    if callable(close):
+                        try:
+                            await close()
+                        except Exception:
+                            logger = getattr(self.client, "logger", None)
+                            if logger is not None:
+                                logger.warning(
+                                    "Could not close the failed Voice Chat audio source",
+                                    exc_info=True,
+                                )
 
                 if previous_player is not None:
                     try:
@@ -207,6 +238,7 @@ class VoiceChatSession:
                                         exc_info=True,
                                     )
                 raise
+
     def _get_user_guid(self) -> str:
         session_data = getattr(self.client, "session_data", None) or {}
         user = session_data.get("user") or {}
@@ -298,16 +330,6 @@ class VoiceChatSession:
         if task is not None:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
-
-    @staticmethod
-    def _stop_media_player(media_player: Any) -> None:
-        for name in ("audio", "video"):
-            track = getattr(media_player, name, None)
-            if track is not None:
-                try:
-                    track.stop()
-                except Exception:
-                    pass
 
     async def close(self, *, leave: bool = True) -> None:
         async with self._lock:

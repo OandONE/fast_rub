@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from collections.abc import Mapping
 from typing import Any
 
 from .errors import VoiceChatStateError
@@ -56,9 +57,18 @@ class VoiceChatManager:
         *,
         volume: float = 1.0,
         voice_chat_id: str | None = None,
+        format: str | None = None,
+        options: Mapping[str, str] | None = None,
+        timeout: float | tuple[float, float] | None = None,
     ):
         session = self.for_chat(object_guid, voice_chat_id=voice_chat_id)
-        return await session.play(source, volume=volume)
+        return await session.play(
+            source,
+            volume=volume,
+            format=format,
+            options=options,
+            timeout=timeout,
+        )
 
     async def close(self, object_guid: str, *, leave: bool = True) -> None:
         session = self._sessions.get(object_guid)

@@ -14232,7 +14232,7 @@
             "id": "PyrubiVoiceChat",
             "title": "🎧 پخش و مدیریت Voice Chat",
             "description": "API سطح بالای Userbot برای مدیریت مستقل Voice Chatها و پخش منبع صوتی. هر object_guid یک Session مستقل دارد.",
-            "note": "برای نصب قابلیت‌های Userbot و RTC از pip install \"fastrub[userbot,userbot-rtc]\" استفاده کنید. منبع می‌تواند مسیر فایل محلی یا URL مستقیم باشد. این نسخه کنترل حجم صدا، pause، resume، stop، تعویض منبع و زمان‌بندی عملیات را ارائه می‌کند؛ Seek و تغییر سرعت فعلاً پشتیبانی نمی‌شوند.",
+            "note": "برای نصب قابلیت‌های Userbot و RTC از pip install \"fastrub[userbot,userbot-rtc]\" استفاده کنید. منبع می‌تواند فایل محلی، URL مستقیم یا استریم سازگار با PyAV/FFmpeg باشد. کنترل حجم صدا، pause، resume، stop، seek، تغییر سرعت ۰٫۵ تا ۲ برابر و Timeline پشتیبانی می‌شوند. Seek به قابلیت جست‌وجوی منبع وابسته است و برای همهٔ استریم‌های زنده تضمین نمی‌شود.",
             "class_signature": "VoiceChatManager / VoiceChatSession / VoiceChatPlayer",
             "methods": [
                 {
@@ -14260,18 +14260,33 @@
                 },
                 {
                     "name": "play",
-                    "signature": "await session.play(source, volume=1.0)",
-                    "description": "پخش فایل محلی یا URL مستقیم صوتی. اگر Session از قبل متصل باشد، منبع قبلی با منبع جدید جایگزین می‌شود.",
+                    "signature": "await session.play(source, volume=1.0, format=None, options=None, timeout=None)",
+                    "description": "پخش فایل محلی، URL مستقیم یا استریم قابل decode توسط PyAV/FFmpeg. در صورت اتصال Session، منبع فعلی با منبع جدید جایگزین می‌شود.",
                     "params": [
                         [
                             "source",
                             "str | os.PathLike",
-                            "مسیر فایل یا URL مستقیم"
+                            "مسیر فایل یا URL منبع صوتی"
                         ],
                         [
                             "volume",
                             "float = 1.0",
                             "حجم اولیه از 0.0 تا 1.0"
+                        ],
+                        [
+                            "format",
+                            "str | None = None",
+                            "نام demuxer در صورت نیاز؛ پیش‌فرض تشخیص خودکار"
+                        ],
+                        [
+                            "options",
+                            "Mapping[str, str] | None = None",
+                            "گزینه‌های ورودی FFmpeg/PyAV"
+                        ],
+                        [
+                            "timeout",
+                            "float | tuple[float, float] | None = None",
+                            "زمان انتظار بازکردن/خواندن منبع"
                         ]
                     ],
                     "returns": "VoiceChatPlayer"
@@ -14289,6 +14304,36 @@
                     ]
                 },
                 {
+                    "name": "seek",
+                    "signature": "await player.seek(120)",
+                    "description": "رفتن به موقعیت دلخواه منبع برحسب ثانیه؛ فقط برای منابع قابل جست‌وجو.",
+                    "params": [
+                        [
+                            "position",
+                            "float",
+                            "موقعیت مقصد برحسب ثانیه از ابتدای منبع"
+                        ]
+                    ]
+                },
+                {
+                    "name": "set_speed",
+                    "signature": "await player.set_speed(2.0)",
+                    "description": "تنظیم سرعت پخش در بازهٔ 0.5 تا 2.0 با فیلتر atempo در FFmpeg.",
+                    "params": [
+                        [
+                            "speed",
+                            "float",
+                            "سرعت پخش بین 0.5 و 2.0"
+                        ]
+                    ]
+                },
+                {
+                    "name": "playback_properties",
+                    "signature": "player.position / player.duration / player.speed",
+                    "description": "ویژگی‌های فقط‌خواندنی موقعیت فعلی، مدت منبع (برای بعضی استریم‌ها None) و سرعت فعلی پخش.",
+                    "params": []
+                },
+                {
                     "name": "pause / resume / stop",
                     "signature": "await player.pause(); await player.resume(); await player.stop()",
                     "description": "مکث، ادامه یا توقف منبع. stop اتصال Voice Chat را باز نگه می‌دارد.",
@@ -14296,20 +14341,20 @@
                 },
                 {
                     "name": "timeline",
-                    "signature": "player.timeline.at(60).set_volume(0.7)",
-                    "description": "زمان‌بندی عملیات Player برحسب ثانیه از زمان ثبت همان عملیات. متدهای set_volume، pause، resume و stop در دسترس‌اند.",
+                    "signature": "player.timeline.at(60).set_volume(0.7); player.timeline.at(90).set_speed(2.0); player.timeline.at(120).seek(45)",
+                    "description": "زمان‌بندی عملیات Player برحسب ثانیه از زمان ثبت آن‌ها؛ set_volume، set_speed، seek، pause، resume و stop پشتیبانی می‌شوند.",
                     "params": [
                         [
                             "seconds",
                             "float",
-                            "زمان اجرای عملیات برحسب ثانیه"
+                            "زمان اجرای عملیات برحسب ثانیه از لحظه ثبت"
                         ]
                     ]
                 },
                 {
                     "name": "on",
                     "signature": "player.on('ended', callback)",
-                    "description": "ثبت رویدادهای ended، paused، resumed، stopped و volume_changed.",
+                    "description": "ثبت رویدادهای ended، paused، resumed، stopped، volume_changed، seeked و speed_changed.",
                     "params": [
                         [
                             "event",
@@ -14348,7 +14393,7 @@
                     ]
                 }
             ],
-            "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"music_userbot\")\n\nasync def main():\n    await bot.start()\n    session = bot.voice_chats.for_chat(\"g0YOUR_GROUP_GUID\")\n    player = await session.play(\"https://example.com/audio.mp3\")\n\n    player.timeline.at(60).set_volume(0.7)\n    await asyncio.sleep(30)\n    await player.pause()\n    await player.resume()\n    await session.close()\n    await bot.voice_chats.close_all()\n\nasyncio.run(main())"
+            "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"music_userbot\")\n\nasync def main():\n    await bot.start()\n    session = bot.voice_chats.for_chat(\"g0YOUR_GROUP_GUID\")\n    player = await session.play(\"https://example.com/audio.mp3\")\n\n    player.timeline.at(60).set_volume(0.7)\n    player.timeline.at(90).set_speed(2.0)\n    player.timeline.at(120).seek(45)\n\n    await asyncio.sleep(30)\n    await player.pause()\n    await player.resume()\n    await session.close()\n    await bot.voice_chats.close_all()\n\nasyncio.run(main())"
         }
     ],
     "prerequisites": [

@@ -1,110 +1,143 @@
 # پخش و مدیریت Voice Chat در Userbot
 
-فست‌روب علاوه بر متد سطح پایین `play_voice`، یک API مدیریتی برای پخش صدا در Voice Chat دارد. این API برای ساخت موزیک‌بات‌ها و برنامه‌هایی که باید چند تماس صوتی را مستقل مدیریت کنند طراحی شده است.
+Fast Rub برای ساخت موزیک‌بات‌ها یک API مدیریتی روی Userbot ارائه می‌کند. مدیریت اتصال، منبع صدا و کنترل‌های پخش از منطق خود موزیک‌بات جدا هستند.
 
-## نصب وابستگی
+## نصب
 
-```bash
+\`\`\`bash
 pip install "fastrub[userbot,userbot-rtc]"
-```
+\`\`\`
 
-این قابلیت از `aiortc` و PyAV استفاده می‌کند. برای فرمت‌ها و آدرس‌های شبکه‌ای مختلف، پشتیبانی پروتکل و کدک در PyAV/FFmpeg سیستم نیز اهمیت دارد.
+این Extra، وابستگی‌های Userbot و RTC از جمله aiortc، PyAV و NumPy را نصب می‌کند. پشتیبانی از فرمت‌ها و پروتکل‌های شبکه به قابلیت‌های FFmpeg استفاده‌شده در بستهٔ PyAV بستگی دارد.
 
 ## شروع سریع
 
-```python
+\`\`\`python
 import asyncio
 from fast_rub.pyrubi import Client
 
-bot = Client("my_userbot")
+bot = Client("music_userbot")
 
 async def main():
     await bot.start()
 
     session = bot.voice_chats.for_chat("g0YOUR_GROUP_GUID")
-    player = await session.play(
-        "https://example.com/audio.mp3",
-        volume=0.8,
-    )
+    player = await session.play("https://example.com/audio.mp3", volume=0.8)
 
-    # بعد از یک دقیقه، صدا روی ۷۰ درصد قرار می‌گیرد.
     player.timeline.at(60).set_volume(0.7)
+    player.timeline.at(90).set_speed(2.0)
+    player.timeline.at(120).seek(45)
 
     await asyncio.sleep(30)
     await player.pause()
     await asyncio.sleep(5)
     await player.resume()
 
-    # توقف فایل، بدون ترک Voice Chat
     await player.stop()
-
-    # ترک Voice Chat و آزادسازی منابع
     await session.close()
-
     await bot.voice_chats.close_all()
 
 asyncio.run(main())
-```
+\`\`\`
 
-## مدیریت چند چت
+## مدیریت Sessionها
 
-هر GUID یک Session مستقل دارد. بنابراین پخش در یک گروه، Player گروه دیگر را متوقف نمی‌کند.
+هر GUID گروه یا کانال یک Session مستقل دارد. پخش در یک گروه، Player گروه دیگر را متوقف نمی‌کند.
 
-```python
+\`\`\`python
 first = bot.voice_chats.for_chat("g0GROUP_GUID")
 second = bot.voice_chats.for_chat("c0CHANNEL_GUID")
 
 first_player = await first.play("first.mp3")
 second_player = await second.play("second.mp3")
-```
+\`\`\`
 
-برای بستن همهٔ Sessionهای ساخته‌شده:
+برای بستن یک Session:
 
-```python
+\`\`\`python
+await session.close()
+\`\`\`
+
+برای بستن همهٔ Sessionهای مدیریت‌شده:
+
+\`\`\`python
 await bot.voice_chats.close_all()
-```
+\`\`\`
 
 ## کنترل Player
 
-متدهای async در دسترس:
+عملیات کنترلی به‌صورت async هستند:
 
-- `await player.pause()` — مکث پخش
-- `await player.resume()` — ادامهٔ پخش
-- `await player.stop()` — توقف منبع صوتی؛ اتصال Voice Chat باقی می‌ماند
-- `await player.set_volume(0.7)` — تنظیم بلندی صدا از `0.0` تا `1.0`
+| متد | کاربرد |
+|---|---|
+| \`await player.pause()\` | مکث پخش |
+| \`await player.resume()\` | ادامهٔ پخش |
+| \`await player.stop()\` | توقف منبع؛ اتصال Voice Chat باقی می‌ماند |
+| \`await player.set_volume(0.7)\` | تنظیم حجم صدا از ۰ تا ۱ |
+| \`await player.seek(120)\` | رفتن به ثانیهٔ ۱۲۰ منبع |
+| \`await player.set_speed(2.0)\` | پخش با سرعت دو برابر |
 
-برای جایگزین‌کردن فایل، دوباره `session.play(...)` را فراخوانی کنید. اگر Session هنوز به Voice Chat متصل باشد، منبع قبلی با منبع جدید جایگزین می‌شود.
+سرعت قابل انتخاب در بازهٔ ۰٫۵ تا ۲ برابر است. فیلتر tempo در FFmpeg سرعت را بدون تغییر عمدی زیر و بمی صدا تغییر می‌دهد.
+
+ویژگی‌های فقط‌خواندنی:
+
+- \`player.position\`: موقعیت فعلی پخش برحسب ثانیه
+- \`player.duration\`: مدت منبع برحسب ثانیه؛ برای منبع زنده ممکن است \`None\` باشد
+- \`player.speed\`: سرعت فعلی پخش
+
+برای جایگزین‌کردن منبع، دوباره \`session.play(...)\` را فراخوانی کنید. در هر Session فقط یک منبع خروجی فعال است.
 
 ## زمان‌بندی عملیات
 
-`player.timeline.at(seconds)` زمان را نسبت به لحظهٔ ثبت همان عملیات حساب می‌کند:
+\`player.timeline.at(seconds)\` زمان را از لحظهٔ ثبت عملیات و بر اساس ساعت واقعی حساب می‌کند:
 
-```python
+\`\`\`python
 player.timeline.at(60).set_volume(0.7)
-player.timeline.at(90).pause()
-player.timeline.at(105).resume()
+player.timeline.at(90).set_speed(1.5)
+player.timeline.at(120).seek(45)
+player.timeline.at(150).pause()
+player.timeline.at(165).resume()
 player.timeline.at(180).stop()
-```
+\`\`\`
 
-با توقف Player، عملیات زمان‌بندی‌شدهٔ باقی‌مانده لغو می‌شوند.
+عملیات زمان‌بندی‌شده با توقف یا پایان Player لغو می‌شوند. مکث Player، ساعت Timeline را متوقف نمی‌کند.
 
 ## رویدادها
 
-```python
+\`\`\`python
 async def when_finished(current_player):
     print("پخش تمام شد")
 
 player.on("ended", when_finished)
-```
+\`\`\`
 
-رویدادهای فعلی: `ended`، `paused`، `resumed`، `stopped` و `volume_changed`.
+رویدادهای موجود: \`ended\`، \`paused\`، \`resumed\`، \`stopped\`، \`volume_changed\`، \`seeked\` و \`speed_changed\`.
 
-## منابع صوتی و محدودیت‌ها
+## منبع‌ها، فرمت‌ها و استریم‌ها
 
-- مسیر فایل محلی و URL مستقیم صوتی قابل استفاده است.
-- پشتیبانی از HLS، M3U8 و فرمت‌های دیگر به قابلیت‌های FFmpeg/PyAV نصب‌شده بستگی دارد.
-- هر Session در هر لحظه یک منبع خروجی دارد؛ اجرای هم‌زمان چند Player در یک Voice Chat در این نسخه هدف‌گذاری نشده است.
-- مدیریت Queue و Playlist عمداً در سطح برنامه باقی می‌ماند تا منطق اختصاصی هر موزیک‌بات به هستهٔ ارتباط صوتی تحمیل نشود.
-- کنترل Seek و تغییر سرعت پخش در این نسخه ارائه نشده‌اند؛ به‌جای API ظاهری، ابتدا باید مسیر پردازش و زمان‌بندی فریم‌ها برای این کنترل‌ها به‌صورت مستقل و قابل‌آزمایش پیاده‌سازی شود.
+ورودی \`source\` می‌تواند مسیر فایل محلی یا URL باشد. PyAV/FFmpeg فرمت و پروتکل ورودی را تشخیص می‌دهد؛ بسته به build نصب‌شده می‌توان از فایل‌های صوتی متداول، URLهای مستقیم، HLS/M3U8 و استریم‌های زنده استفاده کرد.
 
-در پایان برنامه، `await bot.voice_chats.close_all()` را فراخوانی کنید تا Taskهای heartbeat، ترک‌ها و اتصال‌های باقی‌مانده آزاد شوند.
+در صورت نیاز می‌توان گزینه‌های demuxer/FFmpeg را نیز ارسال کرد:
+
+\`\`\`python
+player = await session.play(
+    "https://example.com/live",
+    format="hls",
+    options={"user_agent": "FastRub"},
+    timeout=(10.0, 30.0),
+)
+\`\`\`
+
+- \`format\`: فرمت ورودی؛ در حالت پیش‌فرض تشخیص خودکار انجام می‌شود.
+- \`options\`: دیکشنری گزینه‌های متنی FFmpeg.
+- \`timeout\`: زمان انتظار اتصال/خواندن؛ می‌تواند عدد یا یک زوج \`(open_timeout, read_timeout)\` باشد.
+
+Seek فقط برای منبع‌هایی کار می‌کند که demuxer آن‌ها قابلیت جست‌وجو داشته باشد. استریم زنده یا منبعی که seek را پشتیبانی نکند، هنگام فراخوانی \`player.seek()\` خطای \`VoiceChatStateError\` می‌دهد. پخش و تغییر سرعت برای منبع زنده به پشتیبانی فیلتر \`atempo\` در FFmpeg نصب‌شده وابسته است.
+
+## محدودهٔ این API
+
+- هر Session یک Player خروجی دارد.
+- Queue و Playlist عمداً در سطح برنامه باقی می‌مانند؛ ترتیب آهنگ‌ها و سیاست‌های صف برای هر موزیک‌بات متفاوت است.
+- این API مختص Userbot است و رفتار Bot API را تغییر نمی‌دهد.
+
+در پایان برنامه \`await bot.voice_chats.close_all()\` را اجرا کنید تا Playerها، PeerConnectionها، heartbeatها و منابع PyAV آزاد شوند.
