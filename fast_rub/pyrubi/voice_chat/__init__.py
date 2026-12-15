@@ -1,4 +1,4 @@
-from .errors import (
+from ...exceptions.pyrubi import (
     VoiceChatConnectionError,
     VoiceChatDependencyError,
     VoiceChatError,
