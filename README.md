@@ -170,24 +170,7 @@ bot = Client(
 
 با مشخص‌کردن یک مقدار، بقیهٔ گزینه‌های همان گروه روی پیش‌فرض می‌مانند. برای مثال `NetworkConfig(proxy="...")` همچنان از timeout پیش‌فرض ۶۰ ثانیه استفاده می‌کند.
 
-| کانفیگ | مسئولیت |
-|---|---|
-| `SessionConfig` | نام سشن و توکن |
-| `NetworkConfig` | timeout، پراکسی، URLها، SSL، محدودیت هم‌زمانی و retryها |
-| `LoggingConfig` | لاگ‌ها و نحوهٔ گزارش خطا |
-| `PollingConfig` | فاصلهٔ polling و ذخیرهٔ offset |
-| `MessageConfig` | parse mode و اعلان پیش‌فرض |
-| `StorageConfig` | ظرفیت نگهداری پیام در RAM و دیتابیس |
-| `StatsConfig` | فعال‌سازی آمار و مسیر دیتابیس آن |
-| `WaitConfig` | `WaitManager` و تأخیر پیش‌فرض |
-
-رشتهٔ معمولی نیز به‌عنوان ورودی اول پذیرفته می‌شود و به‌صورت خودکار `SessionConfig` می‌سازد:
-
-```python
-bot = Client("my_bot", token="YOUR_TOKEN")
-```
-
-ورودی‌های قدیمی سازنده برای سازگاری حفظ شده‌اند. اگر کانفیگ یک گروه را بدهید، مقدارهای همان کانفیگ بر ورودی‌های قدیمی همان گروه اولویت دارند؛ بهتر است در هر گروه فقط از یکی از این دو روش استفاده کنید. `Client.from_config()` نیز دیکشنری‌های تو‌در‌توی کانفیگ‌ها را می‌پذیرد.
+کانفیگ‌های موجود: `SessionConfig`، `NetworkConfig`، `LoggingConfig`، `PollingConfig`، `MessageConfig`، `StorageConfig`، `StatsConfig` و `WaitConfig`.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -222,14 +205,7 @@ await bot.run()
 
 **کانال‌های قابل ردیابی:**
 
-| کانال | کاربرد |
-|-------|--------|
-| sending | ارسال پیام |
-| banning | اخراج (بن) |
-| forwarding | بازنشر (فوروارد) |
-| uploading | آپلود فایل |
-| editing | ویرایش پیام |
-| deleting | حذف پیام |
+کانال‌ها: `sending`، `banning`، `forwarding`، `uploading`، `editing` و `deleting`.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -256,21 +232,11 @@ async def done(msg, data):
 bot.add_conversation(register)
 ```
 
-**callbackهای شرطی (پیشرفته):**
-
-```python
-class AdvancedForm(DataForm):
-    name: Text = Text("نام؟", min_len=3, repeat_if=lambda v: "admin" in v.lower())  # دوباره بپرس
-    age: Number = Number("سن؟", min=18, max=60)
-    job: Text = Text("شغل؟", skip_if=lambda data: data.get("age", 0) < 18)  # زیر ۱۸ سال نپرس
-    city: Text = Text("شهر؟", cancel_if=lambda v: v == "هیچی")  # فرم را کنسل کن
-```
-
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
 ### فرم‌های پویا (DataFormRunTime)
 
-وقتی ساختار فرم از قبل مشخص نیست و باید براساس پاسخ‌های قبلی، فیلدهای بعدی را در لحظه بسازید، از `DataFormRunTime` استفاده کنید. کلاس‌های `Text`، `Number` و `Choice` و تنظیمات اعتبارسنجی، تبدیل، callback و شرطی آن‌ها همان کلاس‌های `DataForm` هستند.
+برای ساخت فرم‌هایی که فیلدهایشان هنگام اجرا و بر اساس پاسخ‌های قبلی مشخص می‌شوند، از `DataFormRunTime` استفاده کنید.
 
 ```python
 from fast_rub.core.forms import DataFormRunTime, Text, Number, Choice
@@ -292,76 +258,10 @@ async def register(update):
         await update.reply(f"ثبت شد: {form.data}")
 ```
 
-همچنین می‌توانید چرخهٔ عمر را دستی کنترل کنید:
-
-```python
-form = DataFormRunTime(update, allow_back=True)
-await form.start()  # در صورت نیاز ask() هم به‌صورت خودکار start را اجرا می‌کند
-name = await form.ask("name", Text("نام؟"))
-await form.finish()  # پایان موفق و اجرای on_finish
-# یا برای صرفاً آزاد کردن session: await form.close()
-```
-
-`ask()` پاسخ را برمی‌گرداند؛ `Number` مقدار `int` تحویل می‌دهد و `Choice` با `max_select > 1` می‌تواند چند مقدار جداشده با کاما را به‌صورت `list` برگرداند. با `into="user.profile.name"` مقدار در مسیر تو در تو ذخیره می‌شود؛ `form.data` هم دسترسی مستقیم به مسیرهای نقطه‌دار را پشتیبانی می‌کند. خروجی نهایی همچنان یک دیکشنری معمولی تو در تو است.
-
-دستورهای `/cancel`، `/back` و `/skip` مطابق `allow_back` و `allow_skip` مدیریت می‌شوند. در فرم پویا، `/back` پاسخ مرحلهٔ قبلی را دوباره می‌گیرد و `form.data` را به‌روز می‌کند؛ اما چون coroutine پایتون به عقب برنمی‌گردد، متغیر محلی‌ای که از `ask()` قبلی گرفته‌اید دوباره مقداردهی نمی‌شود. برای خواندن مقادیری که ممکن است با Back تغییر کنند، از `form.data` استفاده کنید.
-
 ### استفاده در UserBot (Pyrubi)
 
 همین `Conversation`، `DataForm` و `DataFormRunTime` در یوزربات هم قابل استفاده‌اند؛ پیاده‌سازی جداگانه‌ای برای فرم‌ها لازم نیست. در Pyrubi شناسهٔ مسیر مکالمه از `Message.object_guid` گرفته می‌شود، نه از شناسهٔ نویسنده. چون UserBot کیپد Bot API را ندارد، گزینهٔ `keypad` نادیده گرفته می‌شود و گزینه‌های `Choice` به‌صورت متن نمایش داده می‌شوند؛ کاربر پاسخ را تایپ می‌کند و اعتبارسنجی معمول فیلد همچنان اجرا می‌شود.
 
-```python
-import asyncio
-from fast_rub.pyrubi import (
-    Client, Conversation, DataForm, DataFormRunTime,
-    Text, Number, Choice,
-)
-
-user = Client("my_userbot")
-
-class ProfileForm(DataForm):
-    name: Text = Text("نامت را وارد کن:", min_len=2)
-    age: Number = Number("سنت را وارد کن:", min=1, max=120, keypad=True)
-    color: Choice = Choice("رنگ مورد علاقه؟", ["آبی", "سبز", "قرمز"])
-
-profile = Conversation("profile-form")
-
-@profile.entry_form(ProfileForm, commands=["/profile"])
-async def profile_done(message, data):
-    await message.reply(f"ثبت شد: {data}")
-
-user.add_conversation(profile)
-
-# روش کلاسیک Entry + State هم در UserBot در دسترس است.
-classic = Conversation("classic-example")
-
-@classic.entry(commands=["/classic"])
-async def classic_start(message, data):
-    await message.reply("اسمت چیه؟")
-    return "name"
-
-@classic.state("name")
-async def classic_name(message, data):
-    data["name"] = message.new_message.text
-    await message.reply(f"سلام {data['name']}!")
-    return Conversation.END
-
-user.add_conversation(classic)
-
-# فرم پویا را می‌توان از داخل یک message handler آغاز کرد.
-@user.on_message()
-async def dynamic_form(message):
-    if message.new_message.text != "/dynamic":
-        return
-    async with DataFormRunTime(message, allow_back=True) as form:
-        name = await form.ask("name", Text("نام؟"))
-        color = await form.ask("color", Choice("رنگ؟", ["آبی", "سبز"]))
-    await message.reply(f"{name}، رنگ انتخابی: {color}")
-
-asyncio.run(user.run())
-```
-
-نکته: در UserBot فقط `object_guid` برای مسیریابی مکالمه استفاده می‌شود؛ `author_guid` شناسهٔ نویسنده است و جایگزین شناسهٔ چت نیست. رفتار معمول Bot API و کیپدهای آن تغییری نمی‌کند.
 
 ---
 
@@ -447,38 +347,9 @@ async def handler(msg):
 bot.run()
 ```
 
-**اکشن‌ها:**
+اکشن‌ها: `ignore`، `delete`، `warn`، `mute` و `ban`.
 
-| اکشن | رفتار |
-|------|-------|
-| `ignore` | فقط جلوگیری از رسیدن پیام به هندلرها؛ بدون درخواست شبکه‌ای |
-| `delete` | حذف پیام اسپم (پیش‌فرض) |
-| `warn` | ارسال اخطار (`warn_text`) و سپس حذف پیام |
-| `mute` | حذف + اخراج موقت و آن‌بن خودکار بعد از `mute_seconds` |
-| `ban` | حذف + اخراج دائمی |
-
-> `mute` در یوزربات یعنی اخراج موقت، چون روبیکا متود «میوت عضو» در اختیار اکانت کاربری نمی‌گذارد. نام `kick` هم معادل `mute` است.
-
-**تنظیمات مهم:**
-
-| پارامتر | پیش‌فرض | توضیح |
-|---------|--------|-------|
-| `enabled` | `True` | فعال/غیرفعال کردن کل سیستم (در زمان اجرا: `enable()` / `disable()`) |
-| `action` | `"delete"` | اکشن پیش‌فرض |
-| `actions` | `None` | اکشن اختصاصی هر نوع تخلف، مثل `{SpamViolation.LINK_SPAM: "mute"}` |
-| `mute_seconds` | `None` | مدت اخراج موقت؛ `None` = `mute_duration` همان قانون |
-| `warn_text` | `"🚫 {reason}"` | متن اخطار؛ `{reason}`، `{user}` و `{chat}` |
-| `delete_on_action` | `True` | حذف پیام اسپم قبل از `warn`/`mute`/`ban` |
-| `delete_during_mute` | `True` | حذف پیام‌های بعدی کاربر در حالت سکوت |
-| `ignore_admins` | `True` | معاف کردن ادمین‌ها (لیست ادمین کش می‌شود) |
-| `ignore_bots` | `True` | نادیده گرفتن پیام ربات‌ها |
-| `check_private` | `False` | بررسی پیوی |
-| `check_channels` | `False` | بررسی پست‌های کانال |
-| `check_edited` | `False` | بررسی پیام‌های ویرایش‌شده |
-| `chats` / `ignore_chats` | `None` | لیست سفید/سیاه چت‌ها |
-| `admin_cache_ttl` | `300.0` | مدت کش لیست ادمین هر گروه (ثانیه) |
-
-پارامترهای تشخیص (`flood_max`، `flood_window`، `rate_max`، `rate_window`، `duplicate_window`، `max_message_length`، `link_max`، `link_window`، `mention_max`، `mention_window`، `mute_duration`، `auto_clear_interval`) همان پارامترهای `AntiSpam` پایه هستند.
+تنظیمات تشخیص و رفتار سیستم از طریق گزینه‌های `AntiSpam` قابل کنترل‌اند.
 
 **نکات:**
 
@@ -500,13 +371,7 @@ bot.run()
 await msg.reply("سلام **{{ name }}**", context={"name": msg.new_message.text})
 ```
 
-| کاربر می‌فرسته | خروجی |
-|----------------|-------|
-| `ممد` | سلام **ممد** (پررنگ، چون `**` مال خودته) |
-| `**ممد**` | سلام **\*\*ممد\*\*** (پررنگ `**` مال تو، ستاره‌های کاربر متن میان) |
-| `<b>ممد</b>` | سلام **\<b>ممد\</b>** |
-
-بدون این، یه کاربر می‌تونه با `**bold**` یا `[لینک](url)` ظاهر پیامت رو خراب کنه.
+این قابلیت از تغییر ناخواستهٔ قالب پیام توسط متن دریافتی از کاربر جلوگیری می‌کند.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -541,14 +406,6 @@ text, entities = bot.render(
     skills=["Python", "C#", "SQL"],
 )
 ```
-
-**قابلیت‌ها:**
-- متغیرها و دسترسی به مقادیر تو‌در‌تو
-- شرط‌های `if`، `elif` و `else`
-- حلقه‌های `for` و اطلاعات حلقه مانند `loop.index`
-- فیلترهایی مانند `upper` و `length`
-- پشتیبانی از مقایسه‌ها و عملگر `not`
-- تعیین `parse_mode` و پردازش خروجی متناسب با آن
 
 ---
 
@@ -601,19 +458,7 @@ await asyncio.gather(
 # $ fastrub run --reload
 ```
 
-برای تنظیم مسیرها و رفتار Watcher می‌توانید از `HotReloadConfig` استفاده کنید:
-
-```python
-from fast_rub.types import HotReloadConfig
-
-reload_config = HotReloadConfig(
-    watch_paths=["."],
-    debounce=500,
-)
-await userbot.run(reload=reload_config)
-```
-
-همچنین می‌توان Hot Reload را برای تمام کلاینت‌های برنامه با متغیر محیطی `FASTRUB_RELOAD=1` فعال کرد.
+Hot Reload را می‌توان از طریق تنظیمات یا متغیر محیطی `FASTRUB_RELOAD=1` نیز فعال کرد.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -694,7 +539,7 @@ except DataBaseQueryError as error:
     print(f"خطای دیتابیس: {error}")
 ```
 
-خطاهای ورودی نامعتبر از کلاس‌های استانداردی مثل `ValueError` و `TypeError` استفاده می‌کنند. خطاهای Bot API و Pyrubi مستقل هستند؛ فقط منطق اعتبارسنجی Message ID بین آن‌ها مشترک است و هر کلاینت Exception خودش را پرتاب می‌کند. مسیرهای import قدیمی نیز برای سازگاری حفظ شده‌اند. جزئیات تغییرات نسخهٔ ۷ در [راهنمای مهاجرت](MIGRATION.md) آمده است.
+برای جزئیات تغییرات نسخهٔ ۷، [راهنمای مهاجرت](MIGRATION.md) را ببینید.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -754,27 +599,7 @@ asyncio.run(main())
 
 سپس در مرورگر: **`http://127.0.0.1:8080/dashboard`**
 
-**ویژگی‌های داشبورد:**
-
-| ویژگی | توضیح |
-|-------|-------|
-| 📈 آمار لحظه‌ای | کل پیام‌ها، پیام‌های امروز، چت‌های فعال، زمان فعالیت |
-| 🏆 رتبه‌بندی | مرتب‌سازی بر اساس تعداد کل / امروز / نام |
-| 🔍 جستجو | جستجوی زنده در نام و آیدی چت‌ها |
-| 🗑️ ریست | پاک‌سازی کامل آمار |
-| 🌐 خروجی JSON | `/dashboard/api/stats` و `/dashboard/api/reset` |
-| 🎨 Dark/Light | طراحی مدرن و واکنش‌گرا (responsive) |
-
-**بک‌اندها:**
-
-- `backend="fastapi"` - سریع‌تر، پیشنهادی (`pip install fastrub[fastapi]`)
-- `backend="flask"` - سبک‌تر (`pip install fastrub[flask]`)
-
-**نکات امنیتی:**
-
-- پیش‌فرض روی `127.0.0.1` گوش می‌ده (فقط لوکال)
-- برای باز کردن روی شبکه، `host="0.0.0.0"` بده و **حتماً** از Basic Auth یا ریورس‌پروکسی (Nginx + auth) استفاده کن
-- پورت‌های زیر ۱۰۲۴ نیاز به `sudo` دارن
+داشبورد شامل آمار لحظه‌ای، رتبه‌بندی، جستجو، ریست و خروجی JSON است و از FastAPI و Flask پشتیبانی می‌کند.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -812,27 +637,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**ابزارهای `bot.mock` (MockNetwork):**
-
-| ابزار | کاربرد |
-|-------|--------|
-| `receive_text(chat_id, text, ...)` | شبیه‌سازی پیام متنی (اجرا فوری در خط لوله) |
-| `receive_button(chat_id, button_id, ...)` | شبیه‌سازی کلیک دکمهٔ شیشه‌ای |
-| `receive_edit(chat_id, message_id, new_text)` | شبیه‌سازی ویرایش پیام |
-| `receive_deleted(chat_id, message_id)` | شبیه‌سازی حذف پیام |
-| `receive_raw(update_dict)` | تزریق آپدیت خام Bot API |
-| `enqueue_text / enqueue_button / ...` | افزودن به صف - با `bot.run()` و `get_updates` دریافت می‌شود |
-| `bot.mock.sent` | لیست پیام‌های ارسال‌شدهٔ ربات (`method` + `data`) |
-| `bot.mock.requests` | لیست همهٔ درخواست‌های Bot API |
-| `bot.mock.last_sent` | آخرین ارسال |
-| `bot.mock.responses` | پاسخ دستی برای هر متود - `bot.mock.responses["getMe"] = {...}` |
-| `bot.mock.fail_methods` | متودهایی که باید عمداً خطا بدهند - تست مدیریت خطا |
-| `bot.mock.chats` / `add_chat(...)` | چت‌های شبیه‌سازی‌شده برای `get_chat` |
-| `bot.mock.clear()` | پاک‌سازی ثبت‌ها بین تست‌ها |
-
-> 💡 هندلرها در `receive_*` به‌صورت همزمان (await) اجرا می‌شوند؛ پس بلافاصله بعد از فراخوانی می‌توانید روی `bot.mock.sent` assert بگیرید.
->
-> ⚠️ استفادهٔ سینک از `bot.mock.receive_*` فقط خارج از event loop کار می‌کند (مثل بقیهٔ متودهای کتابخانه).
+`bot.mock` امکان شبیه‌سازی پیام، کلیک دکمه، ویرایش و حذف پیام، تزریق آپدیت، ثبت درخواست‌ها و پاسخ‌ها و شبیه‌سازی خطاها را فراهم می‌کند.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
@@ -867,25 +672,7 @@ asyncio.run(main())
 
 سپس در مرورگر: **`http://127.0.0.1:8081/admin`**
 
-**بخش‌های پنل:**
-
-| بخش | امکانات |
-|-----|---------|
-| 📊 نمای کلی | وضعیت ربات، uptime، هندلرها، مکالمات فعال، پلاگین‌ها |
-| 📜 لاگ‌ها | لاگ لحظه‌ای با فیلتر سطح و اسکرول خودکار (۱۳۰۰ لاگ آخر در حافظه) |
-| ⚙️ تنظیمات | تغییر زندهٔ parse mode، poll_interval، time_out، BotConfig، WaitManager و Cache |
-| 📈 آمار | آمار پیام‌ها با جستجو و مرتب‌سازی (نیازمند `enable_stats=True`) |
-| 💻 سیستم | پایتون، uptime، threadها و تسک‌های asyncio - رم/CPU با `pip install psutil` |
-| 🧰 ابزارها | ارسال پیام، جستجوی اطلاعات چت، پاک‌سازی کش |
-
-**امنیت داخلی:**
-
-- مقایسهٔ رمز با `hmac.compare_digest` (مقاوم به timing attack)
-- نشست با کوکی امضاشدهٔ HMAC-SHA256 (پیش‌فرض ۱۲ ساعت - با `session_hours` قابل تغییر)
-- قفل خودکار IP بعد از ۵ تلاش ناموفق (۶۰ ثانیه)
-- توکن CSRF روی همهٔ درخواست‌های POST
-- توکن ربات هرگز در پنل نمایش داده نمی‌شود
-- پیش‌فرض روی `127.0.0.1` گوش می‌دهد - برای باز کردن روی شبکه حتماً از HTTPS/ریورس‌پروکسی استفاده کنید
+پنل شامل نمای کلی ربات، لاگ‌ها، تنظیمات، آمار، اطلاعات سیستم و ابزارهای مدیریتی است. احراز هویت داخلی و محافظت از نشست‌ها و درخواست‌ها نیز در آن تعبیه شده است.
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
 
