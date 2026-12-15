@@ -9,7 +9,7 @@ from enum import Enum
 from fractions import Fraction
 from typing import Any, Callable, Mapping
 
-from .errors import VoiceChatDependencyError, VoiceChatStateError
+from ...exceptions.pyrubi import VoiceChatDependencyError, VoiceChatStateError
 
 try:
     from aiortc import MediaStreamTrack as _MediaStreamTrack
@@ -432,7 +432,7 @@ def create_audio_source_track(
     except VoiceChatStateError:
         raise
     except Exception as error:
-        from .errors import VoiceChatConnectionError
+        from ...exceptions.pyrubi import VoiceChatConnectionError
 
         raise VoiceChatConnectionError(
             f"Could not open an audio stream from source: {source}"
