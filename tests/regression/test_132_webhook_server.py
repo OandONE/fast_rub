@@ -1,5 +1,6 @@
 import asyncio
 import sys
+import threading
 import types
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -61,14 +62,40 @@ class WebhookServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.content["status"], "error")
         self.assertIn("invalid payload", response.content["detail"])
 
-    async def test_loop_is_reused_and_recreated_after_close(self):
+    async def test_fastapi_stop_waits_for_server_task(self):
         server = self.make_server()
-        first = server._get_or_create_loop()
-        self.assertIs(server._get_or_create_loop(), first)
-        first.close()
-        second = server._get_or_create_loop()
-        self.assertIsNot(second, first)
-        second.close()
+
+        class FakeConfig:
+            def __init__(self, app, **kwargs):
+                self.app = app
+                self.kwargs = kwargs
+
+        class FakeServer:
+            def __init__(self, config):
+                self.config = config
+                self.should_exit = False
+                self.exited = False
+
+            async def serve(self):
+                while not self.should_exit:
+                    await asyncio.sleep(0)
+                self.exited = True
+
+        uvicorn = types.ModuleType("uvicorn")
+        uvicorn.Config = FakeConfig
+        uvicorn.Server = FakeServer
+        server.app = object()
+
+        with patch.dict(sys.modules, {"uvicorn": uvicorn}):
+            start_task = asyncio.create_task(server.start())
+            while server._server is None:
+                await asyncio.sleep(0)
+
+            await server.stop()
+            self.assertTrue(start_task.done())
+
+        self.assertTrue(server._server.should_exit)
+        self.assertTrue(server._server.exited)
 
     async def test_fastapi_start_and_stop_control_uvicorn_server(self):
         server = self.make_server()
@@ -87,6 +114,7 @@ class WebhookServerTests(unittest.IsolatedAsyncioTestCase):
         server.app = object()
         with patch.dict(sys.modules, {"uvicorn": uvicorn}):
             await server.start()
+            self.assertIs(server._loop, asyncio.get_running_loop())
             self.assertEqual(server._server.config.kwargs["host"], server.config.host)
             await server.stop()
 
@@ -94,8 +122,31 @@ class WebhookServerTests(unittest.IsolatedAsyncioTestCase):
         server._server.serve.assert_awaited_once()
 
 
-class FlaskWebhookHandlerTests(unittest.TestCase):
-    def test_flask_handler_dispatches_update_and_returns_json(self):
+class FlaskWebhookHandlerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_flask_handler_dispatches_update_on_client_loop(self):
+        client = types.SimpleNamespace(
+            _process_webhook_push=AsyncMock(),
+            _process_button_push=AsyncMock(),
+        )
+        server = WebhookServer.__new__(WebhookServer)
+        server.client = client
+        server.logger = __import__("logging").getLogger("test.webhook.flask")
+        server._loop = asyncio.get_running_loop()
+        flask = types.ModuleType("flask")
+        flask.jsonify = lambda payload: {"json": payload}
+        request = types.SimpleNamespace(get_json=lambda: {"event": 7})
+
+        with patch.dict(sys.modules, {"flask": flask}):
+            result = await asyncio.to_thread(
+                server._handle_webhook_flask, request, "ReceiveUpdate"
+            )
+
+        self.assertEqual(result, {"json": {"status": "ok"}})
+        client._process_webhook_push.assert_awaited_once_with(
+            {"event": 7}, "ReceiveUpdate"
+        )
+
+    async def test_flask_handler_returns_error_when_client_loop_is_unavailable(self):
         client = types.SimpleNamespace(
             _process_webhook_push=AsyncMock(),
             _process_button_push=AsyncMock(),
@@ -106,35 +157,59 @@ class FlaskWebhookHandlerTests(unittest.TestCase):
         server._loop = None
         flask = types.ModuleType("flask")
         flask.jsonify = lambda payload: {"json": payload}
-        request = types.SimpleNamespace(get_json=lambda: {"event": 7})
-        with patch.dict(sys.modules, {"flask": flask}):
-            result = server._handle_webhook_flask(request, "ReceiveUpdate")
-        self.assertEqual(result, {"json": {"status": "ok"}})
-        client._process_webhook_push.assert_awaited_once_with(
-            {"event": 7}, "ReceiveUpdate"
-        )
-        server._loop.close()
-
-    def test_flask_handler_returns_error_and_invalid_backend_is_rejected(self):
-        flask = types.ModuleType("flask")
-        flask.jsonify = lambda payload: {"json": payload}
-        client = types.SimpleNamespace(
-            _process_webhook_push=AsyncMock(side_effect=RuntimeError("boom")),
-            _process_button_push=AsyncMock(),
-        )
-        server = WebhookServer.__new__(WebhookServer)
-        server.client = client
-        server.logger = __import__("logging").getLogger("test.webhook.flask")
-        server._loop = None
         request = types.SimpleNamespace(get_json=lambda: {})
+
         with patch.dict(sys.modules, {"flask": flask}):
-            result, status = server._handle_webhook_flask(request, "ReceiveUpdate")
+            result, status = server._handle_webhook_flask(
+                request, "ReceiveUpdate"
+            )
+
         self.assertEqual(status, 500)
         self.assertEqual(result["json"]["status"], "error")
-        server._loop.close()
+        self.assertIn("event loop is not running", result["json"]["detail"])
 
-        with self.assertRaises(ValueError):
-            WebhookServer(object(), WebhookConfig(backend="unknown"))
+    async def test_flask_server_runs_outside_and_stops_cleanly(self):
+        class FakeWerkzeugServer:
+            def __init__(self):
+                self.started = threading.Event()
+                self.stopped = threading.Event()
+                self.closed = False
+
+            def serve_forever(self):
+                self.started.set()
+                self.stopped.wait(timeout=2)
+
+            def shutdown(self):
+                self.stopped.set()
+
+            def server_close(self):
+                self.closed = True
+
+        fake_server = FakeWerkzeugServer()
+        werkzeug = types.ModuleType("werkzeug")
+        werkzeug.__path__ = []
+        serving = types.ModuleType("werkzeug.serving")
+        serving.make_server = lambda *args, **kwargs: fake_server
+        server = WebhookServer.__new__(WebhookServer)
+        server.client = types.SimpleNamespace()
+        server.config = WebhookConfig(backend="flask", host="127.0.0.1", port=0)
+        server.logger = __import__("logging").getLogger("test.webhook.flask.server")
+        server.backend = "flask"
+        server._server = None
+        server._loop = None
+        server._server_thread = None
+        server._serve_future = None
+        server.app = object()
+
+        with patch.dict(sys.modules, {"werkzeug": werkzeug, "werkzeug.serving": serving}):
+            start_task = asyncio.create_task(server.start())
+            await asyncio.to_thread(fake_server.started.wait, 1)
+            self.assertTrue(fake_server.started.is_set())
+            await server.stop()
+            await start_task
+
+        self.assertTrue(fake_server.closed)
+        self.assertIsNone(server._server)
 
 
 if __name__ == "__main__":

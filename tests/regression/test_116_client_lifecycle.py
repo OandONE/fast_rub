@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from fast_rub import Client, filters, LoggingConfig
 
 
@@ -17,6 +19,16 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(bot.session.token, bot.token)
         finally:
             await bot.close()
+
+    async def test_close_stops_configured_webhook_server(self):
+        bot = Client("webhook-close-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
+        await bot.start()
+        webhook_server = SimpleNamespace(stop=AsyncMock())
+        bot._webhook_server = webhook_server
+
+        await bot.close()
+
+        webhook_server.stop.assert_awaited_once_with()
 
     async def test_async_context_manager_closes_mock_network(self):
         bot = Client("context-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))

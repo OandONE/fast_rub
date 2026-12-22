@@ -248,7 +248,14 @@ class LifecycleMethods:
         """خاموش کردن گرفتن آپدیت ها / off the getting updates"""
         self.logger.info("ربات متوقف شد !")
         self._running = False
-        
+
+        webhook_server: WebhookServer | None = getattr(self, "_webhook_server", None)
+        if webhook_server is not None:
+            try:
+                await webhook_server.stop()
+            except Exception:
+                self.logger.exception("خطا در توقف سرور Webhook")
+
         if self._dashboard_task is not None:
             self._dashboard_task.cancel()
             try:
