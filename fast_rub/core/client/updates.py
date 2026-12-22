@@ -259,13 +259,7 @@ class UpdateMethods:
                 )
                 updates = messages["updates"]
                 self._on_polling_success() if auto_failover_enabled else None
-                try:
-                    self.next_offset_id = messages["next_offset_id"]
-                    if self.save_offset_id:
-                        self.session.offset_id = self.next_offset_id
-                        await self.session.save()
-                except KeyError:
-                    pass
+                new_offset_id = messages.get("next_offset_id")
 
                 now = time.time()
                 for message in updates:
@@ -297,6 +291,18 @@ class UpdateMethods:
                         continue
                 if auto_failover_enabled:
                     await self._flush_auto_failover_pending()
+
+                if new_offset_id is not None:
+                    if self.save_offset_id:
+                        old_session_offset = getattr(self.session, "offset_id", None)
+                        self.session.offset_id = new_offset_id
+                        try:
+                            await self.session.save()
+                        except Exception:
+                            self.session.offset_id = old_session_offset
+                            raise
+
+                    self.next_offset_id = new_offset_id
 
             except (httpx2.ReadError, httpx2.ConnectError) as e:
                 if auto_failover_enabled:
