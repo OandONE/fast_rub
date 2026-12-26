@@ -1,6 +1,7 @@
 """LifecycleMethods: lifecycle responsibilities for the Bot API Client."""
 
-from typing import TYPE_CHECKING
+import asyncio
+from typing import Any, Callable, Coroutine, TYPE_CHECKING
 
 from ._common import *  # noqa: F403
 
@@ -237,9 +238,96 @@ class LifecycleMethods:
         self._webhook_server = None
         set_log_callback(None)
 
+    async def _run_receiver_tasks(
+        self: "Client",
+        receiver_factories: list[
+            tuple[str, Callable[[], Coroutine[Any, Any, Any]]]
+        ],
+        auto_failover_enabled: bool,
+    ) -> None:
+        """Monitor receiver tasks and surface failures without hiding them"""
+        receiver_tasks: dict[asyncio.Task[Any], str] = {}
+
+        try:
+            for name, factory in receiver_factories:
+                task = asyncio.create_task(
+                    factory(),
+                    name=f"fast-rub-{name}-receiver",
+                )
+                receiver_tasks[task] = name
+
+            pending = set(receiver_tasks)
+            while pending:
+                done, pending = await asyncio.wait(
+                    pending,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                failures: list[tuple[str, Exception]] = []
+
+                # Iterate in registration order so simultaneous failures are
+                # reported consistently across runs
+                for task, name in receiver_tasks.items():
+                    if task not in done:
+                        continue
+
+                    try:
+                        task.result()
+                    except asyncio.CancelledError as exc:
+                        if self._running:
+                            error = RuntimeError(
+                                f"The {name} receiver task was cancelled unexpectedly"
+                            )
+                            error.__cause__ = exc
+                            failures.append((name, error))
+                    except Exception as exc:
+                        failures.append((name, exc))
+                    else:
+                        if self._running:
+                            failures.append((
+                                name,
+                                RuntimeError(
+                                    f"The {name} receiver task stopped unexpectedly"
+                                ),
+                            ))
+
+                if not failures:
+                    continue
+
+                if auto_failover_enabled and self._running:
+                    if any(name == "polling" for name, _error in failures):
+                        await self._on_polling_receiver_stopped()
+
+                    if pending:
+                        for name, error in failures:
+                            self.logger.error(
+                                "مسیر دریافت %s متوقف شد؛ مسیر جایگزین Auto Failover ادامه می‌دهد.",
+                                name,
+                                exc_info=(type(error), error, error.__traceback__),
+                            )
+                        continue
+
+                for name, error in failures[1:]:
+                    self.logger.error(
+                        "مسیر دریافت %s نیز متوقف شد.",
+                        name,
+                        exc_info=(type(error), error, error.__traceback__),
+                    )
+                raise failures[0][1]
+
+            if self._running:
+                raise RuntimeError("All update receiver tasks stopped unexpectedly")
+        except BaseException:
+            remaining_tasks = list(receiver_tasks)
+            for task in remaining_tasks:
+                if not task.done():
+                    task.cancel()
+            if remaining_tasks:
+                await asyncio.gather(*remaining_tasks, return_exceptions=True)
+            raise
+
     async def _run_all(self: "Client"):
         """Start configured receiver tasks / راه‌اندازی مسیرهای دریافت آپدیت"""
-        tasks = []
+        receiver_factories = []
         
         auto_failover_enabled = bool(self._message_handlers_failover)
         if auto_failover_enabled and self._webhook_server is None:
@@ -248,12 +336,12 @@ class LifecycleMethods:
         if self._webhook_server and (
             self._message_handlers_webhook or self._button_handlers or auto_failover_enabled
         ):
-            tasks.append(self._webhook_server.start())
+            receiver_factories.append(("webhook", self._webhook_server.start))
 
         if self._fetch_messages_polling and (self._message_handlers_polling or auto_failover_enabled):
-            tasks.append(self._process_messages_polling())
+            receiver_factories.append(("polling", self._process_messages_polling))
         
-        if not tasks:
+        if not receiver_factories:
             raise ValueError("No handlers registered. Use decorator first.")
         
         try:
@@ -262,10 +350,8 @@ class LifecycleMethods:
         except KeyError:
             pass
         
-        if tasks:
-            await self._process_on_run()
-        
-        await asyncio.gather(*tasks, return_exceptions=True)
+        await self._process_on_run()
+        await self._run_receiver_tasks(receiver_factories, auto_failover_enabled)
 
     async def run(
         self: "Client",

@@ -184,6 +184,30 @@ class UpdateMethods:
         """Reset Polling failure timer / شمارنده خطای Polling را پاک می‌کند"""
         self._auto_failover_polling_failure_since = None
 
+    async def _on_polling_receiver_stopped(self: "Client") -> None:
+        """Flush queued updates and fall back to Webhook when Polling stops"""
+        self._auto_failover_polling_failure_since = None
+        for info in self._auto_failover_infos():
+            pending = info.get("_auto_failover_pending", {})
+            for _key, (_created, message, normal_pipeline_ran) in list(pending.items()):
+                try:
+                    await self._dispatch_auto_failover_update(
+                        message,
+                        [info],
+                        "polling",
+                        normal_pipeline_ran=normal_pipeline_ran,
+                    )
+                except Exception:
+                    self.logger.exception(
+                        "Failed to deliver a queued Auto Failover update after Polling stopped."
+                    )
+            pending.clear()
+            info["active_source"] = "webhook"
+            info["_auto_failover_recovery_streak"] = 0
+        self.logger.warning(
+            "Auto Failover: Polling receiver stopped; switched back to Webhook."
+        )
+
     def _on_polling_failure(self: "Client") -> None:
         """Return to Webhook if fallback Polling stays unavailable / هنگام خرابی طولانی Polling به وب‌هوک برمی‌گردد"""
         now = time.monotonic()
