@@ -96,11 +96,23 @@ class InternalMethods:
 
     async def _wait(
         self: "Client",
-        wait_send: float | None = None
+        wait_send: float | None = None,
+        *,
+        channel: Literal[
+            "sending", "banning", "forwarding", "uploading", "editing", "deleting"
+        ] = "sending",
+        chat_id: str | None = None,
     ) -> float | None:
-        return wait_send or (
-            await self.wait_manager.get_time() if self.wait_manager else None
-        ) or self.defult_wait
+        # An explicitly supplied value (including 0) takes precedence
+        if wait_send is not None:
+            return wait_send
+
+        manager_wait = (
+            await self.wait_manager.get_time(channel=channel, chat_id=chat_id)
+            if self.wait_manager
+            else None
+        )
+        return manager_wait or self.defult_wait
 
     async def _manage_auto_delete(
         self: "Client",

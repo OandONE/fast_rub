@@ -177,31 +177,40 @@ def _managed_action(
                     if value is not None:
                         Utils.check_id_raise(value)
 
+            chat_id = None
+            to_chat_id = None
+            if chat_slot is not None:
+                _alias, name, position, default = chat_slot
+                chat_id = (
+                    kwargs[name]
+                    if name in kwargs
+                    else args[position]
+                    if position is not None and position < len(args)
+                    else default
+                )
+            if to_chat_slot is not None:
+                _alias, name, position, default = to_chat_slot
+                to_chat_id = (
+                    kwargs[name]
+                    if name in kwargs
+                    else args[position]
+                    if position is not None and position < len(args)
+                    else default
+                )
+
+            # For actions with a source and destination, traffic belongs to the
+            # destination chat (the chat receiving the operation)
+            target_chat_id = to_chat_id if to_chat_id is not None else chat_id
+            wait_chat_id = (
+                target_chat_id
+                if self.wait_manager and self.wait_manager.per_chat
+                else None
+            )
+
             if self.wait_manager and self.wait_manager.track_after_send:
-                chat_id = None
-                to_chat_id = None
-                if chat_slot is not None:
-                    _alias, name, position, default = chat_slot
-                    chat_id = (
-                        kwargs[name]
-                        if name in kwargs
-                        else args[position]
-                        if position is not None and position < len(args)
-                        else default
-                    )
-                if to_chat_slot is not None:
-                    _alias, name, position, default = to_chat_slot
-                    to_chat_id = (
-                        kwargs[name]
-                        if name in kwargs
-                        else args[position]
-                        if position is not None and position < len(args)
-                        else default
-                    )
-                target_chat_id = chat_id or to_chat_id
                 self.wait_manager.add_traffic(
                     channel=channel,
-                    chat_id=target_chat_id if self.wait_manager.per_chat else None,
+                    chat_id=wait_chat_id,
                 )
 
             wait = (
@@ -211,7 +220,11 @@ def _managed_action(
                 if wait_position is not None and wait_position < len(args)
                 else wait_default
             )
-            wait = await self._wait(wait)
+            wait = await self._wait(
+                wait,
+                channel=channel,
+                chat_id=wait_chat_id,
+            )
             if wait:
                 await asyncio.sleep(wait)
 
