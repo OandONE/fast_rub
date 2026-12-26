@@ -292,7 +292,10 @@ class LifecycleMethods:
             await asyncio.gather(*self._pending_tasks, return_exceptions=True)
         self._pending_tasks.clear()
         if type_stop == "all":
-            await self.network.close()
+            try:
+                await self.network.close()
+            finally:
+                await self.session.close()
             del self.network
             del self.session
             del self.token
