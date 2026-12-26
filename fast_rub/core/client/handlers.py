@@ -258,13 +258,23 @@ class HandlerMethods:
     def on_shutdown(
         self: "Client"
     ):
-        """دکوراتور برای زمانی که ربات خاموش می‌شود (هنگام close)."""
+        """ثبت هندلری که پس از توقف سرویس‌ها و پیش از آزادسازی منابع اجرا می‌شود."""
         def decorator(func: Callable):
             self.add_handler(func, "shutdown")
             return func
         return decorator
 
-    on_close = on_shutdown
+    def on_closed(
+        self: "Client"
+    ):
+        """ثبت هندلری که پس از تلاش برای آزادسازی منابع اجرا می‌شود."""
+        def decorator(func: Callable):
+            self.add_handler(func, "closed")
+            return func
+        return decorator
+
+    # Keep the former post-cleanup behavior of on_close for compatibility
+    on_close = on_closed
 
     def before_send(self: "Client"):
         """دکوراتور - قبل از هر ارسال اجرا می‌شود. اگر False برگرداند، ارسال لغو می‌شود"""
@@ -351,6 +361,7 @@ class HandlerMethods:
             "conversation",
             "middleware",
             "shutdown",
+            "closed",
             "button_url",
             "webhook_url",
             "before_send",
@@ -447,6 +458,8 @@ class HandlerMethods:
                 self._middleware_manager.add(handler, filters) # type: ignore
             elif type_handler == "shutdown":
                 self._on_shutdown_handlers.append(handler)
+            elif type_handler == "closed":
+                self._on_closed_handlers.append(handler)
             elif type_handler == "button_url":
                 self._button_handlers_url.append(
                     {

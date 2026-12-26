@@ -537,7 +537,14 @@ class UpdateMethods:
             try:
                 await handler()
             except Exception as e:
-                self.logger.error(f"on_shutdown error : {e}")
+                self.logger.error(f"on_shutdown error : {e}", exc_info=True)
+
+    async def _process_on_closed(self: "Client"):
+        for handler in self._on_closed_handlers:
+            try:
+                await handler()
+            except Exception as e:
+                self.logger.error(f"on_closed error : {e}", exc_info=True)
 
     async def _process_messages_webhook(self: "Client"):
         while self._running:

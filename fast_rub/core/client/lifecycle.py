@@ -245,7 +245,7 @@ class LifecycleMethods:
         self: "Client",
         type_stop: Literal["all", "running"] = "all"
     ):
-        """خاموش کردن گرفتن آپدیت ها / off the getting updates"""
+        """خاموش کردن کلاینت؛ هوک‌های خاموشی فقط در بستن کامل اجرا می‌شوند"""
         self.logger.info("ربات متوقف شد !")
         self._running = False
 
@@ -264,7 +264,10 @@ class LifecycleMethods:
                 pass
             self._dashboard_task = None
             if self._dashboard:
-                await self._dashboard.stop()
+                try:
+                    await self._dashboard.stop()
+                except Exception:
+                    self.logger.exception("خطا در توقف Dashboard")
 
         if self._admin_task is not None:
             self._admin_task.cancel()
@@ -277,33 +280,69 @@ class LifecycleMethods:
                 try:
                     await self._admin.stop()
                 except Exception:
-                    pass
+                    self.logger.exception("خطا در توقف Admin Panel")
             self._admin = None
 
-        if getattr(self, "stats", None) is not None:
-            try:
-                await self.stats.close() # pyright: ignore[reportOptionalMemberAccess]
-            except Exception:
-                pass
-            self.stats = None
         for task in self._pending_tasks:
             task.cancel()
         if self._pending_tasks:
             await asyncio.gather(*self._pending_tasks, return_exceptions=True)
         self._pending_tasks.clear()
+
+        # This hook intentionally runs while Stats, Network and Session are
+        # still available. Receiver services and pending tasks have stopped
         if type_stop == "all":
-            try:
-                await self.network.close()
-            finally:
-                await self.session.close()
-            del self.network
-            del self.session
-            del self.token
-            del self.name_session
-            del self.logger
-            del self.base_urls
-            del self.main_url
             await self._process_on_shutdown()
+
+        if getattr(self, "stats", None) is not None:
+            try:
+                await self.stats.close()  # pyright: ignore[reportOptionalMemberAccess]
+            except Exception:
+                self.logger.exception("خطا در بستن Stats")
+            self.stats = None
+
+        if type_stop == "all":
+            cleanup_error: Exception | None = None
+
+            network = getattr(self, "network", None)
+            if network is not None:
+                try:
+                    await network.close()
+                except Exception as exc:
+                    cleanup_error = exc
+                    self.logger.exception("خطا در بستن Network")
+
+            session = getattr(self, "session", None)
+            if session is not None:
+                try:
+                    await session.close()
+                except Exception as exc:
+                    if cleanup_error is None:
+                        cleanup_error = exc
+                    self.logger.exception("خطا در بستن Session")
+
+            # Match the old on_close state: resources are no longer exposed to
+            # post-cleanup callbacks, but the logger remains available to them
+            for attribute in (
+                "network",
+                "session",
+                "token",
+                "name_session",
+                "base_urls",
+                "main_url",
+            ):
+                if hasattr(self, attribute):
+                    delattr(self, attribute)
+
+            await self._process_on_closed()
+
+            if hasattr(self, "logger"):
+                del self.logger
+
+            # Preserve cleanup failures, but only after every resource and
+            # post-cleanup callback has had its opportunity to run
+            if cleanup_error is not None:
+                raise cleanup_error
 
     async def stop(
         self: "Client"

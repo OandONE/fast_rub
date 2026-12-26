@@ -346,6 +346,7 @@ class Client(
         self._on_run_handlers = []
         self._on_live_handlers = []
         self._on_shutdown_handlers = []
+        self._on_closed_handlers = []
         self._before_run_handlers = []
         self._after_run_handlers = []
         self._message_handlers_polling = []

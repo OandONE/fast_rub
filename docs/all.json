@@ -2325,12 +2325,21 @@
         },
         {
             "id": "on_shutdown",
-            "title": "دکوراتور خاموش‌شدن ربات",
+            "title": "دکوراتور پیش از آزادسازی منابع",
             "signature": "@bot.on_shutdown()",
-            "desc": "وقتی متُد `close()` صدا زده می‌شود و ربات در حال خاموش شدن است، این هندلر فراخوانی می‌شود.",
+            "desc": "پس از توقف سرویس‌های دریافت آپدیت و تسک‌های در حال اجرا، اما پیش از بسته‌شدن Stats، Network و Session اجرا می‌شود.",
             "params": [],
             "returns": null,
-            "example": "@bot.on_shutdown()\nasync def shutdown():\n    print(\"🛑 ربات در حال خاموش شدن...\")\n    await save_data()"
+            "example": "@bot.on_shutdown()\nasync def shutdown():\n    # هنوز به Network و Session دسترسی دارید.\n    await save_data()"
+        },
+        {
+            "id": "on_closed",
+            "title": "دکوراتور پس از آزادسازی منابع",
+            "signature": "@bot.on_closed()",
+            "desc": "پس از تلاش برای بستن Stats، Network و Session اجرا می‌شود؛ Network و Session دیگر در Client در دسترس نیستند. دکوراتور on_close نیز alias همین دکوراتور است.",
+            "params": [],
+            "returns": null,
+            "example": "@bot.on_closed()\\nasync def closed():\\n    print(\"منابع Client آزاد شدند\")"
         },
         {
             "id": "add_background_task",

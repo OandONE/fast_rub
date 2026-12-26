@@ -31,6 +31,7 @@ def _make_client(session: Session, network: _Network) -> Client:
     client.base_urls = []
     client.main_url = ""
     client._on_shutdown_handlers = []
+    client._on_closed_handlers = []
     return client
 
 
@@ -69,11 +70,22 @@ class SessionDatabaseLifecycleTests(unittest.IsolatedAsyncioTestCase):
             session = await self._open_reconnected_session(directory)
             try:
                 client = _make_client(session, _Network(fail_on_close=True))
+                closed_state = []
+
+                async def after_cleanup():
+                    closed_state.append((
+                        hasattr(client, "network"),
+                        hasattr(client, "session"),
+                        hasattr(client, "logger"),
+                    ))
+
+                client._on_closed_handlers.append(after_cleanup)
                 with self.assertRaisesRegex(RuntimeError, "network close failed"):
                     await client.close()
 
                 self.assertIsNone(session._db._conn)
                 self.assertTrue(session._db._closed)
+                self.assertEqual(closed_state, [(False, False, True)])
             finally:
                 await session.close()
 
