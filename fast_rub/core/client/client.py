@@ -364,6 +364,7 @@ class Client(
         self._loaded_plugins = []
         self._log_handlers = []
         self._is_started = False
+        self._is_starting = False
         self.config = config or BotConfig()
         self.enable_stats = stats_settings.enable_stats
         self.stats_db_path = stats_settings.stats_db_path

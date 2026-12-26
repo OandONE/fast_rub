@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from fast_rub import Client, filters, LoggingConfig
 
 
@@ -48,6 +48,8 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
         bot.stats = stats
         original_network_close = bot.network.close
         original_session_close = bot.session.close
+        bot.scheduler = SimpleNamespace(_tasks=[], cancel_all=lambda: events.append("scheduler"))
+        bot._background = SimpleNamespace(_tasks=[], cancel_all=lambda: events.append("background"))
 
         async def close_network():
             events.append("network")
@@ -85,7 +87,10 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
         await bot.close()
 
-        self.assertEqual(events, ["shutdown", "stats", "network", "session", "closed", "legacy-on-close"])
+        self.assertEqual(
+            events,
+            ["scheduler", "background", "shutdown", "stats", "network", "session", "closed", "legacy-on-close"],
+        )
         self.assertEqual(shutdown_state, [(True, True, True)])
         self.assertEqual(closed_state, [(False, False, True, None)])
 
@@ -107,6 +112,7 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(events, [])
         self.assertFalse(bot.mock._closed)
         self.assertTrue(hasattr(bot, "session"))
+        self.assertTrue(bot._is_started)
 
         await bot.close()
 
@@ -139,3 +145,140 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(events, ["shutdown-error", "shutdown-next", "closed-error", "closed-next"])
         self.assertTrue(any("on_shutdown error" in record.message for record in captured.records))
         self.assertTrue(any("on_closed error" in record.message for record in captured.records))
+
+    async def test_close_then_start_reinitializes_the_same_client(self):
+        bot = Client("lifecycle-restart-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
+
+        await bot.start()
+        first_session = bot.session
+        first_network = bot.network
+        logger = bot.logger
+
+        @bot.middleware()
+        async def middleware(_update, next_handler):
+            await next_handler(_update)
+
+        middleware_manager = bot._middleware_manager
+        self.assertEqual(middleware_manager.count, 1)
+
+        # start() is idempotent while the Client is already initialized
+        await bot.start()
+        self.assertIs(bot.session, first_session)
+        self.assertIs(bot.network, first_network)
+
+        await bot.close()
+
+        self.assertFalse(bot._is_started)
+        self.assertIs(bot.logger, logger)
+        self.assertTrue(hasattr(bot, "token"))
+        self.assertTrue(hasattr(bot, "name_session"))
+        self.assertTrue(hasattr(bot, "base_urls"))
+        self.assertFalse(hasattr(bot, "network"))
+        self.assertFalse(hasattr(bot, "session"))
+
+        await bot.start()
+        try:
+            self.assertTrue(bot._is_started)
+            self.assertIs(bot.network, bot.mock)
+            self.assertFalse(bot.mock._closed)
+            self.assertIsNot(bot.session, first_session)
+            self.assertIs(bot.logger, logger)
+            self.assertIs(bot._middleware_manager, middleware_manager)
+            self.assertEqual(bot._middleware_manager.count, 1)
+        finally:
+            await bot.close()
+
+    async def test_real_client_recreates_session_and_network_after_close(self):
+        bot = Client(
+            "lifecycle-real-restart-test",
+            logging_config=LoggingConfig(save_logs=False, view_logs=False),
+        )
+        sessions = []
+        networks = []
+
+        def make_session(index):
+            session = SimpleNamespace(
+                token=f"token-{index}",
+                time_out=60.0,
+                user_agent="FastRub-Test",
+                save_logs=False,
+                view_logs=False,
+                offset_id="",
+                save_offset_id=True,
+                close=AsyncMock(),
+            )
+            sessions.append(session)
+            return session
+
+        def make_network(**_kwargs):
+            network = SimpleNamespace(start=AsyncMock(), close=AsyncMock())
+            networks.append(network)
+            return network
+
+        open_session = AsyncMock(side_effect=lambda **_kwargs: make_session(len(sessions) + 1))
+        with (
+            patch("fast_rub.core.client.lifecycle.Session.open", new=open_session),
+            patch("fast_rub.core.client.lifecycle.Network", side_effect=make_network),
+        ):
+            await bot.start()
+            first_session = bot.session
+            first_network = bot.network
+            self.assertIs(first_session, sessions[0])
+            self.assertIs(first_network, networks[0])
+            await bot.close()
+
+            await bot.start()
+            try:
+                self.assertIs(bot.session, sessions[1])
+                self.assertIs(bot.network, networks[1])
+                self.assertIsNot(bot.session, first_session)
+                self.assertIsNot(bot.network, first_network)
+                self.assertEqual(open_session.await_count, 2)
+                self.assertEqual(len(networks), 2)
+            finally:
+                await bot.close()
+
+    async def test_session_open_failure_keeps_client_unstarted_and_skips_shutdown_hooks(self):
+        bot = Client("lifecycle-session-open-failure", logging_config=LoggingConfig(save_logs=False, view_logs=False))
+        events = []
+
+        @bot.on_shutdown()
+        async def shutdown():
+            events.append("shutdown")
+
+        @bot.on_closed()
+        async def closed():
+            events.append("closed")
+
+        logger = bot.logger
+        bot._process_after_run = AsyncMock()
+        with patch(
+            "fast_rub.core.client.lifecycle.Session.open",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("session open failed"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "session open failed"):
+                await bot.run()
+
+        bot._process_after_run.assert_not_awaited()
+        self.assertFalse(bot._is_started)
+        self.assertFalse(bot._is_starting)
+        self.assertFalse(bot._running)
+        self.assertFalse(hasattr(bot, "network"))
+        self.assertFalse(hasattr(bot, "session"))
+        self.assertIs(bot.logger, logger)
+        self.assertEqual(events, [])
+
+    async def test_startup_error_is_not_replaced_by_partial_cleanup_error(self):
+        bot = Client("lifecycle-startup-cleanup-error", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
+        bot._process_on_ready = AsyncMock(side_effect=RuntimeError("ready hook failed"))
+        bot.mock.close = AsyncMock(side_effect=RuntimeError("mock cleanup failed"))
+
+        with self.assertRaisesRegex(RuntimeError, "ready hook failed"):
+            await bot.start()
+
+        self.assertFalse(bot._is_started)
+        self.assertFalse(bot._is_starting)
+        self.assertFalse(hasattr(bot, "network"))
+        self.assertFalse(hasattr(bot, "session"))
+        bot.mock.close.assert_awaited_once_with()

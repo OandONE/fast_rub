@@ -10,8 +10,30 @@ if TYPE_CHECKING:
 
 class LifecycleMethods:
     async def start(self: "Client"):
-        """Initialize Client runtime resources / آماده‌سازی منابع کلاینت"""
-        self._is_started = True
+        """Initialize or reinitialize Client runtime resources"""
+        if self._is_started:
+            return
+        if getattr(self, "_is_starting", False):
+            raise RuntimeError("Client startup is already in progress")
+
+        self._is_starting = True
+        try:
+            await self._initialize_runtime()
+        except BaseException:
+            try:
+                await self._cleanup_failed_start()
+            except BaseException:
+                self.logger.exception("خطا هنگام پاک‌سازی راه‌اندازی ناموفق Client")
+            self._is_started = False
+            self._running = False
+            raise
+        else:
+            self._is_started = True
+        finally:
+            self._is_starting = False
+
+    async def _initialize_runtime(self: "Client"):
+        """Create runtime resources; the public start() marks success afterwards."""
         self._running = False
         # Rebuild these flags from registered handlers. Resetting them here made
         # handlers registered before run() disappear from run-time validation.
@@ -31,12 +53,14 @@ class LifecycleMethods:
             db_path=self.name_session,
             number_keeper=self.keeper_messages_db
         )
-        self.signals = SignalManager(
-            logger=self.logger
-        )
+        if getattr(self, "signals", None) is None:
+            self.signals = SignalManager(logger=self.logger)
         self.scheduler = Scheduler(self.logger)
         self.snapshots = SnapshotManager(self)
         if self.dry_run:
+            # A full close marks the reusable mock transport as closed. Reopen
+            # the same object so callers keep their configured mock responses
+            self.mock._closed = False
             # Try run - no session, database, valid token
             self.token = self.token or ("0" * 64)
             self.session = MockSession(
@@ -102,7 +126,10 @@ class LifecycleMethods:
         self._webhook_server = None
         if self.webhook:
             self._webhook_server = WebhookServer(client=self, config=self.webhook, logger=self.logger)
-        self._middleware_manager = MiddlewareManager(self.logger)
+        # Middleware registrations belong to the Client, not one runtime
+        # session, so retain them when the Client is started again
+        if getattr(self, "_middleware_manager", None) is None:
+            self._middleware_manager = MiddlewareManager(self.logger)
         self._background = BackgroundManager(self.logger)
         if self._cache is not None:
             self.cache = self._cache
@@ -131,6 +158,84 @@ class LifecycleMethods:
         if self.display_welcome:
             Utils.print_time("Welcome To FastRub", color=Colors.GREEN)
         self.logger.info("سشن اماده است")
+
+    async def _cleanup_failed_start(self: "Client") -> None:
+        """Release only resources created during an unsuccessful startup
+
+        Shutdown hooks are intentionally skipped because the Client never
+        reached the fully-started state. Cleanup failures are logged and do
+        not replace the exception that caused startup to fail
+        """
+        self._running = False
+
+        webhook_server = getattr(self, "_webhook_server", None)
+        if webhook_server is not None:
+            try:
+                await webhook_server.stop()
+            except Exception:
+                self.logger.exception("خطا در توقف Webhook پس از راه‌اندازی ناموفق")
+
+        for task_attr, service_attr, label in (
+            ("_dashboard_task", "_dashboard", "Dashboard"),
+            ("_admin_task", "_admin", "Admin Panel"),
+        ):
+            task = getattr(self, task_attr, None)
+            if task is not None:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                setattr(self, task_attr, None)
+            service = getattr(self, service_attr, None)
+            if service is not None:
+                try:
+                    await service.stop()
+                except Exception:
+                    self.logger.exception("خطا در توقف %s پس از راه‌اندازی ناموفق", label)
+                setattr(self, service_attr, None)
+
+        pending_tasks = getattr(self, "_pending_tasks", None)
+        if pending_tasks:
+            for task in pending_tasks:
+                task.cancel()
+            await asyncio.gather(*pending_tasks, return_exceptions=True)
+            pending_tasks.clear()
+
+        scheduler = getattr(self, "scheduler", None)
+        if scheduler is not None:
+            scheduler_tasks = tuple(getattr(scheduler, "_tasks", ()))
+            scheduler.cancel_all()
+            if scheduler_tasks:
+                await asyncio.gather(*scheduler_tasks, return_exceptions=True)
+
+        background = getattr(self, "_background", None)
+        if background is not None:
+            background_tasks = tuple(getattr(background, "_tasks", ()))
+            background.cancel_all()
+            if background_tasks:
+                await asyncio.gather(*background_tasks, return_exceptions=True)
+
+        for attribute, label in (
+            ("stats", "Stats"),
+            ("network", "Network"),
+            ("session", "Session"),
+            ("messages_db", "MessageKeeper"),
+        ):
+            resource = getattr(self, attribute, None)
+            if resource is None:
+                continue
+            try:
+                await resource.close()
+            except Exception:
+                self.logger.exception(
+                    "خطا در بستن %s پس از راه‌اندازی ناموفق", label
+                )
+            finally:
+                if attribute == "stats":
+                    self.stats = None
+                elif hasattr(self, attribute):
+                    delattr(self, attribute)
+
+        self._webhook_server = None
+        set_log_callback(None)
 
     async def _run_all(self: "Client"):
         """Start configured receiver tasks / راه‌اندازی مسیرهای دریافت آپدیت"""
@@ -289,9 +394,23 @@ class LifecycleMethods:
             await asyncio.gather(*self._pending_tasks, return_exceptions=True)
         self._pending_tasks.clear()
 
-        # This hook intentionally runs while Stats, Network and Session are
-        # still available. Receiver services and pending tasks have stopped
         if type_stop == "all":
+            scheduler = getattr(self, "scheduler", None)
+            if scheduler is not None:
+                scheduler_tasks = tuple(getattr(scheduler, "_tasks", ()))
+                scheduler.cancel_all()
+                if scheduler_tasks:
+                    await asyncio.gather(*scheduler_tasks, return_exceptions=True)
+
+            background = getattr(self, "_background", None)
+            if background is not None:
+                background_tasks = tuple(getattr(background, "_tasks", ()))
+                background.cancel_all()
+                if background_tasks:
+                    await asyncio.gather(*background_tasks, return_exceptions=True)
+
+            # All receiver services and background work have stopped; keep
+            # Network, Session and Stats available for this hook
             await self._process_on_shutdown()
 
         if getattr(self, "stats", None) is not None:
@@ -321,23 +440,26 @@ class LifecycleMethods:
                         cleanup_error = exc
                     self.logger.exception("خطا در بستن Session")
 
+            messages_db = getattr(self, "messages_db", None)
+            if messages_db is not None:
+                try:
+                    await messages_db.close()
+                except Exception as exc:
+                    if cleanup_error is None:
+                        cleanup_error = exc
+                    self.logger.exception("خطا در بستن MessageKeeper")
+
             # Match the old on_close state: resources are no longer exposed to
             # post-cleanup callbacks, but the logger remains available to them
-            for attribute in (
-                "network",
-                "session",
-                "token",
-                "name_session",
-                "base_urls",
-                "main_url",
-            ):
+            for attribute in ("network", "session", "messages_db"):
                 if hasattr(self, attribute):
                     delattr(self, attribute)
 
+            self._is_started = False
+            self._running = False
+            self._webhook_server = None
             await self._process_on_closed()
-
-            if hasattr(self, "logger"):
-                del self.logger
+            set_log_callback(None)
 
             # Preserve cleanup failures, but only after every resource and
             # post-cleanup callback has had its opportunity to run
