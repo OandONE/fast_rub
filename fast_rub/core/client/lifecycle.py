@@ -388,11 +388,19 @@ class LifecycleMethods:
                     self.logger.exception("خطا در توقف Admin Panel")
             self._admin = None
 
-        for task in self._pending_tasks:
+        # A handler may call stop()/close() itself. Keep that caller alive so
+        # it can finish the shutdown call and unwind normally; cancel and wait
+        # for every other task managed by this Client
+        current_task = asyncio.current_task()
+        pending_tasks = {
+            task for task in self._pending_tasks
+            if task is not current_task
+        }
+        for task in pending_tasks:
             task.cancel()
-        if self._pending_tasks:
-            await asyncio.gather(*self._pending_tasks, return_exceptions=True)
-        self._pending_tasks.clear()
+        if pending_tasks:
+            await asyncio.gather(*pending_tasks, return_exceptions=True)
+        self._pending_tasks.difference_update(pending_tasks)
 
         if type_stop == "all":
             scheduler = getattr(self, "scheduler", None)

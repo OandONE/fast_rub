@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -93,6 +94,54 @@ class ClientLifecycleTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(shutdown_state, [(True, True, True)])
         self.assertEqual(closed_state, [(False, False, True, None)])
+
+    async def test_stop_from_handler_does_not_cancel_the_current_handler(self):
+        bot = Client(
+            "lifecycle-stop-from-handler",
+            dry_run=True,
+            logging_config=LoggingConfig(save_logs=False, view_logs=False),
+        )
+        await bot.start()
+
+        other_handler_started = asyncio.Event()
+        other_handler_cancelled = asyncio.Event()
+        current_handler_continued = asyncio.Event()
+        current_handler_was_tracked = []
+
+        async def blocking_handler(_update):
+            other_handler_started.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                other_handler_cancelled.set()
+                raise
+
+        async def stopping_handler(_update):
+            await other_handler_started.wait()
+            current_task = asyncio.current_task()
+
+            await bot.stop()
+
+            # The caller is still registered until its own task finishes.
+            current_handler_was_tracked.append(current_task in bot._pending_tasks)
+            current_handler_continued.set()
+
+        try:
+            bot._schedule_handler(blocking_handler, object())
+            bot._schedule_handler(stopping_handler, object())
+            scheduled_tasks = tuple(bot._pending_tasks)
+
+            await asyncio.wait_for(
+                asyncio.gather(*scheduled_tasks, return_exceptions=True),
+                timeout=2,
+            )
+
+            self.assertTrue(current_handler_continued.is_set())
+            self.assertTrue(other_handler_cancelled.is_set())
+            self.assertEqual(current_handler_was_tracked, [True])
+            self.assertFalse(bot._pending_tasks)
+        finally:
+            await bot.close()
 
     async def test_stop_does_not_run_full_shutdown_hooks(self):
         bot = Client("lifecycle-stop-test", dry_run=True, logging_config=LoggingConfig(save_logs=False, view_logs=False))
