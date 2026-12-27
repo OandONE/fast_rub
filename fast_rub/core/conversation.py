@@ -33,14 +33,20 @@ class Conversation:
         self._form_config: dict = {}
     
     def _set_timeout(self, conversation_key: str):
-        if conversation_key in self._user_timers:
-            self._user_timers[conversation_key].cancel()
-        
+        previous_task = self._user_timers.pop(conversation_key, None)
+        if previous_task is not None and not previous_task.done():
+            previous_task.cancel()
+
         async def _timeout():
-            await asyncio.sleep(self.timeout)
-            if conversation_key in self._user_states:
-                self._cleanup(conversation_key)
-        
+            try:
+                await asyncio.sleep(self.timeout)
+                if conversation_key in self._user_states:
+                    self._cleanup(conversation_key)
+            finally:
+                current_task = asyncio.current_task()
+                if self._user_timers.get(conversation_key) is current_task:
+                    self._user_timers.pop(conversation_key, None)
+
         self._user_timers[conversation_key] = asyncio.create_task(_timeout())
 
     async def _reply_form_prompt(
@@ -131,12 +137,18 @@ class Conversation:
             return func
         return decorator
     
-    async def handle(self, update: "Message | Update", client: "Client | ClientUserBot") -> bool:
+    async def handle(
+        self,
+        update: "Message | Update",
+        client: "Client | ClientUserBot",
+        *,
+        _entry_matched: bool = False,
+    ) -> bool:
         conversation_key = Utils.get_conversation_key(update)
         self.client = client
         
         if conversation_key not in self._user_states:
-            is_entry = await self._is_entry(update)
+            is_entry = _entry_matched or await self._is_entry(update)
             if is_entry:
                 self._user_states[conversation_key] = "__ENTRY__"
                 self._user_data[conversation_key] = {}
@@ -699,6 +711,14 @@ class Conversation:
         """پاکسازی state کاربر بعد از تموم شدن مکالمه"""
         self._user_states.pop(conversation_key, None)
         self._user_data.pop(conversation_key, None)
+        timer_task = self._user_timers.pop(conversation_key, None)
+        if timer_task is not None and not timer_task.done():
+            try:
+                current_task = asyncio.current_task()
+            except RuntimeError:
+                current_task = None
+            if timer_task is not current_task:
+                timer_task.cancel()
 
 
 class ConversationManager:
@@ -725,10 +745,15 @@ class ConversationManager:
     ) -> bool:
         """همه مکالمات رو چک می‌کنه، اولویت با اولین مکالمه فعال"""
         conversation_key = Utils.get_conversation_key(update)
-        for conv in self._conversations.values():
+        conversations = tuple(self._conversations.values())
+        for conv in conversations:
             if conversation_key in conv._user_states:
                 return await conv.handle(update, client)
-        for conv in self._conversations.values():
+        for conv in conversations:
             if await conv._is_entry(update):
-                return await conv.handle(update, client)
+                return await conv.handle(
+                    update,
+                    client,
+                    _entry_matched=True,
+                )
         return False
