@@ -44,7 +44,7 @@ class Cache:
         value: Any
     ):
         async with self._lock:
-            if len(self._cache) >= self.max_size:
+            if key not in self._cache and len(self._cache) >= self.max_size:
                 oldest = min(self._cache, key=lambda k: self._cache[k][0])
                 del self._cache[oldest]
             self._cache[key] = (time.time(), value)
