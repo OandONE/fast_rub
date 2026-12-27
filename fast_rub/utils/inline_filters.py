@@ -16,6 +16,10 @@ class InlineFilter:
     async def __acall__(self, upd_btn: "UpdateButton") -> bool:
         return self(upd_btn)
 
+    @property
+    def type_filter(self) -> str:
+        return "sync"
+
     def __and__(self, other: 'InlineFilter') -> '_InlineAndFilter':
         return _InlineAndFilter(self, other)
     
@@ -31,6 +35,10 @@ class InlineAsyncFilter(InlineFilter):
     async def __acall__(self, upd_btn: "UpdateButton") -> bool:
         raise NotImplementedError
 
+    @property
+    def type_filter(self) -> str:
+        return "async"
+
 class _InlineAndFilter(InlineFilter):
     def __init__(
         self,
@@ -39,9 +47,28 @@ class _InlineAndFilter(InlineFilter):
     ) -> None:
         self.left = left
         self.right = right
+
+    @property
+    def type_filter(self) -> str:
+        if self.left.type_filter == "async" or self.right.type_filter == "async":
+            return "async"
+        return "sync"
     
     def __call__(self, upd_btn: "UpdateButton") -> bool:
         return self.left(upd_btn) and self.right(upd_btn)
+
+    async def __acall__(self, upd_btn: "UpdateButton") -> bool:
+        if self.left.type_filter == "async":
+            left_result = await self.left.__acall__(upd_btn)
+        else:
+            left_result = self.left(upd_btn)
+
+        if not left_result:
+            return False
+
+        if self.right.type_filter == "async":
+            return await self.right.__acall__(upd_btn)
+        return self.right(upd_btn)
 
 class _InlineOrFilter(InlineFilter):
     def __init__(
@@ -51,9 +78,28 @@ class _InlineOrFilter(InlineFilter):
     ) -> None:
         self.left = left
         self.right = right
+
+    @property
+    def type_filter(self) -> str:
+        if self.left.type_filter == "async" or self.right.type_filter == "async":
+            return "async"
+        return "sync"
     
     def __call__(self, upd_btn: "UpdateButton") -> bool:
         return self.left(upd_btn) or self.right(upd_btn)
+
+    async def __acall__(self, upd_btn: "UpdateButton") -> bool:
+        if self.left.type_filter == "async":
+            left_result = await self.left.__acall__(upd_btn)
+        else:
+            left_result = self.left(upd_btn)
+
+        if left_result:
+            return True
+
+        if self.right.type_filter == "async":
+            return await self.right.__acall__(upd_btn)
+        return self.right(upd_btn)
 
 class _InlineNotFilter(InlineFilter):
     def __init__(
@@ -61,8 +107,17 @@ class _InlineNotFilter(InlineFilter):
         filter: InlineFilter
     ) -> None:
         self.filter = filter
+
+    @property
+    def type_filter(self) -> str:
+        return self.filter.type_filter
     
     def __call__(self, upd_btn: "UpdateButton") -> bool:
+        return not self.filter(upd_btn)
+
+    async def __acall__(self, upd_btn: "UpdateButton") -> bool:
+        if self.filter.type_filter == "async":
+            return not await self.filter.__acall__(upd_btn)
         return not self.filter(upd_btn)
 
 
