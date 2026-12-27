@@ -73,7 +73,7 @@ class AntiSpam:
         self.max_message_length = max_message_length
         self.mute_duration = mute_duration
         
-        history_size = max(rate_max, link_max, mention_max) * 2
+        history_size = max(flood_max, rate_max, link_max, mention_max)
         self._messages: dict[str, deque] = defaultdict(lambda: deque(maxlen=history_size))
         # Keep the text of recent messages so LINK/MENTION rules can count
         # links and mentions that were actually sent in the window.
@@ -229,27 +229,45 @@ class AntiSpam:
         if self._auto_clear_task is None:
             self._auto_clear_task = asyncio.create_task(self._auto_clear_loop())
     
+    def _clear_expired(self, now: float) -> None:
+        """حذف وضعیت‌هایی که از پنجرهٔ زمانی مربوط به خود خارج شده‌اند"""
+        expired = [key for key, muted_until in self._muted.items() if now > muted_until]
+        for key in expired:
+            self._muted.pop(key, None)
+
+        max_window = max((rule.window for rule in self.rules), default=60)
+
+        for key, history in list(self._messages.items()):
+            active = [timestamp for timestamp in history if now - timestamp <= max_window]
+            if active:
+                self._messages[key] = deque(active, maxlen=history.maxlen)
+            else:
+                self._messages.pop(key, None)
+
+        for key, history in list(self._texts.items()):
+            active = [
+                (timestamp, message)
+                for timestamp, message in history
+                if now - timestamp <= max_window
+            ]
+            if active:
+                self._texts[key] = deque(active, maxlen=history.maxlen)
+            else:
+                self._texts.pop(key, None)
+
+        expired_last_messages = [
+            key
+            for key, (timestamp, _) in self._last_messages.items()
+            if now - timestamp > self.duplicate_window
+        ]
+        for key in expired_last_messages:
+            self._last_messages.pop(key, None)
+
     async def _auto_clear_loop(self):
         """حلقه پاکسازی خودکار"""
         while True:
             await asyncio.sleep(self._auto_clear_interval)
-            now = time.time()
-            
-            expired = [k for k, t in self._muted.items() if now > t]
-            for k in expired:
-                del self._muted[k]
-            
-            max_window = max((r.window for r in self.rules), default=60)
-            for key in list(self._messages.keys()):
-                self._messages[key] = deque(
-                    [t for t in self._messages[key] if now - t <= max_window],
-                    maxlen=self._messages[key].maxlen
-                )
-            for key in list(self._texts.keys()):
-                self._texts[key] = deque(
-                    [(t, text) for t, text in self._texts[key] if now - t <= max_window],
-                    maxlen=self._texts[key].maxlen
-                )
+            self._clear_expired(time.time())
     
     async def stop_auto_clear(self):
         """توقف پاکسازی خودکار"""
