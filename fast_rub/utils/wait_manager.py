@@ -104,7 +104,7 @@ class WaitManager:
         channel: Literal["sending", "banning", "forwarding", "uploading", "editing", "deleting"] = "sending",
         chat_id: str | None = None
     ) -> float:
-        if not getattr(self, channel, False) and channel != "sending":
+        if not getattr(self, channel, False):
             return 0.0
 
         count = self._get_channel_traffic(channel, chat_id)
