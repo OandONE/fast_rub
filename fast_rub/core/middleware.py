@@ -48,11 +48,27 @@ class MiddlewareManager:
             if not status_filter:
                 await next_handler(update)
                 return
+            next_called: bool = False
+            next_exception: Exception | None = None
+
+            async def guarded_next_handler(inner_update):
+                nonlocal next_called, next_exception
+                next_called = True
+                try:
+                    return await next_handler(inner_update)
+                except Exception as exc:
+                    next_exception = exc
+                    raise
+
             try:
-                await middleware(update, next_handler)
+                await middleware(update, guarded_next_handler)
             except Exception as e:
+                if e is next_exception:
+                    raise
+
                 self.logger.error(f"middleware error: {e}")
-                await next_handler(update)
+                if not next_called:
+                    await next_handler(update)
         return wrapped
     
     @property
