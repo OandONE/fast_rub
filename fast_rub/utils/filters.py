@@ -221,13 +221,59 @@ class has_metadata_type(Filter):
                     return True
         return False
 
+def _utf16_length(text: str) -> int:
+    """Return the number of UTF-16 code units in text"""
+    return sum(2 if ord(char) > 0xFFFF else 1 for char in text)
+
+
 class is_metadata_type(Filter):
     def __init__(self, type: str) -> None:
         self.type = type
+
     def __call__(self, update: 'Update') -> bool:
-        if update.new_message.metadata.meta_data_parts and len(update.new_message.metadata.meta_data_parts.data) != 1:
-            if update.new_message.metadata.meta_data_parts.data[0]["type"].lower() == self.type.lower():
+        text = update.new_message.text
+        if not text:
+            return False
+
+        metadata_parts = update.new_message.metadata.meta_data_parts
+        if not metadata_parts:
+            return False
+
+        text_length = _utf16_length(text)
+        matching_ranges: list[tuple[int, int]] = []
+
+        for metadata in metadata_parts.data:
+            if not isinstance(metadata, dict):
+                return False
+            if str(metadata.get("type", "")).casefold() != self.type.casefold():
+                return False
+
+            try:
+                start = int(metadata["from_index"])
+                length = int(metadata["length"])
+            except (KeyError, TypeError, ValueError):
+                continue
+
+            if start < 0 or length <= 0 or start >= text_length:
+                continue
+
+            end = min(start + length, text_length)
+            if end > start:
+                matching_ranges.append((start, end))
+
+        if not matching_ranges:
+            return False
+
+        # All text must be covered by one or more ranges of this metadata type
+        matching_ranges.sort()
+        covered_until = 0
+        for start, end in matching_ranges:
+            if start > covered_until:
+                return False
+            covered_until = max(covered_until, end)
+            if covered_until >= text_length:
                 return True
+
         return False
 
 class HasBold(Filter):
