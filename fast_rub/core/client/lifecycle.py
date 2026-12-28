@@ -9,6 +9,19 @@ if TYPE_CHECKING:
     from .client import Client
 
 
+def _ensure_sync_context_manager() -> None:
+    """Prevent sync context managers from leaking async lifecycle coroutines"""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return
+
+    raise RuntimeError(
+        "Client's synchronous context manager cannot be used while an event "
+        "loop is running; use 'async with' instead."
+    )
+
+
 class LifecycleMethods:
     async def start(self: "Client"):
         """Initialize or reinitialize Client runtime resources"""
@@ -567,11 +580,13 @@ class LifecycleMethods:
         await self.close(type_stop="running")
 
     def __enter__(self: "Client"):
-        self.start() # type: ignore
+        _ensure_sync_context_manager()
+        self.start()  # type: ignore
         return self
 
     def __exit__(self: "Client", exc_type, exc_val, exc_tb):
-        self.close() # type: ignore
+        _ensure_sync_context_manager()
+        self.close()  # type: ignore
 
     async def __aenter__(self: "Client"):
         await self.start()
