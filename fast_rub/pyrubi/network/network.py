@@ -244,32 +244,41 @@ class Network:
                 pbar = None
             else:
                 pbar = tqdm(desc=f'Downloading {file_name}', total=size, unit='B', unit_scale=True, unit_divisor=1024)
-        client = await self._get_client()
-        data = b''
         max_attempts = max_attempts or self.max_retries_download
-        for retry in range(max_attempts):
-            try:
-                async with client.stream('POST', url, headers=headers) as resp:
-                    resp.raise_for_status()
-                    async for chunk in resp.aiter_bytes(chunk_size):
-                        if chunk:
-                            data += chunk
-                            if pbar:
-                                pbar.update(len(chunk))
+        try:
+            client = await self._get_client()
+            for retry in range(max_attempts):
+                # A failed attempt must never contaminate the next one
+                data = bytearray()
+                try:
+                    async with client.stream('POST', url, headers=headers) as resp:
+                        resp.raise_for_status()
+                        async for chunk in resp.aiter_bytes(chunk_size):
+                            if not chunk:
+                                continue
+                            remaining = size - len(data)
+                            accepted_chunk = chunk[:remaining] if remaining > 0 else b''
+                            data.extend(accepted_chunk)
+                            if pbar and accepted_chunk:
+                                pbar.update(len(accepted_chunk))
                             if len(data) >= size:
-                                if pbar:
-                                    pbar.close()
-                                return data[:size]
-                if pbar:
-                    pbar.close()
-                return data if data else None
-            except Exception as exc:
-                self.logger.warning('Download attempt %d/%d failed: %s', retry + 1, max_attempts, exc)
-                if retry >= max_attempts - 1:
+                                return bytes(data[:size])
+
+                    if len(data) < size:
+                        raise IOError(
+                            f'Incomplete download: received {len(data)} of {size} bytes.'
+                        )
+                    return bytes(data[:size]) if data else None
+                except Exception as exc:
+                    self.logger.warning(
+                        'Download attempt %d/%d failed: %s', retry + 1, max_attempts, exc
+                    )
+                    if retry >= max_attempts - 1:
+                        raise PyrubiDownloadError('Failed to download the file!') from exc
                     if pbar:
-                        pbar.close()
-                    raise PyrubiDownloadError('Failed to download the file!') from exc
-                await asyncio.sleep(1.0)
-        if pbar:
-            pbar.close()
-        return None
+                        pbar.reset(total=size)
+                    await asyncio.sleep(1.0)
+            return None
+        finally:
+            if pbar:
+                pbar.close()
