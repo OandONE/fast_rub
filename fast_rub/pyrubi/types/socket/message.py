@@ -251,6 +251,9 @@ class Message:
     async def reply_video(self, file: str, text: str | None, file_name: str | None=None, thumb_inline: str | None=None, is_spoil: bool=False, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True):
         return await self.client.send_video(self.object_guid, file, self.message_id, text, is_spoil, thumb_inline, file_name, show_progress_bar=show_progress_bar, parse_mode=parse_mode, context=context, auto_escape=auto_escape)
 
+    async def reply_file(self, file: str, text: str | None, file_name: str | None=None, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True):
+        return await self.client.send_file(self.object_guid, file, self.message_id, text, file_name, show_progress_bar=show_progress_bar, parse_mode=parse_mode, context=context, auto_escape=auto_escape)
+
     async def reply_gif(self, file: str, text: str | None, file_name: str | None=None, thumb_inline: str | None=None, show_progress_bar: bool=False, parse_mode: Literal['Markdown', 'HTML', None]='Markdown', context: dict[str, Any] | None=None, auto_escape: bool=True):
         return await self.client.send_gif(self.object_guid, file, self.message_id, text, thumb_inline, file_name, show_progress_bar=show_progress_bar, parse_mode=parse_mode, context=context, auto_escape=auto_escape)
 
