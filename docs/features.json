@@ -972,7 +972,7 @@
               "description": "مستندات آنلاین Fast Rub را در مرورگر باز می‌کند."
           }
       ],
-      "example": "# ساخت پروژهٔ جدید\n$ fastrub new my_bot\n# خروجی:\n# ✅ پروژه 'my_bot' با موفقیت ساخته شد!\n#    📁 /home/user/my_bot\n#    📝 /home/user/my_bot/main.py\n#    🔌 /home/user/my_bot/plugins\n#    ⚙️ /home/user/my_bot/config.py\n#\n# 🚀 برای شروع:\n#    cd my_bot\n#    fastrub run\n\n# اجرای ربات\n$ cd my_bot\n$ fastrub run\n\n# اجرا با Hot Reload\n$ fastrub run --reload\n\n# اجرا با poll_interval دلخواه\n$ fastrub run -poll_interval 0.1\n\n# نمایش نسخه\n$ fastrub version\n# Fast Rub v6.11.2\n\n# باز کردن مستندات\n$ fastrub docs"
+      "example": "# ساخت پروژهٔ جدید\n$ fastrub new my_bot\n# خروجی:\n# ✅ پروژه 'my_bot' با موفقیت ساخته شد!\n#    📁 /home/user/my_bot\n#    📝 /home/user/my_bot/main.py\n#    🔌 /home/user/my_bot/plugins\n#    ⚙️ /home/user/my_bot/config.py\n#\n# 🚀 برای شروع:\n#    cd my_bot\n#    fastrub run\n\n# اجرای ربات\n$ cd my_bot\n$ fastrub run\n\n# اجرا با Hot Reload\n$ fastrub run --reload\n\n# اجرا با poll_interval دلخواه\n$ fastrub run -poll_interval 0.1\n\n# نمایش نسخه\n$ fastrub version\n# Fast Rub v<installed-version>\n\n# باز کردن مستندات\n$ fastrub docs"
   },
   {
     "id": "ORM",

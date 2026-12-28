@@ -92,11 +92,6 @@
                     "ذخیره شدن آفست آیدی در دیتابیس"
                 ],
                 [
-                    "run_start",
-                    "bool = False",
-                    "اجرای خودکار متد start (توصیه: False)"
-                ],
-                [
                     "wait_manager",
                     "WaitManager | None",
                     "مدیریت هوشمند تأخیر بین ارسال درخواست‌ها"
@@ -125,16 +120,6 @@
                     "cache",
                     "Cache | None",
                     "کلاس کش برای مدیریت کش"
-                ],
-                [
-                    "cache_max_size",
-                    "int | None",
-                    "حداکثر تعداد آیتم‌های کش"
-                ],
-                [
-                    "cache_ttl",
-                    "float | None",
-                    "مدت زمان اعتبار کش (TTL)"
                 ],
                 [
                     "max_retries_upload",
@@ -167,13 +152,8 @@
                     "حالت شبیه‌سازی (Dry Run) ربات بدون توکن و بدون اینترنت"
                 ],
                 [
-                    "http2",
-                    "bool = True",
-                    "فعال شدن http2 برای ارسال درخواست ها"
-                ],
-                [
                     "network_limits",
-                    "httpx.Limits | None = None",
+                    "httpx2.Limits | None = None",
                     "لیمیت نتورک برای ارسال درخواست ها"
                 ],
                 [
@@ -8755,7 +8735,7 @@
                     "description": "مستندات آنلاین Fast Rub را در مرورگر باز می‌کند."
                 }
             ],
-            "example": "# ساخت پروژهٔ جدید\n$ fastrub new my_bot\n# خروجی:\n# ✅ پروژه 'my_bot' با موفقیت ساخته شد!\n#    📁 /home/user/my_bot\n#    📝 /home/user/my_bot/main.py\n#    🔌 /home/user/my_bot/plugins\n#    ⚙️ /home/user/my_bot/config.py\n#\n# 🚀 برای شروع:\n#    cd my_bot\n#    fastrub run\n\n# اجرای ربات\n$ cd my_bot\n$ fastrub run\n\n# اجرا با Hot Reload\n$ fastrub run --reload\n\n# اجرا با poll_interval دلخواه\n$ fastrub run -poll_interval 0.1\n\n# نمایش نسخه\n$ fastrub version\n# Fast Rub v6.11.2\n\n# باز کردن مستندات\n$ fastrub docs"
+            "example": "# ساخت پروژهٔ جدید\n$ fastrub new my_bot\n# خروجی:\n# ✅ پروژه 'my_bot' با موفقیت ساخته شد!\n#    📁 /home/user/my_bot\n#    📝 /home/user/my_bot/main.py\n#    🔌 /home/user/my_bot/plugins\n#    ⚙️ /home/user/my_bot/config.py\n#\n# 🚀 برای شروع:\n#    cd my_bot\n#    fastrub run\n\n# اجرای ربات\n$ cd my_bot\n$ fastrub run\n\n# اجرا با Hot Reload\n$ fastrub run --reload\n\n# اجرا با poll_interval دلخواه\n$ fastrub run -poll_interval 0.1\n\n# نمایش نسخه\n$ fastrub version\n# Fast Rub v<installed-version>\n\n# باز کردن مستندات\n$ fastrub docs"
         },
         {
             "id": "ORM",
@@ -10470,11 +10450,6 @@
                     "حداکثر تلاش مجدد"
                 ],
                 [
-                    "run_start",
-                    "bool = True",
-                    "اجرای خودکار start در سازنده (در نسخهٔ ۷ False می‌شود)"
-                ],
-                [
                     "main_parse_mode",
                     "\"Markdown\" | \"HTML\" | \"Null\" | None = \"Null\"",
                     "پارس مود پیش‌فرض پیام‌ها"
@@ -10485,9 +10460,14 @@
                     "کش نتایج متودها"
                 ],
                 [
-                    "max_retries_upload / max_retries_download",
+                    "max_retries_upload",
                     "int | None = None",
-                    "حداکثر تلاش آپلود/دانلود"
+                    "حداکثر تلاش برای آپلود فایل"
+                ],
+                [
+                    "max_retries_download",
+                    "int | None = None",
+                    "حداکثر تلاش برای دانلود فایل"
                 ],
                 [
                     "wait_manager",
@@ -10498,6 +10478,41 @@
                     "defult_wait",
                     "float | None = None",
                     "مقدار پیش‌فرض تأخیر بین درخواست‌ها"
+                ],
+                [
+                    "antispam",
+                    "AntiSpam | None = None",
+                    "مدیریت ضداسپم اختصاصی یوزربات"
+                ],
+                [
+                    "save_logs",
+                    "bool = False",
+                    "ذخیره لاگ‌ها در فایل"
+                ],
+                [
+                    "view_logs",
+                    "bool = False",
+                    "نمایش لاگ‌ها در کنسول"
+                ],
+                [
+                    "log_file",
+                    "str | None = None",
+                    "مسیر فایل لاگ؛ مقدار پیش‌فرض `pyrubi.log` است"
+                ],
+                [
+                    "log_level",
+                    "int = logging.INFO",
+                    "سطح لاگ‌گیری"
+                ],
+                [
+                    "logger",
+                    "logging.Logger | None = None",
+                    "لاگر اختصاصی"
+                ],
+                [
+                    "config",
+                    "PyrubiConfig | None = None",
+                    "تنظیمات اختصاصی Pyrubi"
                 ]
             ],
             "properties": [
@@ -14467,7 +14482,7 @@
             "type": "info",
             "icon": "🐍",
             "title": "پایتون 3.10 یا بالاتر",
-            "markdown": "Fast Rub از تایپ‌هینت‌های جدید و قابلیت‌های `asyncio` استفاده می‌کنه که از **پایتون 3.10+** پشتیبانی می‌شن.\n\nنسخه پیشنهادی: **Python 3.11**، **3.12** یا **3.13**. نسخه **3.14** هم بدون مشکل پشتیبانی می‌شه، اما نسخه **3.15** هنوز تست نشده."
+            "markdown": "Fast Rub از تایپ‌هینت‌های جدید و قابلیت‌های `asyncio` استفاده می‌کنه که از **پایتون 3.10+** پشتیبانی می‌شن.\n\nنسخه‌های پیشنهادی: **Python 3.11**، **3.12**، **3.13**، **3.14** و **3.15**. نسخه‌های **3.10 تا 3.15** در ماتریس تست خودکار پروژه بررسی می‌شن."
         },
         {
             "id": "limit-upload",

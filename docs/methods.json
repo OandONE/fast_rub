@@ -91,11 +91,6 @@
         "ذخیره شدن آفست آیدی در دیتابیس"
       ],
       [
-        "run_start",
-        "bool = False",
-        "اجرای خودکار متد start (توصیه: False)"
-      ],
-      [
         "wait_manager",
         "WaitManager | None",
         "مدیریت هوشمند تأخیر بین ارسال درخواست‌ها"
@@ -124,16 +119,6 @@
         "cache",
         "Cache | None",
         "کلاس کش برای مدیریت کش"
-      ],
-      [
-        "cache_max_size",
-        "int | None",
-        "حداکثر تعداد آیتم‌های کش"
-      ],
-      [
-        "cache_ttl",
-        "float | None",
-        "مدت زمان اعتبار کش (TTL)"
       ],
       [
         "max_retries_upload",
@@ -166,13 +151,8 @@
         "حالت شبیه‌سازی (Dry Run) ربات بدون توکن و بدون اینترنت"
       ],
       [
-        "http2",
-        "bool = True",
-        "فعال شدن http2 برای ارسال درخواست ها"
-      ],
-      [
         "network_limits",
-        "httpx.Limits | None = None",
+        "httpx2.Limits | None = None",
         "لیمیت نتورک برای ارسال درخواست ها"
       ],
       [

@@ -2084,7 +2084,10 @@ class Client:
                 await rtc_connection.close()
             asyncio.create_task(rtc_connection.close())
         except ImportError:
-            raise ImportError("The aiortc library is not installed! for install: 'pip install aiortc' or 'pip install "fastrub[pyrubi,pyrubi-rtc]"'")
+            raise ImportError(
+                'The aiortc library is not installed! Install it with: '
+                'pip install aiortc or pip install "fastrub[pyrubi,pyrubi-rtc]"'
+            )
 
     def on_ready(self):
         """Run a callback when the client is ready to make requests"""
