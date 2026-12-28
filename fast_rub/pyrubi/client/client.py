@@ -207,6 +207,7 @@ class Client:
         self.private = private
         self.show_progress_bar = show_progress_bar
         self._is_started = False
+        self._is_starting = False
         self.max_retries = max_retries
         self.main_parse_mode: Literal['Markdown', 'HTML', 'Null', None] = main_parse_mode
         self.cache = cache
@@ -352,40 +353,83 @@ class Client:
         return self.private
 
     async def start(self):
-        self.logger.info(
-            "Starting Pyrubi client (platform=%s, api_version=%s)",
-            self.platform,
-            self.api_version,
-        )
-        self._is_started = True
+        if self._is_started:
+            return
+        if self._is_starting:
+            raise RuntimeError("Pyrubi client startup is already in progress")
+
+        self._is_starting = True
         created_session = False
-        if self.session:
-            from ..sessions import Sessions
-            self.sessions = Sessions(self)
-            if self.sessions.check_session_exists():
-                self.session_data = self.sessions.load_session_data()
-                self.logger.info("Session loaded from %s.pyrubi", self.session)
+        try:
+            self.logger.info(
+                "Starting Pyrubi client (platform=%s, api_version=%s)",
+                self.platform,
+                self.api_version,
+            )
+            if self.session:
+                from ..sessions import Sessions
+                self.sessions = Sessions(self)
+                if self.sessions.check_session_exists():
+                    self.session_data = self.sessions.load_session_data()
+                    self.logger.info("Session loaded from %s.pyrubi", self.session)
+                else:
+                    self.logger.info("No saved session found; starting authentication")
+                    self.session_data = {}
+                    self._initialize_api(self.session_data)
+                    self.session_data = await self.sessions.create_session()
+                    created_session = True
+                    self.logger.info("Authentication completed and session was created")
             else:
-                self.logger.info("No saved session found; starting authentication")
-                self.session_data = {}
-                self._initialize_api(self.session_data)
-                self.session_data = await self.sessions.create_session()
-                created_session = True
-                self.logger.info("Authentication completed and session was created")
+                from ..utils import Utils
+                self.session_data = {
+                    'auth': self.auth,
+                    'private_key': Utils.privateParse(private=self.private) if self.private else None,
+                }
+
+            self.auth = self.session_data['auth']
+            self.private = self.session_data['private_key']
+            if created_session and hasattr(self, 'network'):
+                await self.network.close()
+            self._initialize_api(self.session_data)
+            if created_session:
+                await self.register_device(device_model=generate_device_name(platform=self.platform))
+                print(f'\nSign in as "{self.session}" was successful.')
+            await self._process_on_start()
+            await self._process_on_ready()
+        except BaseException:
+            self._is_started = False
+            try:
+                await self._cleanup_failed_start()
+            except BaseException:
+                self.logger.exception("Failed to clean up after Pyrubi startup failure")
+            raise
         else:
-            from ..utils import Utils
-            self.session_data = {'auth': self.auth, 'private_key': Utils.privateParse(private=self.private) if self.private else None}
-        self.auth = self.session_data['auth']
-        self.private = self.session_data['private_key']
-        if created_session and hasattr(self, 'network'):
-            await self.network.close()
-        self._initialize_api(self.session_data)
-        if created_session:
-            await self.register_device(device_model=generate_device_name(platform=self.platform))
-            print(f'\nSign in as "{self.session}" was successful.')
-        await self._process_on_start()
-        await self._process_on_ready()
+            self._is_started = True
+        finally:
+            self._is_starting = False
+
         self.logger.info("Pyrubi client is ready")
+
+    async def _cleanup_failed_start(self) -> None:
+        """Release runtime resources created by an unsuccessful startup"""
+        background = getattr(self, "_background", None)
+        if background is not None:
+            try:
+                background.cancel_all()
+            except Exception:
+                self.logger.exception("Failed to cancel Pyrubi startup background tasks")
+
+        network = getattr(self, "network", None)
+        if network is not None:
+            try:
+                await network.close()
+            except Exception:
+                self.logger.exception("Failed to close Pyrubi network after startup failure")
+
+        for attribute in ("_background", "crypto", "template", "network", "socket"):
+            self.__dict__.pop(attribute, None)
+
+        self.session_data = {}
 
     def _extract_message_id(self, result: dict) -> str | None:
         if not isinstance(result, dict):
