@@ -2119,6 +2119,13 @@ class Client:
             except Exception as e:
                 raise e
 
+    async def _process_on_run(self):
+        for handler in self._on_run_handlers:
+            try:
+                await UtilsFastRub.run_handler(handler)
+            except Exception:
+                self.logger.exception("Pyrubi on_run callback failed")
+
     async def _process_after_run(self):
         for handler in self._after_run_handlers:
             try:

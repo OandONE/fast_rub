@@ -19,6 +19,7 @@ class Socket:
         self.handlers = {}
         self._running = False
         self._ws = None
+        self._keep_alive_task: asyncio.Task | None = None
 
     async def connect(self):
         print('Connecting to the WebSocket...')
@@ -55,7 +56,9 @@ class Socket:
                         await self.on_message(message)
 
         finally:
+            self._running = False
             self._ws = None
+            await self._stop_keep_alive()
 
             if antispam is not None:
                 shutdown = getattr(antispam, 'shutdown', None)
@@ -66,13 +69,37 @@ class Socket:
                     except Exception:
                         pass
                 else:
-                    await antispam.stop_auto_clear()
+                    try:
+                        await antispam.stop_auto_clear()
+                    except Exception:
+                        pass
+
+            await self.client._process_after_run()
 
     async def on_open(self, ws):
         await self.handshake(ws)
-        asyncio.create_task(self.keep_alive(ws))
+        self._keep_alive_task = asyncio.create_task(self.keep_alive(ws))
         await self.client._process_on_live()
+        if self._running:
+            await self.client._process_on_run()
         print('Connected.')
+
+    async def _stop_keep_alive(self):
+        task = self._keep_alive_task
+        self._keep_alive_task = None
+
+        if task is None or task is asyncio.current_task():
+            return
+
+        if not task.done():
+            task.cancel()
+
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        except Exception as error:
+            await self.client._process_on_error(e=error)
 
     async def handshake(self, ws, data=None):
         payload = data or json.dumps({
@@ -83,8 +110,6 @@ class Socket:
         await ws.send_text(payload)
 
     async def keep_alive(self, ws):
-        await self.client._process_after_run()
-
         while self._running:
             try:
                 await asyncio.sleep(30)
@@ -185,6 +210,7 @@ class Socket:
 
     async def stop(self):
         self._running = False
+        await self._stop_keep_alive()
         antispam = self.client.antispam
 
         if antispam is not None:
