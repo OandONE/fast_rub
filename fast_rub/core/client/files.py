@@ -49,9 +49,15 @@ class FileMethods:
         self.logger.debug("get_download_file_url called")
         if self.wait_manager and self.wait_manager.track_after_send:
             self.wait_manager.add_traffic(channel="uploading")
-        wait_manager = wait_send or (await self.wait_manager.get_time("uploading") if self.wait_manager else None)
-        if wait_manager:
-            await asyncio.sleep(wait_manager)
+        wait_time = (
+            wait_send
+            if wait_send is not None
+            else await self.wait_manager.get_time("uploading")
+            if self.wait_manager
+            else None
+        )
+        if wait_time:
+            await asyncio.sleep(wait_time)
         file = await self.get_file(id_file)
         url = file["download_url"]
         return url
@@ -86,12 +92,7 @@ class FileMethods:
     ) -> None:
         """download file / دانلود فایل"""
         self.logger.debug("download_file called")
-        if self.wait_manager and self.wait_manager.track_after_send:
-            self.wait_manager.add_traffic(channel="uploading")
-        wait_manager = wait_send or (await self.wait_manager.get_time("uploading") if self.wait_manager else None)
-        if wait_manager:
-            await asyncio.sleep(wait_manager)
-        url = await self.get_download_file_url(id_file)
+        url = await self.get_download_file_url(id_file, wait_send=wait_send)
         await self.download_by_url(url, path, show_progress, max_retries) # type: ignore
 
     # endregion
@@ -115,6 +116,54 @@ class FileMethods:
         response = await self.network.upload(url, file, file_name, show_progress, chunk_size)
         return response
 
+    async def _send_file_by_file_id_impl(
+        self: "Client",
+        chat_id: str,
+        file_id: str,
+        text: str | None = None,
+        reply_to_message_id: str | None = None,
+        disable_notification: bool | None = None,
+        auto_delete: int | None = None,
+        parse_mode: Literal["Markdown", "HTML", None] = "Markdown",
+        meta_data: list | None = None,
+        inline_keypad: list | KeyPad | None = None,
+        keypad: list | KeyPad | None = None,
+        resize_keyboard: bool | None = True,
+        on_time_keyboard: bool | None = False,
+        context: dict | None = None,
+        auto_escape: bool = True,
+    ) -> msg_update:
+        """Send an uploaded file without applying the managed-action lifecycle."""
+        self.logger.debug("send_file_by_id called")
+
+        _text = text
+        _meta_data = meta_data if meta_data is not None else []
+        _parse_mode = parse_mode
+
+        if context is not None and _text:
+            _text, extra_metadata = self.render(_text, parse_mode=_parse_mode, auto_escape=auto_escape, **context)
+            _meta_data = _meta_data + extra_metadata
+            # TemplateEngine already parsed the rendered template and returned metadata
+            # Avoid parsing the cleaned text a second time; this also protects user values
+            _parse_mode = None
+
+        metadata = []
+        Utils.check_id_raise(chat_id)
+        if _text:
+            metadata, _text  = self._parse_mode_text(_text, _parse_mode)
+        data = {
+            "chat_id": chat_id,
+            "text": _text,
+            "file_id": file_id,
+            "reply_to_message_id": reply_to_message_id,
+            "disable_notification": disable_notification,
+        }
+        data = Utils.data_format(data, inline_keypad,keypad,resize_keyboard,on_time_keyboard, metadata=metadata, meta_data=_meta_data)
+        sending = await self.network.send_request("sendFile", data)
+        sending["chat_id"] = chat_id
+        await self._manage_auto_delete(sending, auto_delete)
+        return msg_update(sending, self)
+
     @_managed_action(channel='sending', tracked={'chat_id': 'chat_id'}, hooks={})
     async def send_file_by_file_id(
         self: "Client",
@@ -135,35 +184,22 @@ class FileMethods:
         auto_escape: bool = True,
     ) -> msg_update:
         """sending file by file id / ارسال فایل با آیدی فایل"""
-        self.logger.debug("send_file_by_id called")
-
-        _text = text
-        _meta_data = meta_data if meta_data is not None else []
-        _parse_mode = parse_mode
-
-        if context is not None and _text:
-            _text, extra_metadata = self.render(_text, parse_mode=_parse_mode, auto_escape=auto_escape, **context)
-            _meta_data = _meta_data + extra_metadata
-            # TemplateEngine already parsed the rendered template and returned metadata
-            # Avoid parsing the cleaned text a second time; this also protects user values
-            _parse_mode = None
-        
-        metadata = []
-        Utils.check_id_raise(chat_id)
-        if _text:
-            metadata, _text  = self._parse_mode_text(_text, _parse_mode)
-        data = {
-            "chat_id": chat_id,
-            "text": _text,
-            "file_id": file_id,
-            "reply_to_message_id": reply_to_message_id,
-            "disable_notification": disable_notification,
-        }
-        data = Utils.data_format(data, inline_keypad,keypad,resize_keyboard,on_time_keyboard, metadata=metadata, meta_data=_meta_data)
-        sending = await self.network.send_request("sendFile", data)
-        sending["chat_id"] = chat_id
-        await self._manage_auto_delete(sending, auto_delete)
-        return msg_update(sending, self)
+        return await self._send_file_by_file_id_impl(
+            chat_id=chat_id,
+            file_id=file_id,
+            text=text,
+            reply_to_message_id=reply_to_message_id,
+            disable_notification=disable_notification,
+            auto_delete=auto_delete,
+            parse_mode=parse_mode,
+            meta_data=meta_data,
+            inline_keypad=inline_keypad,
+            keypad=keypad,
+            resize_keyboard=resize_keyboard,
+            on_time_keyboard=on_time_keyboard,
+            context=context,
+            auto_escape=auto_escape,
+        )
 
     async def request_send_file(
         self: "Client",
@@ -217,7 +253,7 @@ class FileMethods:
             chunk_size=chunk_size
         )
         file_id = upload_file["file_id"]
-        send = await self.send_file_by_file_id(
+        send = await self._send_file_by_file_id_impl(
             chat_id=chat_id,
             file_id=file_id,
             text=text,

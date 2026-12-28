@@ -482,7 +482,6 @@ class MessageMethods:
 
     # endregion
 
-    @_managed_action(channel='sending', tracked={'chat_id': 'from_chat_id', 'to_chat_id': 'to_chat_id'}, hooks={})
     async def resend_message(
         self: "Client",
         message_id: str,
@@ -501,7 +500,10 @@ class MessageMethods:
     ) -> msg_update:
         """re send message / ارسال مجدد پیام"""
         self.logger.debug("resend_message called")
-        
+        if self.config.validate_chat_id:
+            Utils.check_id_raise(from_chat_id)
+            Utils.check_id_raise(to_chat_id)
+
         msg = await self.get_message_by_id(from_chat_id, message_id)
         if msg:
             text = msg.new_message.text
@@ -523,7 +525,8 @@ class MessageMethods:
                     text=_text,
                     auto_delete=auto_delete,
                     parse_mode=_parse_mode,
-                    meta_data=_meta_data
+                    meta_data=_meta_data,
+                    wait_send=wait_send,
                 )
             if file_file_id:
                 download_name = name_save_file if name_save_file else file_file_name
@@ -544,7 +547,8 @@ class MessageMethods:
                     meta_data=_meta_data,
                     show_progress=show_progress,
                     chunk_size=chunk_size,
-                    type_file=type_file
+                    type_file=type_file,
+                    wait_send=wait_send,
                 )
             self.logger.warning("Can't Find Message !")
             raise KeyError("Can't Find Message !")
