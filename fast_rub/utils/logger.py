@@ -32,6 +32,7 @@ def setup_logging(
     if root_logger.handlers:
         for h in root_logger.handlers[:]:
             root_logger.removeHandler(h)
+            h.close()
     root_logger.setLevel(level)
     formatter = logging.Formatter(LOG_FORMAT)
     if log_to_file:

@@ -22,21 +22,21 @@ class props(MutableMapping):
 
     # ---------------- Dict-like behavior ----------------
     def __getitem__(self, key):
-        if isinstance(self._data, dict):
+        if isinstance(self._data, (dict, list)):
             return self._data[key]
-        raise TypeError("Cannot use key indexing on a list")
+        raise TypeError(f"Cannot index {type(self._data).__name__}")
 
     def __setitem__(self, key, value):
-        if isinstance(self._data, dict):
+        if isinstance(self._data, (dict, list)):
             self._data[key] = self._wrap_value(value)
         else:
-            raise TypeError("Cannot use key indexing on a list")
+            raise TypeError(f"Cannot assign an item in {type(self._data).__name__}")
 
     def __delitem__(self, key):
-        if isinstance(self._data, dict):
+        if isinstance(self._data, (dict, list)):
             del self._data[key]
         else:
-            raise TypeError("Cannot use key indexing on a list")
+            raise TypeError(f"Cannot delete an item from {type(self._data).__name__}")
 
     def __iter__(self):
         return iter(self._data)

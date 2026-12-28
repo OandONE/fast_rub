@@ -542,7 +542,7 @@ class UpdateMethods:
                     if type_error == "full":
                         error = format_exc()
                     elif type_error == "message":
-                        error = e
+                        error = str(e)
                     elif type_error == "type":
                         error = type(e).__name__
                     else:

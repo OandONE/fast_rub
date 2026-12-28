@@ -393,7 +393,8 @@ class HandlerMethods:
 
                     except Exception as e:
                         await self._process_on_error(
-                            e=e
+                            e=e,
+                            update=update,
                         )
                         return None
                 handler_info = {

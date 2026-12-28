@@ -681,11 +681,12 @@ class MessageMethods:
             self.logger.info("در حال جستجو پیام در بین پیام های ذخیره شده ...")
             for msg in self.messages:
                 if isinstance(msg, Update):
-                    messages.append(msg)
+                    if chat_id is not None and msg.chat_id != chat_id:
+                        continue
                     if msg.new_message.message_id == message_id:
-                        if msg.chat_id == chat_id or chat_id is None:
-                            self.logger.info("پیام ها در بین پیام های ذخیره شده پیدا شد !")
-                            return list(messages)
+                        self.logger.info("پیام ها در بین پیام های ذخیره شده پیدا شد !")
+                        return list(messages)
+                    messages.append(msg)
             messages.clear()
             self.logger.warning("پیام ها در بین پیام های ذخیره شده پیدا نشد !")
         
@@ -707,11 +708,12 @@ class MessageMethods:
                 for msg in updates["updates"]:
                     if msg.get("type") == "NewMessage":
                         message = Update(msg, self)
-                        messages.append(message)
+                        if chat_id is not None and message.chat_id != chat_id:
+                            continue
                         if message.new_message.message_id == message_id:
-                            if message.chat_id == chat_id or chat_id is None:
-                                self.logger.info("پیام ها در get_updates پیدا شدند !")
-                                return list(messages)
+                            self.logger.info("پیام ها در get_updates پیدا شدند !")
+                            return list(messages)
+                        messages.append(message)
                 
                 if update_count < limit_search:
                     self.logger.info("به انتهای پیام‌ها رسیدیم.")
