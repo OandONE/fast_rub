@@ -2072,7 +2072,7 @@ class Client:
             if is_ok:
                 for handler in self._on_ready_handlers:
                     try:
-                        await handler()
+                        await UtilsFastRub.run_handler(handler)
                     except Exception as e:
                         raise e
             else:
@@ -2081,7 +2081,7 @@ class Client:
     async def _process_on_start(self):
         for handler in self._on_start_handlers:
             try:
-                await handler()
+                await UtilsFastRub.run_handler(handler)
             except Exception as e:
                 raise e
 
@@ -2105,7 +2105,7 @@ class Client:
                     else:
                         error = 'error invalid input'
                         print(error)
-                    await error_handler(error, update)
+                    await UtilsFastRub.run_handler(error_handler, error, update)
                 except Exception as exc:
                     print(f'Error in on_error handler : {exc}')
         else:
@@ -2115,7 +2115,7 @@ class Client:
         self.logger.info("Pyrubi websocket connection established")
         for handler in self._on_live_handlers:
             try:
-                await handler()
+                await UtilsFastRub.run_handler(handler)
             except Exception as e:
                 raise e
 
@@ -2129,18 +2129,14 @@ class Client:
     async def _process_after_run(self):
         for handler in self._after_run_handlers:
             try:
-                result = handler()
-                if asyncio.iscoroutine(result):
-                    await result
+                await UtilsFastRub.run_handler(handler)
             except Exception as e:
                 raise e
 
     async def _process_before_run(self):
         for handler in self._before_run_handlers:
             try:
-                result = handler()
-                if asyncio.iscoroutine(result):
-                    await result
+                await UtilsFastRub.run_handler(handler)
             except Exception as e:
                 raise e
 
