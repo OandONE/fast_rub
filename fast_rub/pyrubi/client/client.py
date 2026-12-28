@@ -1704,7 +1704,7 @@ class Client:
     async def _api_send_poll(self, object_guid: str, question: str, options: list, allows_multiple_responses: bool=True, is_anonymous: bool=False, type: Literal['Quiz', 'Regular']='Regular', message_id: str | None=None, correct_option_index: int | None=None, hint: str | None=None) -> dict:
         if not type in ['Quiz', 'Regular']:
             raise ValueError('type poll invalid ! type shoud is "Quiz" or "Regular".')
-        if len(options) > 2:
+        if len(options) < 2:
             raise IndexError('Len for options is low ! Minimum for options is 2.')
         data = {'object_guid': object_guid, 'question': question, 'options': options, 'allows_multiple_answers': allows_multiple_responses, 'is_anonymous': is_anonymous, 'reply_to_message_id': message_id, 'type': type, 'rnd': Utils.randomRnd()}
         if type == 'Quiz':
