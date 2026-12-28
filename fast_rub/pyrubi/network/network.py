@@ -72,6 +72,14 @@ class Network:
             await self._client.aclose()
             self._client = None
 
+    async def get_url_content(self, url: str) -> bytes:
+        """Fetch raw URL content using the managed HTTP client"""
+        client = await self._get_client()
+        async with self._rate_sem:
+            response = await client.get(url)
+        response.raise_for_status()
+        return response.content
+
     async def request(self, method: str, input: dict[str, Any] | None=None, tmp_session: bool=False, attempt: int=0, max_attempt: int=2) -> dict[str, Any]:
         """
         Encrypt + send request to the Rubika API.

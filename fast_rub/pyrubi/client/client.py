@@ -1475,7 +1475,15 @@ class Client:
                 return
             input: dict = {'file_inline': {'dc_id': upload_data['dc_id'], 'file_id': upload_data['id'], 'file_name': upload_data['file_name'], 'size': upload_data['size'], 'mime': upload_data['mime'], 'access_hash_rec': upload_data['access_hash_rec'], 'type': type, 'is_spoil': is_spoil}, 'object_guid': object_guid, 'rnd': Utils.randomRnd(), 'reply_to_message_id': message_id}
             if type in ['Image', 'Video', 'Gif', 'VideoMessage']:
-                custom_thumb_inline = Utils.getImageThumbnail(custom_thumb_inline if isinstance(custom_thumb_inline, bytes) else (await self.network._client.request('GET', custom_thumb_inline)).content if Utils.checkLink(custom_thumb_inline) else open(custom_thumb_inline, 'rb').read()) if custom_thumb_inline else None # pyright: ignore[reportOptionalMemberAccess]
+                if custom_thumb_inline:
+                    if isinstance(custom_thumb_inline, bytes):
+                        thumb_data = custom_thumb_inline
+                    elif Utils.checkLink(custom_thumb_inline):
+                        thumb_data = await self.network.get_url_content(custom_thumb_inline)
+                    else:
+                        with open(custom_thumb_inline, 'rb') as thumb_file:
+                            thumb_data = thumb_file.read()
+                    custom_thumb_inline = Utils.getImageThumbnail(thumb_data)
                 video_data = []
                 if not type == 'Image':
                     video_data: list = list(Utils.getVideoData(upload_data['file']))
@@ -1729,9 +1737,7 @@ class Client:
             by = thumb_inline
         elif isinstance(thumb_inline, str):
             if Utils.checkLink(thumb_inline):
-                by = (await self.network._client.request('GET', thumb_inline)).content # pyright: ignore[reportOptionalMemberAccess]
-                if not isinstance(by, bytes):
-                    raise ValueError('Error !')
+                by = await self.network.get_url_content(thumb_inline)
             else:
                 with open(thumb_inline, 'rb') as file:
                     by = file.read()
