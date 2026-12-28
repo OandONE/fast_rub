@@ -2075,7 +2075,7 @@
     {
         "id": "PyrubiTemplate",
         "title": "🧩 قالب و محافظت تزریق (Template)",
-        "description": "در همهٔ متودهای ارسال متن/کپشن یوزربات می‌توانید با `context={{\"name\": \"علی\"}}` متغیرهای `{{ name }}` را در متن جایگزین کنید. مارک‌داونِ خودِ قالب فعال می‌ماند ولی مقادیر context به‌صورت متن خام درج می‌شوند (محافظت Injection) — یعنی کاربر نمی‌تواند با فرستادن `**bold**` یا `<b>` ظاهر پیام را خراب کند. با `auto_escape=False` مقادیر آزادانه پارس می‌شوند.",
+        "description": "در متدهای ارسال متن و کپشن یوزربات می‌توانید با پارامتر context مقدارهای قالب مانند `{{ name }}` را جایگزین کنید. متن ثابت قالب تفسیر می‌شود، اما مقدارهای context به‌صورت متن امن درج می‌شوند تا ورودی کاربر نتواند قالب‌بندی دلخواهی تزریق کند. با `auto_escape=False` می‌توانید این رفتار را غیرفعال کنید.",
         "class_signature": "TemplateEngine (fast_rub.utils.template)",
         "note": "پارامترهای context و auto_escape روی send_text، send_message، همهٔ ارسال‌های رسانه‌ای (کپشن)، edit_message، resend_message و reply/reply_* روی Message در دسترس‌اند. متود bot.render هم برای رندر جداگانه وجود دارد.",
         "methods": [
@@ -2126,7 +2126,7 @@
                 ]
             }
         ],
-        "example": "from fast_rub.pyrubi import Client\n\nbot = Client(\"my_userbot\")\n\n@bot.on_message()\nasync def handler(msg):\n    # مارک‌داونِ قالب فعال می‌ماند، ولی ورودی کاربر خنثی می‌شود\n    await msg.reply(\n        \"سلام **{{name}}**! پیامت: {{text}}\",\n        context={{\"name\": msg.author_title, \"text\": msg.text}},\n    )"
+        "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nasync def main():\n    bot = Client(\"my_userbot\")\n\n    @bot.on_message()\n    async def handler(msg):\n        await msg.reply(\n            \"سلام **{{name}}**! پیامت: {{text}}\",\n            context={\"name\": msg.author_title, \"text\": msg.text},\n        )\n\n    await bot.run()\n\nasyncio.run(main())"
     },
     {
         "id": "PyrubiMedia",
@@ -2320,33 +2320,58 @@
                 "params": []
             },
             {
-                "name": "getLiveComments",
-                "signature": "await bot.getLiveComments(access_token, live_id)",
+                "name": "get_live_comments",
+                "signature": "await bot.get_live_comments(access_token, live_id)",
                 "description": "کامنت‌های پخش زنده",
-                "params": []
+                "params": [
+                    [
+                        "access_token",
+                        "str",
+                        "توکن دسترسی پخش زنده"
+                    ],
+                    [
+                        "live_id",
+                        "str",
+                        "شناسهٔ پخش زنده"
+                    ]
+                ],
+                "returns": "dict"
             },
             {
-                "name": "getLivePlayUrl",
-                "signature": "await bot.getLivePlayUrl(access_token, live_id)",
+                "name": "get_live_play_url",
+                "signature": "await bot.get_live_play_url(access_token, live_id)",
                 "description": "آدرس پخش زنده",
-                "params": []
+                "params": [
+                    [
+                        "access_token",
+                        "str",
+                        "توکن دسترسی پخش زنده"
+                    ],
+                    [
+                        "live_id",
+                        "str",
+                        "شناسهٔ پخش زنده"
+                    ]
+                ],
+                "returns": "dict"
             },
             {
-                "name": "requestCall",
-                "signature": "await bot.requestCall(object_guid, call_type)",
+                "name": "request_call",
+                "signature": "await bot.request_call(object_guid, call_type)",
                 "description": "شروع تماس صوتی/تصویری",
                 "params": [
                     [
                         "object_guid",
                         "str",
-                        "شناسهٔ چت (گوید کاربر/گروه/کانال)"
+                        "شناسهٔ چت"
                     ],
                     [
                         "call_type",
                         "str",
                         "نوع تماس"
                     ]
-                ]
+                ],
+                "returns": "dict"
             },
             {
                 "name": "discard_call",
@@ -3358,7 +3383,7 @@
                 ]
             }
         ],
-        "example": "from fast_rub.pyrubi import Client, AntiSpam, SpamViolation\n\nbot = Client(\n    session=\"my_account\",\n    antispam=AntiSpam(\n        flood_max=5,\n        flood_window=3.0,\n        action=\"delete\",\n        actions={SpamViolation.LINK_SPAM: \"mute\"},\n        mute_seconds=120,\n        ignore_admins=True,\n        warn_text=\"🚫 {reason}\",\n    ),\n)\n\n@bot.on_message()\nasync def handler(msg):\n    await msg.reply(\"پیام سالم ✅\")\n\nbot.run()"
+        "example": "import asyncio\nfrom fast_rub.pyrubi import Client, AntiSpam, SpamViolation\n\nasync def main():\n    bot = Client(\n        session=\"my_account\",\n        antispam=AntiSpam(\n            flood_max=5,\n            flood_window=3.0,\n            action=\"delete\",\n            actions={SpamViolation.LINK_SPAM: \"mute\"},\n            mute_seconds=120,\n            ignore_admins=True,\n            warn_text=\"🚫 {reason}\",\n        ),\n    )\n\n    @bot.on_message()\n    async def handler(msg):\n        await msg.reply(\"پیام سالم ✅\")\n\n    await bot.run()\n\nasyncio.run(main())"
     },
     {
         "id": "PyrubiFilters",
@@ -3809,8 +3834,8 @@
     {
         "id": "Plugins",
         "title": "🔌 سیستم پلاگین (Plugins)",
-        "description": "سیستم پلاگین Fast Rub به شما اجازه می‌دهد قابلیت‌های ربات را به‌صورت ماژولار و قابل اشتراک‌گذاری توسعه دهید. هر پلاگین یک فایل `.py` با تابع `setup(client)` است که به کلاینت دسترسی کامل دارد.",
-        "note": "⚠️ پلاگین‌ها به کلاینت دسترسی کامل دارند. فقط از منابع معتبر استفاده کنید.",
+        "description": "سیستم پلاگین UserBot امکان بارگذاری قابلیت‌ها از فایل‌های مستقل را می‌دهد. هر پلاگین باید تابع همگام `setup(client)` داشته باشد؛ تابع setup می‌تواند handlerهای async ثبت کند. متدهای `load_plugins()` و `load_plugin()` همگام‌اند.",
+        "note": "تابع `setup(client)` باید همگام باشد؛ PluginManager آن را await نمی‌کند. پلاگین‌ها به Client دسترسی کامل دارند و فقط باید از منابع معتبر بارگذاری شوند.",
         "class_signature": "class PluginManager",
         "methods": [
             {
@@ -3858,7 +3883,7 @@
                 "description": "یک فایل پلاگین مشخص را لود می‌کند. فایل باید تابع `setup(client)` داشته باشد."
             }
         ],
-        "example": "from fast_rub.pyrubi import Client, filters\n\nbot = Client(\"my_bot\")\n\n# لود همه پلاگین‌ها از پوشه\nbot.load_plugins(\"my_plugins\")\n\n# لود یه پلاگین خاص\nbot.load_plugin(\"plugins/admin.py\")\n\n# محتوای یه پلاگین نمونه (plugins/admin.py)\nasync def setup(client):\n    @client.on_message(filters.text(\"/admin\"))\n    async def admin_panel(msg):\n        await msg.reply(\"🔧 پنل ادمین\")\n\n@bot.on_message()\nasync def handler(msg):\n    await msg.reply(\"سلام!\")\n\nawait bot.run()"
+        "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"my_userbot\")\n\n# plugins/admin.py:\ndef setup(client):\n    @client.on_message()\n    async def admin_panel(msg):\n        if msg.text == \"/admin\":\n            await msg.reply(\"پنل ادمین\")\n\n# بارگذاری پلاگین‌ها همگام است.\ncount = bot.load_plugins(\"plugins\")\nloaded = bot.load_plugin(\"plugins/admin.py\")\n\nasync def main():\n    await bot.run()\n\nasyncio.run(main())"
     },
     {
         "id": "PyrubiVoiceChat",
@@ -4025,6 +4050,6 @@
                 ]
             }
         ],
-        "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"music_userbot\")\n\nasync def main():\n    await bot.start()\n    session = bot.voice_chats.for_chat(\"g0YOUR_GROUP_GUID\")\n    player = await session.play(\"https://example.com/audio.mp3\")\n\n    player.timeline.at(60).set_volume(0.7)\n    player.timeline.at(90).set_speed(2.0)\n    player.timeline.at(120).seek(45)\n\n    await asyncio.sleep(30)\n    await player.pause()\n    await player.resume()\n    await session.close()\n    await bot.voice_chats.close_all()\n\nasyncio.run(main())"
+        "example": "import asyncio\nfrom fast_rub.pyrubi import Client\n\nbot = Client(\"music_userbot\")\n\nasync def main():\n    await bot.start()\n    session = bot.voice_chats.for_chat(\"g0YOUR_GROUP_GUID\")\n    player = await session.play(\"https://example.com/audio.mp3\")\n\n    player.timeline.at(60).set_volume(0.7)\n    player.timeline.at(90).set_speed(2.0)\n    player.timeline.at(120).seek(45)\n\n    await asyncio.sleep(30)\n    await player.pause()\n    await player.resume()\n    await session.close()\n    await bot.voice_chats.close_all()\n    await bot.close()\n\nasyncio.run(main())"
     }
 ]

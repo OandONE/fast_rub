@@ -274,28 +274,33 @@ bot.add_conversation(register)
 
 ## 🔍 فیلترها
 
-۲۰۰+ فیلتر آماده
+Fast Rub ده‌ها فیلتر آماده دارد که می‌توانید آن‌ها را با `&`، `|` و `~` ترکیب کنید.
 
 ```python
 from fast_rub import filters
 
-# فیلتر ساده
 @bot.on_message(filters.text("/start"))
+async def start_handler(msg):
+    await msg.reply("سلام!")
 
-# ترکیب (AND)
 @bot.on_message(filters.text("/admin") & filters.is_user)
+async def admin_handler(msg):
+    await msg.reply("دسترسی مدیر")
 
-# ترکیب (OR)
 @bot.on_message(filters.text("/help") | filters.text("راهنما"))
+async def help_handler(msg):
+    await msg.reply("راهنما")
 
-# NOT
-@bot.on_message(~filters.is_group)  # فقط PV
+@bot.on_message(~filters.is_group)  # فقط چت خصوصی
+async def private_handler(msg):
+    await msg.reply("پیام خصوصی")
 
-# Async - چک دیتابیس
-@bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
+# فیلترهای شرطی/دیتابیس نیز قابل استفاده‌اند:
+# @bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
 
-# Inline Filters (دکمه‌های شیشه‌ای)
 @bot.on_button(filters.button_id("home") & filters.sender_ids(["admin_id"]))
+async def home_button(button):
+    await button.send_text("دکمهٔ خانه انتخاب شد.")
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -304,16 +309,31 @@ from fast_rub import filters
 
 ## 🗄️ ORM داخلی
 
-لایه دیتابیس بر پایه SQLite و `aiosqlite` است. برای دیدن پیاده‌سازی ORM به [ماژول دیتابیس](https://github.com/OandONE/fast_rub/tree/main/fast_rub/db) و برای تغییرات نسخهٔ ۷ به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
+لایهٔ دیتابیس بر پایهٔ SQLite و `aiosqlite` است. برای دیدن API کامل به [ماژول دیتابیس](https://github.com/OandONE/fast_rub/tree/main/fast_rub/db) و برای تغییرات نسخهٔ ۷ به [راهنمای مهاجرت](MIGRATION.md) مراجعه کنید.
 
 ```python
+import asyncio
 from fast_rub.db import DataBase
 
-db = DataBase("my_bot.db")
-await db.start({"users": {"chat_id": "TEXT", "name": "TEXT"}})
+async def main():
+    db = DataBase("my_bot.db")
+    await db.start({
+        "users": {
+            "chat_id": "TEXT NOT NULL",
+            "name": "TEXT",
+        }
+    })
 
-await db.write("users", {"chat_id": "123", "name": "علی"})
-user = await db.find("users", "*", {"chat_id": "123"})
+    try:
+        await db.write("users", {"chat_id": "u...", "name": "کاربر نمونه"})
+        user = await db.find("users", "*", {"chat_id": "u..."})
+        print(user)
+
+        # update/delete به شرط WHERE غیرخالی نیاز دارند.
+    finally:
+        await db.close()
+
+asyncio.run(main())
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -322,7 +342,7 @@ user = await db.find("users", "*", {"chat_id": "123"})
 
 ## 🧠 WaitManager
 
-مدیریت هوشمند ترافیک - قوی‌ترین سیستم مدیریت Rate Limit در بین تمام فریم‌ورک‌های روبیکا. کافی است به Client بدهید - بقیه خودکار انجام می‌شود.
+مدیریت ترافیک درخواست‌ها در چند کانال مستقل؛ می‌توانید آن را به Client بدهید تا زمان انتظار درخواست‌های پشتیبانی‌شده را تنظیم کند.
 
 ```python
 from fast_rub import Client, WaitManager
@@ -341,7 +361,7 @@ bot = Client(
 )
 
 @bot.on_message()
-async def handler(msg: Message):
+async def handler(msg):
     await msg.reply("سلام!")  # WaitManager خودکار تأخیر را مدیریت می‌کند
 
 await bot.run()
@@ -569,18 +589,33 @@ await asyncio.gather(
 
 ## ⏰ Scheduler
 
+`every()` و `cron()` تسک‌های asyncio می‌سازند؛ بنابراین باید پس از راه‌اندازی event loop فراخوانی شوند.
+
 ```python
+import asyncio
 from fast_rub import Scheduler
 
-scheduler = Scheduler()
+async def main():
+    scheduler = Scheduler()
 
-@scheduler.every(minutes=30)
-async def cleanup():
-    print("🧹 پاک‌سازی خودکار")
+    @scheduler.every(minutes=30)
+    async def cleanup():
+        print("🧹 پاک‌سازی خودکار")
 
-@scheduler.every(at="08:00")
-async def report():
-    print("📊 گزارش صبحگاهی")
+    @scheduler.every(at="08:00")
+    async def daily_report():
+        print("📊 گزارش روزانه")
+
+    @scheduler.cron("*/5 * * * *")
+    async def every_five_minutes():
+        print("اجرای cron")
+
+    try:
+        await asyncio.Event().wait()
+    finally:
+        scheduler.cancel_all()
+
+asyncio.run(main())
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -589,16 +624,22 @@ async def report():
 
 ## 📡 Signals
 
+`SignalManager` از ماژول `fast_rub.core.signals` وارد می‌شود. ثبت handler همگام است، اما `emit()` ناهمگام است و باید `await` شود.
+
 ```python
-from fast_rub import SignalManager
+import asyncio
+from fast_rub.core.signals import SignalManager
 
-signals = SignalManager()
+async def main():
+    signals = SignalManager()
 
-@signals.on("user_registered")
-async def welcome(user_id, chat_id):
-    print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
+    @signals.on("user_registered")
+    async def welcome(user_id, chat_id):
+        print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
 
-await signals.emit("user_registered", user_id="123", chat_id="456")
+    await signals.emit("user_registered", user_id="u...", chat_id="g...")
+
+asyncio.run(main())
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -607,19 +648,24 @@ await signals.emit("user_registered", user_id="123", chat_id="456")
 
 ## 🔌 Plugins
 
+هر فایل پلاگین باید تابع همگام `setup(client)` داشته باشد. تابع setup می‌تواند handlerهای async ثبت کند؛ خود تابع setup نباید `async def` باشد، چون PluginManager آن را await نمی‌کند.
+
 فایل `plugins/admin.py`:
 
 ```python
-async def setup(client):
-    @client.on_message(filters.commands(["admin"]))
+from fast_rub import filters
+
+def setup(client):
+    @client.on_message(filters.commands(["/admin"]))
     async def panel(msg):
         await msg.reply("🔧 پنل ادمین")
 ```
 
-لود خودکار:
+لود پلاگین‌ها نیز همگام است:
 
 ```python
-await bot.load_plugins("plugins")
+count = bot.load_plugins("plugins")
+loaded = bot.load_plugin("plugins/admin.py")
 ```
 
 [⬆ بازگشت به فهرست](#-فهرست-مطالب)
@@ -746,16 +792,21 @@ except DataBaseQueryError as error:
 ```
 fast_rub/
 ├── button/
-│   └── key_pad.py
 ├── core/
+│   ├── client/
+│   │   ├── _common.py
+│   │   ├── chats.py
+│   │   ├── client.py
+│   │   ├── files.py
+│   │   ├── handlers.py
+│   │   ├── lifecycle.py
+│   │   ├── messages.py
+│   │   ├── updates.py
+│   │   ├── utils.py
+│   │   └── webhooks.py
 │   ├── forms/
-│   │   ├── config.py
-│   │   ├── data_form.py
-│   │   ├── data_form_runtime.py
-│   │   ├── fields.py
-│   │   └── manager.py
 │   ├── async_sync.py
-│   ├── client.py
+│   ├── client_config.py
 │   ├── config.py
 │   ├── conversation.py
 │   ├── hotreload.py
@@ -766,55 +817,20 @@ fast_rub/
 │   ├── stats.py
 │   └── webhook_server.py
 ├── db/
-│   ├── database.py
-│   ├── exceptions.py       # مسیر سازگاری برای Exceptionهای دیتابیس
-│   ├── message_keeper.py
-│   └── session.py
 ├── exceptions/
-│   ├── api.py
-│   ├── database.py
-│   ├── forms.py
-│   ├── pyrubi.py
-│   ├── template.py
-│   └── __init__.py
 ├── network/
-│   └── network.py
 ├── pyrubi/
 │   ├── client/
 │   ├── crypto/
 │   ├── methods/
 │   ├── network/
 │   ├── sessions/
-│   ├── types/socket/
+│   ├── types/
 │   ├── utils/
-│   └── exceptions.py       # مسیر سازگاری برای Exceptionهای Pyrubi
+│   └── voice_chat/
 ├── types/
-│   ├── models/
-│   ├── errors.py           # مسیر سازگاری برای خطاهای Bot API
-│   ├── exceptions.py       # نام قدیمی errors.py
-│   ├── forms.py
-│   ├── update.py
-│   ├── update_button.py
-│   └── webhook.py
 ├── utils/
-│   ├── template/
-│   │   ├── engine.py
-│   │   ├── exceptions.py   # مسیر سازگاری برای Exceptionهای Template
-│   │   ├── expressions.py
-│   │   ├── filters.py
-│   │   ├── lexer.py
-│   │   ├── loader.py
-│   │   └── parser.py
-│   ├── admin.py
-│   ├── antispam.py
-│   ├── background.py
-│   ├── cache.py
-│   ├── cli.py
-│   ├── dashboard.py
-│   ├── filters.py
-│   ├── scheduler.py
-│   ├── utils.py
-│   └── validation.py       # اعتبارسنجی مشترک شناسهٔ پیام
+│   └── template/
 ├── __init__.py
 └── version.py
 ```
@@ -857,10 +873,10 @@ fast_rub/
 - اضافه شدن قابلیت های بزرگ و جدی
 - تایپ هینت ها منظم و ساختارمندتر
 - مستندات کامل
-- افزایش سرعت با اضافه شدن httpx2
+- لایهٔ شبکهٔ ناهمگام مبتنی بر httpx2 و کنترل اتصال‌ها
 - بهینه تر شدن برخی بخش ها
 - کاهش سربار های اضافی و ادغام کلاینت و متود ها
-- آپدیت های منظم(در مقابل پایروبی که چندین سال آپدیت نشده)
+- تغییرات و قابلیت‌های اختصاصی متناسب با معماری Fast Rub
 - حل مشکل لاگین شدن به حساب روبیکا بدون لاگ اوت شدن نشست
 - پخش Voice Chat از فایل، URL و استریم‌های سازگار با FFmpeg؛ Player با کنترل حجم صدا، Seek، سرعت ۰٫۵ تا ۲ برابر و Timeline
 

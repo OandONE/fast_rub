@@ -81,7 +81,7 @@
         "type": "info",
         "icon": "⚡",
         "title": "سرعت بالا",
-        "markdown": "httpx/HTTP/2 , async-native , استخر اتصال پایدار"
+        "markdown": "کلاینت شبکه بر پایهٔ `httpx2.AsyncClient` است و از استفادهٔ مجدد اتصال‌ها، تنظیم محدودیت‌های اتصال (`network_limits`) و کنترل هم‌زمانی درخواست‌ها (`network_rate_limit`) پشتیبانی می‌کند. کارایی واقعی به شبکه، سرور مقصد و میزان هم‌زمانی درخواست‌ها وابسته است؛ برای مقایسهٔ نسخه‌ها، workload و شرایط آزمایش را ثابت نگه دارید."
     },
     {
         "id": "install",
@@ -95,6 +95,6 @@
         "type": "info",
         "icon": "🧩",
         "title": "نصب اختیاری",
-        "markdown": "| Extra | نصب | کاربرد |\n|---|---|---|\n| `fastapi` | `pip install fastrub[fastapi]` | داشبورد و وب‌سرور با FastAPI |\n| `flask` | `pip install fastrub[flask]` | داشبورد و وب‌سرور با Flask |\n| `hotreload` | `pip install fastrub[hotreload]` | Hot Reload |\n| `jalali` | `pip install fastrub[jalali]` | تاریخ شمسی Scheduler |\n| `progress` | `pip install fastrub[progress]` | نوار پیشرفت (tqdm) |\n| `pillow` | `pip install fastrub[pillow]` | پردازش تصویر در یوزربات |\n| `moviepy` | `pip install fastrub[moviepy]` | پردازش ویدیو در یوزربات |\n| `userbot-rtc` | `pip install \"fastrub[userbot,userbot-rtc]\"` | تماس صوتی و پخش صوت در یوزربات (aiortc، PyAV و NumPy) |\n| `userbot` | `pip install fastrub[userbot]` | یوزربات |\n| `userbot-full` | `pip install fastrub[userbot-full]` | یوزربات کامل |\n| `full` | `pip install fastrub[full]` | همه چیز یک‌جا |"
+        "markdown": "| Extra | نصب | کاربرد |\n|---|---|---|\n| `fastapi` | `pip install fastrub[fastapi]` | اجرای داشبورد و سرور Webhook با FastAPI و Uvicorn |\n| `flask` | `pip install fastrub[flask]` | اجرای داشبورد و سرور Webhook با Flask |\n| `hotreload` | `pip install fastrub[hotreload]` | فعال‌سازی Hot Reload با watchfiles |\n| `jalali` | `pip install fastrub[jalali]` | پشتیبانی از تاریخ شمسی در قابلیت‌های زمان‌بندی |\n| `progress` | `pip install fastrub[progress]` | نوار پیشرفت با tqdm |\n| `userbot` | `pip install fastrub[userbot]` | قابلیت‌های UserBot مبتنی بر Pyrubi |\n| `userbot-rtc` | `pip install \"fastrub[userbot,userbot-rtc]\"` | وابستگی‌های تماس صوتی/تصویری و Voice Chat در UserBot |\n| `pillow` | `pip install fastrub[pillow]` | پردازش تصویر |\n| `moviepy` | `pip install fastrub[moviepy]` | پردازش ویدیو |\n| `full` | `pip install fastrub[full]` | نصب مجموعهٔ وابستگی‌های اختیاری اصلی پروژه |\n\nنام‌های `pyrubi` و `userbot` هر دو برای نصب وابستگی‌های پایهٔ UserBot موجودند. Extra با نام `userbot-full` در `pyproject.toml` تعریف نشده است؛ از `userbot` به‌همراه extraهای موردنیاز استفاده کنید.\n"
     }
 ]

@@ -223,7 +223,7 @@
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "متن جایگزین برای بررسی"
           ]
         ],
@@ -235,7 +235,7 @@
         "params": [
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی — پیشفرض chat_id خود پیام"
           ]
         ],
@@ -243,67 +243,56 @@
         "description": "گرفتن اطلاعات چت (گروه، کانال یا کاربر)"
       },
       {
-        "name": "is_reply",
-        "params": [],
-        "returns": "bool",
-        "description": "پیام ریپلای شده؟"
-      },
-      {
         "name": "reply",
         "params": [
           [
             "text",
-            "str | None",
+            "str | None = None",
             "متن پیام"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر خودکار سایز کیبورد"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "کیبورد یکبار مصرف"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار (ثانیه)"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -313,47 +302,47 @@
           ],
           [
             "file",
-            "str | Path | bytes | None",
+            "str | Path | bytes | None = None",
             "فایل"
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "type_file",
-            "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+            "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
             "نوع فایل"
           ],
           [
             "file_id",
-            "str | None",
+            "str | None = None",
             "آیدی فایل"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "نمایش پیشرفت آپلود"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "سایز چانک"
           ],
           [
             "question",
-            "str | None",
+            "str | None = None",
             "سوال نظرسنجی"
           ],
           [
             "options",
-            "list | None",
+            "list | None = None",
             "گزینه‌های نظرسنجی"
           ],
           [
             "type_poll",
-            "'Regular' | 'Quiz' = 'Regular'",
+            "Literal['Regular', 'Quiz'] = 'Regular'",
             "نوع نظرسنجی"
           ],
           [
@@ -363,7 +352,7 @@
           ],
           [
             "correct_option_index",
-            "int | None",
+            "int | None = None",
             "ایندکس گزینه صحیح"
           ],
           [
@@ -373,46 +362,46 @@
           ],
           [
             "hint",
-            "str | None",
+            "str | None = None",
             "راهنمایی پاسخ"
           ],
           [
             "latitude",
-            "str | None",
+            "str | None = None",
             "عرض جغرافیایی"
           ],
           [
             "longitude",
-            "str | None",
+            "str | None = None",
             "طول جغرافیایی"
           ],
           [
             "first_name",
-            "str | None",
+            "str | None = None",
             "نام مخاطب"
           ],
           [
             "last_name",
-            "str | None",
+            "str | None = None",
             "نام خانوادگی مخاطب"
           ],
           [
             "phone_number",
-            "str | None",
+            "str | None = None",
             "شماره تلفن"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد (پیشفرض chat_id پیام)"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام ریپلای شده"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای جامع — پشتیبانی از متن، فایل، نظرسنجی، موقعیت مکانی، مخاطب"
       },
       {
@@ -425,62 +414,57 @@
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز کیبورد"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "کیبورد یکبار مصرف"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام ریپلای شده"
           ],
           [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -489,7 +473,7 @@
             "فرار خودکار XSS"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای فقط متن"
       },
       {
@@ -507,7 +491,7 @@
           ],
           [
             "type_poll",
-            "'Regular' | 'Quiz' = 'Regular'",
+            "Literal['Regular', 'Quiz'] = 'Regular'",
             "نوع نظرسنجی"
           ],
           [
@@ -517,7 +501,7 @@
           ],
           [
             "correct_option_index",
-            "int | None",
+            "int | None = None",
             "ایندکس گزینه صحیح"
           ],
           [
@@ -527,36 +511,31 @@
           ],
           [
             "hint",
-            "str | None",
+            "str | None = None",
             "راهنمایی"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای نظرسنجی"
       },
       {
@@ -579,36 +558,31 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای مخاطب"
       },
       {
@@ -626,31 +600,26 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای موقعیت مکانی"
       },
       {
@@ -663,17 +632,17 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "type_file",
-            "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+            "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
             "نوع فایل"
           ],
           [
@@ -683,62 +652,57 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "نمایش پیشرفت"
           ],
           [
-            "chunk_size",
-            "int = 1MB",
-            "سایز چانک"
-          ],
-          [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
+            "chunk_size",
+            "int = 1024 * 1024",
+            "سایز چانک"
           ],
           [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -748,16 +712,16 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای فایل (عمومی). `reply_document` هم همین است."
       },
       {
@@ -770,12 +734,12 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
@@ -785,62 +749,57 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -850,16 +809,16 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای تصویر"
       },
       {
@@ -872,12 +831,12 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
@@ -887,62 +846,57 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -952,16 +906,16 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای ویدیو"
       },
       {
@@ -974,12 +928,12 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
@@ -989,62 +943,57 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -1054,16 +1003,16 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای ویس"
       },
       {
@@ -1076,12 +1025,12 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
@@ -1091,62 +1040,62 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
+            "chat_id",
+            "str | None = None",
+            "مقصد"
+          ],
+          [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -1155,17 +1104,12 @@
             "XSS"
           ],
           [
-            "chat_id",
-            "str | None",
-            "مقصد"
-          ],
-          [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای موزیک"
       },
       {
@@ -1178,12 +1122,12 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
@@ -1193,62 +1137,57 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -1258,16 +1197,16 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "ریپلای گیف"
       },
       {
@@ -1280,31 +1219,26 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "from_chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مبدأ (پیشفرض chat_id پیام)"
           ],
           [
             "message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام (پیشفرض message_id پیام)"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "فوروارد پیام"
       },
       {
@@ -1317,26 +1251,21 @@
           ],
           [
             "file_id",
-            "str | None",
+            "str | None = None",
             "آیدی فایل"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "نمایش پیشرفت"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
-          ],
-          [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
           ]
         ],
-        "returns": "None | Task[None]",
+        "returns": "None",
         "description": "دانلود فایل پیام"
       },
       {
@@ -1344,146 +1273,116 @@
         "params": [
           [
             "file_id",
-            "str | None",
+            "str | None = None",
             "آیدی فایل"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
-          ],
-          [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
           ]
         ],
-        "returns": "str | None | Task[str | None]",
+        "returns": "str | None",
         "description": "دریافت لینک دانلود فایل"
       },
       {
         "name": "delete",
         "params": [
           [
+            "wait_send",
+            "float | None = None",
+            "تأخیر"
+          ],
+          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی (پیشفرض chat_id پیام)"
           ],
           [
             "message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام (پیشفرض message_id پیام)"
-          ],
-          [
-            "wait_send",
-            "float | None",
-            "تأخیر"
-          ],
-          [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
           ]
         ],
-        "returns": "props | Task[props]",
+        "returns": "props",
         "description": "حذف پیام"
       },
       {
         "name": "ban",
         "params": [
           [
+            "wait_send",
+            "float | None = None",
+            "تأخیر"
+          ],
+          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی"
           ],
           [
             "user_id",
-            "str | None",
+            "str | None = None",
             "آیدی کاربر"
-          ],
-          [
-            "wait_send",
-            "float | None",
-            "تأخیر"
-          ],
-          [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
           ]
         ],
-        "returns": "props | Task[props]",
+        "returns": "props | None",
         "description": "مسدود کردن کاربر"
       },
       {
         "name": "unban",
         "params": [
           [
+            "wait_send",
+            "float | None = None",
+            "تأخیر"
+          ],
+          [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی"
           ],
           [
             "user_id",
-            "str | None",
+            "str | None = None",
             "آیدی کاربر"
-          ],
-          [
-            "wait_send",
-            "float | None",
-            "تأخیر"
-          ],
-          [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
           ]
         ],
-        "returns": "props | Task[props]",
+        "returns": "props | None",
         "description": "رفع مسدودیت کاربر"
       },
       {
         "name": "ban_reply",
         "params": [
           [
-            "chat_id",
-            "str | None",
-            "چت‌آیدی"
-          ],
-          [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
+            "chat_id",
+            "str | None = None",
+            "چت‌آیدی"
           ]
         ],
-        "returns": "props | Task[props] | None",
+        "returns": "props | None",
         "description": "مسدود کردن کاربر پیام ریپلای شده"
       },
       {
         "name": "unban_reply",
         "params": [
           [
-            "chat_id",
-            "str | None",
-            "چت‌آیدی"
-          ],
-          [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
+            "chat_id",
+            "str | None = None",
+            "چت‌آیدی"
           ]
         ],
-        "returns": "props | Task[props] | None",
+        "returns": "props | None",
         "description": "رفع مسدودیت کاربر پیام ریپلای شده"
       },
       {
@@ -1491,12 +1390,12 @@
         "params": [
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی"
           ],
           [
             "message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام"
           ]
         ],
@@ -1508,52 +1407,47 @@
         "params": [
           [
             "to_chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' = 'Markdown'",
+            "Literal['Markdown', 'HTML'] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list",
+            "list = []",
             "متادیتا"
           ],
           [
             "name_save_file",
-            "str | None",
+            "str | None = None",
             "نام ذخیره فایل"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -1562,7 +1456,7 @@
             "XSS"
           ]
         ],
-        "returns": "msg_update | Task[msg_update]",
+        "returns": "msg_update",
         "description": "بازنشر پیام (copy_message هم همین است)"
       },
       {
@@ -1580,13 +1474,13 @@
             "کلید مورد نظر"
           ],
           [
-            "default",
+            "defult",
             "Any = None",
-            "مقدار پیشفرض"
+            "پارامتر `defult`؛ نوع: `Any`، پیش‌فرض: `None`"
           ]
         ],
         "returns": "Any",
-        "description": "دسترسی انعطاف‌پذیر به داده‌ها با کلید"
+        "description": "دسترسی به دادهٔ خام پیام با کلید. نام پارامتر پیش‌فرض در پیاده‌سازی فعلی `defult` است."
       }
     ],
     "subsections": [
@@ -1623,6 +1517,11 @@
             "name": "reply_to_message_id",
             "type": "str | None",
             "description": "آیدی پیام ریپلای شده"
+          },
+          {
+            "name": "is_reply",
+            "type": "bool",
+            "description": "آیا پیام در پاسخ به پیام دیگری ارسال شده است؟"
           },
           {
             "name": "is_forward",
@@ -1868,22 +1767,22 @@
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر خودکار سایز کیبورد"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "کیبورد یکبار مصرف"
           ],
           [
@@ -1893,37 +1792,32 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار (ثانیه)"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام برای ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -1933,7 +1827,7 @@
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد (پیشفرض chat_id کلیک)"
           ]
         ],
@@ -1944,62 +1838,57 @@
         "params": [
           [
             "text",
-            "str | None",
+            "str | None = None",
             "متن پیام"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه‌های کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر خودکار سایز کیبورد"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "کیبورد یکبار مصرف"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "آیدی پیام برای ریپلای"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی خودکار"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر قبل از ارسال"
           ],
           [
-            "return_task",
-            "bool = False",
-            "برگرداندن تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2014,47 +1903,47 @@
           ],
           [
             "file",
-            "str | Path | bytes | None",
+            "str | Path | bytes | None = None",
             "فایل"
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "type_file",
-            "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+            "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
             "نوع فایل"
           ],
           [
             "file_id",
-            "str | None",
+            "str | None = None",
             "آیدی فایل"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "نمایش پیشرفت آپلود"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "سایز چانک"
           ],
           [
             "question",
-            "str | None",
+            "str | None = None",
             "سوال نظرسنجی"
           ],
           [
             "options",
-            "list | None",
+            "list | None = None",
             "گزینه‌ها"
           ],
           [
             "type_poll",
-            "'Regular' | 'Quiz' = 'Regular'",
+            "Literal['Regular', 'Quiz'] = 'Regular'",
             "نوع نظرسنجی"
           ],
           [
@@ -2064,7 +1953,7 @@
           ],
           [
             "correct_option_index",
-            "int | None",
+            "int | None = None",
             "ایندکس گزینه صحیح"
           ],
           [
@@ -2074,37 +1963,37 @@
           ],
           [
             "hint",
-            "str | None",
+            "str | None = None",
             "راهنمایی"
           ],
           [
             "latitude",
-            "str | None",
+            "str | None = None",
             "عرض جغرافیایی"
           ],
           [
             "longitude",
-            "str | None",
+            "str | None = None",
             "طول جغرافیایی"
           ],
           [
             "first_name",
-            "str | None",
+            "str | None = None",
             "نام مخاطب"
           ],
           [
             "last_name",
-            "str | None",
+            "str | None = None",
             "نام خانوادگی مخاطب"
           ],
           [
             "phone_number",
-            "str | None",
+            "str | None = None",
             "شماره تلفن"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "چت‌آیدی مقصد"
           ]
         ],
@@ -2125,7 +2014,7 @@
           ],
           [
             "type_poll",
-            "'Regular' | 'Quiz' = 'Regular'",
+            "Literal['Regular', 'Quiz'] = 'Regular'",
             "نوع"
           ],
           [
@@ -2135,7 +2024,7 @@
           ],
           [
             "correct_option_index",
-            "int | None",
+            "int | None = None",
             "گزینه صحیح (Quiz)"
           ],
           [
@@ -2145,22 +2034,22 @@
           ],
           [
             "hint",
-            "str | None",
+            "str | None = None",
             "راهنمایی"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ]
         ],
@@ -2186,22 +2075,22 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ]
         ],
@@ -2222,17 +2111,17 @@
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ]
         ],
@@ -2248,87 +2137,82 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "type_file",
-            "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+            "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
             "نوع"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "نمایش پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2354,82 +2238,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2455,82 +2334,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2556,82 +2430,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2657,82 +2526,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2758,82 +2622,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2859,82 +2718,77 @@
           ],
           [
             "name_file",
-            "str | None",
+            "str | None = None",
             "نام فایل"
           ],
           [
             "text",
-            "str | None",
+            "str | None = None",
             "کپشن"
           ],
           [
             "auto_delete",
-            "int | None",
+            "int | None = None",
             "پاکسازی"
           ],
           [
             "reply_to_message_id",
-            "str | None",
+            "str | None = None",
             "ریپلای"
           ],
           [
             "parse_mode",
-            "'Markdown' | 'HTML' | None = 'Markdown'",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود"
           ],
           [
             "meta_data",
-            "list | None",
+            "list | None = None",
             "متادیتا"
           ],
           [
             "inline_keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "دکمه شیشه‌ای"
           ],
           [
             "keypad",
-            "list | KeyPad | None",
+            "list | KeyPad | None = None",
             "کیبورد"
           ],
           [
             "resize_keyboard",
-            "bool = True",
+            "bool | None = True",
             "تغییر سایز"
           ],
           [
             "on_time_keyboard",
-            "bool = False",
+            "bool | None = False",
             "یکبار مصرف"
           ],
           [
             "show_progress",
-            "bool = True",
+            "bool = False",
             "پیشرفت"
           ],
           [
             "chat_id",
-            "str | None",
+            "str | None = None",
             "مقصد"
           ],
           [
             "chunk_size",
-            "int = 1MB",
+            "int = 1024 * 1024",
             "چانک"
           ],
           [
             "wait_send",
-            "float | None",
+            "float | None = None",
             "تأخیر"
           ],
           [
-            "return_task",
-            "bool = False",
-            "تسک"
-          ],
-          [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب"
           ],
           [
@@ -2993,17 +2847,17 @@
           ],
           [
             "inline_keypad",
-            "Optional[list]",
+            "list | KeyPad | None = None",
             "دکمه‌های شیشه‌ای جدید (پیشفرض None)"
           ],
           [
             "parse_mode",
-            "Literal['Markdown', 'HTML'] | None",
+            "Literal['Markdown', 'HTML', None] = 'Markdown'",
             "پارس مود (پیشفرض 'Markdown')"
           ],
           [
             "context",
-            "dict | None",
+            "dict | None = None",
             "متغیرهای قالب برای جایگزینی در متن (مثل {{ name }})"
           ],
           [
@@ -3012,12 +2866,12 @@
             "فرار خودکار کاراکترهای HTML/Markdown برای جلوگیری از XSS"
           ]
         ],
-        "returns": "msg_update"
+        "returns": "'msg_update'"
       },
       {
         "name": "get_message",
         "params": [],
-        "returns": "Optional[Update]",
+        "returns": "Update | None",
         "description": "گرفتن اطلاعات کامل پیام (شی Update)"
       },
       {
@@ -3946,7 +3800,7 @@
         ]
       }
     ],
-    "example": "from fast_rub import filters\n\n# فیلتر ساده\n@bot.on_message(filters.text(\"/start\"))\n\n# ترکیب با &\n@bot.on_message(filters.text(\"/admin\") & filters.is_user)\n\n# ترکیب با |\n@bot.on_message(filters.text(\"/help\") | filters.text(\"راهنما\"))\n\n# ترکیب با ~ (NOT)\n@bot.on_message(~filters.is_group)  # فقط PV\n\n# Async — چک کردن دیتابیس\n@bot.on_message(filters.db_exists(\"users\", lambda u: {\"chat_id\": u.chat_id}, db=my_db))\n\n# اعتبارسنجی\n@bot.on_message(filters.validate(is_digit=True, min_length=5))\n\n# ساخت فیلتر سفارشی\nclass CustomFilter(filters.Filter):\n    def __call__(self, update):\n        return \"سلام\" in update.text\n\n@bot.on_message(CustomFilter())"
+    "example": "from fast_rub import filters\n\n@bot.on_message(filters.text(\"/start\"))\nasync def start_handler(update):\n    await update.reply_text(\"شروع شد\")\n\n@bot.on_message(filters.text(\"/admin\") & filters.is_user)\nasync def admin_handler(update):\n    await update.reply_text(\"دسترسی مدیر\")\n\n@bot.on_message(filters.text(\"/help\") | filters.text(\"راهنما\"))\nasync def help_handler(update):\n    await update.reply_text(\"راهنما\")\n\n@bot.on_message(~filters.is_group)  # فقط گفت‌وگوی خصوصی\nasync def private_handler(update):\n    await update.reply_text(\"پیام خصوصی\")\n\nclass CustomFilter(filters.Filter):\n    def __call__(self, update):\n        return \"سلام\" in (update.new_message.text or \"\")\n\n@bot.on_message(CustomFilter())\nasync def custom_handler(update):\n    await update.reply_text(\"سلام دریافت شد\")"
   },
   {
     "id": "inline_filters",
@@ -4722,347 +4576,347 @@
     "note": "مسیر import: `from fast_rub.utils import Utils`",
     "class_signature": "class Utils",
     "methods": [
-        {
-            "name": "format_file",
-            "params": [
-                [
-                    "type_file",
-                    "str | None"
-                ]
-            ],
-            "returns": "str | None",
-            "description": "نام پیش‌فرض فایل بر اساس نوع (File, Image, Voice, Music, Gif, Video)."
-        },
-        {
-            "name": "suffix_file",
-            "params": [
-                [
-                    "name_file",
-                    "str"
-                ]
-            ],
-            "returns": "str",
-            "description": "پسوند فایل را برمی‌گرداند."
-        },
-        {
-            "name": "type_file",
-            "params": [
-                [
-                    "name_file",
-                    "str"
-                ]
-            ],
-            "returns": "Literal['File','Image','Voice','Music','Gif','Video']",
-            "description": "نوع فایل را بر اساس پسوند تشخیص می‌دهد."
-        },
-        {
-            "name": "d_file",
-            "params": [
-                [
-                    "file",
-                    "str | Path | bytes"
-                ],
-                [
-                    "file_name",
-                    "str"
-                ],
-                [
-                    "network",
-                    "Network"
-                ]
-            ],
-            "returns": "dict",
-            "description": "فایل را از مسیر/بایت/URL آماده‌سازی می‌کند (Async)."
-        },
-        {
-            "name": "calculate_upload_timeout",
-            "params": [
-                [
-                    "file_size_bytes",
-                    "int"
-                ],
-                [
-                    "upload_speed_bps",
-                    "int = 300_000"
-                ]
-            ],
-            "returns": "int",
-            "description": "محاسبه timeout مناسب برای آپلود فایل."
-        },
-        {
-            "name": "check_data",
-            "params": [
-                [
-                    "data",
-                    "dict"
-                ]
-            ],
-            "returns": "bool",
-            "description": "بررسی می‌کند status پاسخ سرور `OK` باشد."
-        },
-        {
-            "name": "check_id",
-            "params": [
-                [
-                    "id",
-                    "str"
-                ]
-            ],
-            "returns": "bool",
-            "description": "اعتبارسنجی ID (شروع با b/u/g و طول ۳۲ کاراکتر)."
-        },
-        {
-            "name": "check_id_raise",
-            "params": [
-                [
-                    "id",
-                    "str"
-                ]
-            ],
-            "returns": "None",
-            "description": "اگر ID نامعتبر باشد، `InvalidID` می‌اندازد."
-        },
-        {
-            "name": "check_message_id",
-            "params": [
-                [
-                    "id",
-                    "str"
-                ]
-            ],
-            "returns": "bool",
-            "description": "اعتبارسنجی message_id (۱۹ رقم عددی)."
-        },
-        {
-            "name": "check_message_id_raise",
-            "params": [
-                [
-                    "id",
-                    "str"
-                ]
-            ],
-            "returns": "None",
-            "description": "اگر message_id نامعتبر باشد، `InvalidID` می‌اندازد."
-        },
-        {
-            "name": "get_chat_id_type",
-            "params": [
-                [
-                    "chat_id",
-                    "str"
-                ]
-            ],
-            "returns": "Literal['User','Group','Channel']",
-            "description": "نوع چت را از روی chat_id تشخیص می‌دهد."
-        },
-        {
-            "name": "trim_text",
-            "params": [
-                [
-                    "text",
-                    "str"
-                ]
-            ],
-            "returns": "str",
-            "description": "حذف فاصله‌های اضافی از ابتدا/انتهای هر خط و خطوط خالی انتهایی."
-        },
-        {
-            "name": "trim_trailing_newlines",
-            "params": [
-                [
-                    "text",
-                    "str"
-                ]
-            ],
-            "returns": "str",
-            "description": "نام مستعار `trim_text`."
-        },
-        {
-            "name": "clean_dict",
-            "params": [
-                [
-                    "data",
-                    "dict"
-                ]
-            ],
-            "returns": "dict",
-            "description": "حذف کلیدهای None، لیست خالی و دیکشنری خالی از دیتا."
-        },
-        {
-            "name": "prefer_first",
-            "params": [
-                [
-                    "value1",
-                    "str | None = None"
-                ],
-                [
-                    "value2",
-                    "str | None = None"
-                ]
-            ],
-            "returns": "str",
-            "description": "اگر `value1` وجود داشته باشد آن را برمی‌گرداند، وگرنه `value2`."
-        },
-        {
-            "name": "format_url",
-            "params": [
-                [
-                    "urls",
-                    "list"
-                ]
-            ],
-            "returns": "list",
-            "description": "اسلش انتهایی به URLها اضافه می‌کند اگر نداشته باشند."
-        },
-        {
-            "name": "data_format",
-            "params": [
-                [
-                    "data",
-                    "dict"
-                ],
-                [
-                    "inline_keypad",
-                    "list | KeyPad | None = None"
-                ],
-                [
-                    "keypad",
-                    "list | KeyPad | None = None"
-                ],
-                [
-                    "resize_keyboard",
-                    "bool = True"
-                ],
-                [
-                    "on_time_keyboard",
-                    "bool = False"
-                ],
-                [
-                    "metadata",
-                    "list | None = None"
-                ],
-                [
-                    "meta_data",
-                    "list | None = None"
-                ]
-            ],
-            "returns": "dict",
-            "description": "آماده‌سازی دیکشنری دیتا با کیبورد و متادیتا."
-        },
-        {
-            "name": "print_time",
-            "params": [
-                [
-                    "text",
-                    "str"
-                ],
-                [
-                    "time_sleep",
-                    "float = 0.07"
-                ],
-                [
-                    "color",
-                    "str = Colors.WHITE"
-                ]
-            ],
-            "returns": "None",
-            "description": "چاپ متن با افکت تایپ‌مانند (کاراکتر به کاراکتر)."
-        },
-        {
-            "name": "get_input",
-            "params": [
-                [
-                    "text_output",
-                    "str"
-                ]
-            ],
-            "returns": "str",
-            "description": "ورودی از کاربر می‌گیرد و تا معتبر بودن (طول ۶۴) ادامه می‌دهد."
-        },
-        {
-            "name": "deprecated_property",
-            "params": [
-                [
-                    "old_name",
-                    "str"
-                ],
-                [
-                    "new_name",
-                    "str"
-                ]
-            ],
-            "returns": "None",
-            "description": "هشدار Deprecation برای پراپرتی منسوخ‌شده."
-        },
-        {
-            "name": "when",
-            "params": [
-                [
-                    "condition",
-                    "Callable[[], bool | Awaitable[bool]]"
-                ],
-                [
-                    "action",
-                    "Callable[[], Any | Awaitable[Any]] | None = None"
-                ],
-                [
-                    "sleep",
-                    "float = 1.0"
-                ],
-                [
-                    "timeout",
-                    "float | None = None"
-                ],
-                [
-                    "error_message",
-                    "str | None = None"
-                ],
-                [
-                    "raise_on_error",
-                    "bool = False"
-                ],
-                [
-                    "logger",
-                    "Any | None = None"
-                ]
-            ],
-            "returns": "bool",
-            "description": "منتظر می‌ماند تا یک شرط برقرار شود، سپس action را اجرا می‌کند. ابزار پایه برای ساخت سیستم‌های زمان‌بند شرطی (مثل Warn System)."
-        },
-        {
-            "name": "run_handler",
-            "params": [
-                [
-                    "handler",
-                    "Callable"
-                ],
-                [
-                    "*args",
-                    "Any"
-                ],
-                [
-                    "**values",
-                    "Any"
-                ]
-            ],
-            "returns": "Any",
-            "description": "هندلر را اجرا می‌کند، هم sync و هم async."
-        },
-        {
-            "name": "run_filter",
-            "params": [
-                [
-                    "filters",
-                    "Filter | InlineFilter | None"
-                ],
-                [
-                    "update",
-                    "Update | UpdateButton"
-                ]
-            ],
-            "returns": "bool | Awaitable[bool]",
-            "description": "اجرای یک فیلتر (sync یا async) روی آپدیت."
-        }
+      {
+        "name": "format_file",
+        "params": [
+          [
+            "type_file",
+            "str | None"
+          ]
+        ],
+        "returns": "str | None",
+        "description": "نام پیش‌فرض فایل بر اساس نوع (File, Image, Voice, Music, Gif, Video)."
+      },
+      {
+        "name": "suffix_file",
+        "params": [
+          [
+            "name_file",
+            "str"
+          ]
+        ],
+        "returns": "str",
+        "description": "پسوند فایل را برمی‌گرداند."
+      },
+      {
+        "name": "type_file",
+        "params": [
+          [
+            "name_file",
+            "str"
+          ]
+        ],
+        "returns": "Literal['File','Image','Voice','Music','Gif','Video']",
+        "description": "نوع فایل را بر اساس پسوند تشخیص می‌دهد."
+      },
+      {
+        "name": "d_file",
+        "params": [
+          [
+            "file",
+            "str | Path | bytes"
+          ],
+          [
+            "file_name",
+            "str"
+          ],
+          [
+            "network",
+            "Network"
+          ]
+        ],
+        "returns": "dict",
+        "description": "فایل را از مسیر/بایت/URL آماده‌سازی می‌کند (Async)."
+      },
+      {
+        "name": "calculate_upload_timeout",
+        "params": [
+          [
+            "file_size_bytes",
+            "int"
+          ],
+          [
+            "upload_speed_bps",
+            "int = 300_000"
+          ]
+        ],
+        "returns": "int",
+        "description": "محاسبه timeout مناسب برای آپلود فایل."
+      },
+      {
+        "name": "check_data",
+        "params": [
+          [
+            "data",
+            "dict"
+          ]
+        ],
+        "returns": "bool",
+        "description": "بررسی می‌کند status پاسخ سرور `OK` باشد."
+      },
+      {
+        "name": "check_id",
+        "params": [
+          [
+            "id",
+            "str"
+          ]
+        ],
+        "returns": "bool",
+        "description": "اعتبارسنجی ID (شروع با b/u/g و طول ۳۲ کاراکتر)."
+      },
+      {
+        "name": "check_id_raise",
+        "params": [
+          [
+            "id",
+            "str"
+          ]
+        ],
+        "returns": "None",
+        "description": "اگر ID نامعتبر باشد، `InvalidID` می‌اندازد."
+      },
+      {
+        "name": "check_message_id",
+        "params": [
+          [
+            "id",
+            "str"
+          ]
+        ],
+        "returns": "bool",
+        "description": "اعتبارسنجی message_id (۱۹ رقم عددی)."
+      },
+      {
+        "name": "check_message_id_raise",
+        "params": [
+          [
+            "id",
+            "str"
+          ]
+        ],
+        "returns": "None",
+        "description": "اگر message_id نامعتبر باشد، `InvalidID` می‌اندازد."
+      },
+      {
+        "name": "get_chat_id_type",
+        "params": [
+          [
+            "chat_id",
+            "str"
+          ]
+        ],
+        "returns": "Literal['User','Group','Channel']",
+        "description": "نوع چت را از روی chat_id تشخیص می‌دهد."
+      },
+      {
+        "name": "trim_text",
+        "params": [
+          [
+            "text",
+            "str"
+          ]
+        ],
+        "returns": "str",
+        "description": "حذف فاصله‌های اضافی از ابتدا/انتهای هر خط و خطوط خالی انتهایی."
+      },
+      {
+        "name": "trim_trailing_newlines",
+        "params": [
+          [
+            "text",
+            "str"
+          ]
+        ],
+        "returns": "str",
+        "description": "نام مستعار `trim_text`."
+      },
+      {
+        "name": "clean_dict",
+        "params": [
+          [
+            "data",
+            "dict"
+          ]
+        ],
+        "returns": "dict",
+        "description": "حذف کلیدهای None، لیست خالی و دیکشنری خالی از دیتا."
+      },
+      {
+        "name": "prefer_first",
+        "params": [
+          [
+            "value1",
+            "str | None = None"
+          ],
+          [
+            "value2",
+            "str | None = None"
+          ]
+        ],
+        "returns": "str",
+        "description": "اگر `value1` وجود داشته باشد آن را برمی‌گرداند، وگرنه `value2`."
+      },
+      {
+        "name": "format_url",
+        "params": [
+          [
+            "urls",
+            "list"
+          ]
+        ],
+        "returns": "list",
+        "description": "اسلش انتهایی به URLها اضافه می‌کند اگر نداشته باشند."
+      },
+      {
+        "name": "data_format",
+        "params": [
+          [
+            "data",
+            "dict"
+          ],
+          [
+            "inline_keypad",
+            "list | KeyPad | None = None"
+          ],
+          [
+            "keypad",
+            "list | KeyPad | None = None"
+          ],
+          [
+            "resize_keyboard",
+            "bool = True"
+          ],
+          [
+            "on_time_keyboard",
+            "bool = False"
+          ],
+          [
+            "metadata",
+            "list | None = None"
+          ],
+          [
+            "meta_data",
+            "list | None = None"
+          ]
+        ],
+        "returns": "dict",
+        "description": "آماده‌سازی دیکشنری دیتا با کیبورد و متادیتا."
+      },
+      {
+        "name": "print_time",
+        "params": [
+          [
+            "text",
+            "str"
+          ],
+          [
+            "time_sleep",
+            "float = 0.07"
+          ],
+          [
+            "color",
+            "str = Colors.WHITE"
+          ]
+        ],
+        "returns": "None",
+        "description": "چاپ متن با افکت تایپ‌مانند (کاراکتر به کاراکتر)."
+      },
+      {
+        "name": "get_input",
+        "params": [
+          [
+            "text_output",
+            "str"
+          ]
+        ],
+        "returns": "str",
+        "description": "ورودی از کاربر می‌گیرد و تا معتبر بودن (طول ۶۴) ادامه می‌دهد."
+      },
+      {
+        "name": "deprecated_property",
+        "params": [
+          [
+            "old_name",
+            "str"
+          ],
+          [
+            "new_name",
+            "str"
+          ]
+        ],
+        "returns": "None",
+        "description": "هشدار Deprecation برای پراپرتی منسوخ‌شده."
+      },
+      {
+        "name": "when",
+        "params": [
+          [
+            "condition",
+            "Callable[[], bool | Awaitable[bool]]"
+          ],
+          [
+            "action",
+            "Callable[[], Any | Awaitable[Any]] | None = None"
+          ],
+          [
+            "sleep",
+            "float = 1.0"
+          ],
+          [
+            "timeout",
+            "float | None = None"
+          ],
+          [
+            "error_message",
+            "str | None = None"
+          ],
+          [
+            "raise_on_error",
+            "bool = False"
+          ],
+          [
+            "logger",
+            "Any | None = None"
+          ]
+        ],
+        "returns": "bool",
+        "description": "منتظر می‌ماند تا یک شرط برقرار شود، سپس action را اجرا می‌کند. ابزار پایه برای ساخت سیستم‌های زمان‌بند شرطی (مثل Warn System)."
+      },
+      {
+        "name": "run_handler",
+        "params": [
+          [
+            "handler",
+            "Callable"
+          ],
+          [
+            "*args",
+            "Any"
+          ],
+          [
+            "**values",
+            "Any"
+          ]
+        ],
+        "returns": "Any",
+        "description": "هندلر را اجرا می‌کند، هم sync و هم async."
+      },
+      {
+        "name": "run_filter",
+        "params": [
+          [
+            "filters",
+            "Filter | InlineFilter | None"
+          ],
+          [
+            "update",
+            "Update | UpdateButton"
+          ]
+        ],
+        "returns": "bool | Awaitable[bool]",
+        "description": "اجرای یک فیلتر (sync یا async) روی آپدیت."
+      }
     ],
     "example": "from fast_rub.utils import Utils\n\n# --- اعتبارسنجی ---\nif Utils.check_id(\"b1234567890123456789012345678901\"):\n    print(\"ID معتبر است\")\n\n# --- پردازش متن ---\nclean = Utils.trim_text(\"  سلام\\n\\n\\n  \")\n# \"سلام\"\n\n# --- تشخیص نوع فایل ---\ntp = Utils.type_file(\"photo.png\")   # \"Image\"\n\n# --- منطق شرطی (مثال Warn System) ---\nasync def has_3_warns():\n    return await db.count(\"warns\", {\"user_id\": user_id}) >= 3\n\nasync def ban_user():\n    await bot.ban(chat_id, user_id)\n\nawait Utils.when(\n    condition=has_3_warns,\n    action=ban_user,\n    sleep=10,          # هر ۱۰ ثانیه چک کن\n    timeout=600,       # حداکثر ۱۰ دقیقه\n    error_message=\"کاربر به ۳ اخطار نرسید\",\n    raise_on_error=True,\n)\n\n# --- اجرای sync/async با هم ---\nawait Utils.run_handler(my_maybe_async_func, arg1, kwarg=value)"
   },
@@ -5073,47 +4927,120 @@
     "note": "import: from fast_rub.types import AutoFailoverConfig",
     "class_signature": "@dataclass(frozen=True)\nclass AutoFailoverConfig",
     "init_params": [
-        [
-            "check_interval",
-            "float | None = None",
-            "فاصلهٔ بین هر بررسی (ثانیه) — پیش‌فرض: 5.0"
-        ],
-        [
-            "failure_timeout",
-            "float | None = None",
-            "آستانهٔ سکوت برای سوییچ (ثانیه) — پیش‌فرض: 15.0"
-        ],
-        [
-            "recovery_successes",
-            "int | None = None",
-            "تعداد موفقیت پیاپی برای بازگشت — پیش‌فرض: 5"
-        ]
+      [
+        "check_interval",
+        "float | None = None",
+        "فاصلهٔ بین هر بررسی (ثانیه) — پیش‌فرض: 5.0"
+      ],
+      [
+        "failure_timeout",
+        "float | None = None",
+        "آستانهٔ سکوت برای سوییچ (ثانیه) — پیش‌فرض: 15.0"
+      ],
+      [
+        "recovery_successes",
+        "int | None = None",
+        "تعداد موفقیت پیاپی برای بازگشت — پیش‌فرض: 5"
+      ]
     ],
     "properties": [
-        {
-            "name": "check_interval",
-            "type": "float | None",
-            "description": "فاصلهٔ بررسی (ثانیه)"
-        },
-        {
-            "name": "failure_timeout",
-            "type": "float | None",
-            "description": "آستانهٔ سکوت (ثانیه)"
-        },
-        {
-            "name": "recovery_successes",
-            "type": "int | None",
-            "description": "موفقیت پیاپی برای بازگشت"
-        }
+      {
+        "name": "check_interval",
+        "type": "float | None",
+        "description": "فاصلهٔ بررسی (ثانیه)"
+      },
+      {
+        "name": "failure_timeout",
+        "type": "float | None",
+        "description": "آستانهٔ سکوت (ثانیه)"
+      },
+      {
+        "name": "recovery_successes",
+        "type": "int | None",
+        "description": "موفقیت پیاپی برای بازگشت"
+      }
     ],
     "methods": [
-        {
-            "name": "__post_init__",
-            "params": [],
-            "returns": "None",
-            "description": "اعتبارسنجی مقادیر؛ در صورت نامعتبر بودن ValueError می‌اندازد."
-        }
+      {
+        "name": "__post_init__",
+        "params": [],
+        "returns": "None",
+        "description": "اعتبارسنجی مقادیر؛ در صورت نامعتبر بودن ValueError می‌اندازد."
+      }
     ],
     "example": "from fast_rub import Client\nfrom fast_rub.types import AutoFailoverConfig, WebhookConfig\n\nbot = Client(\n    \"my_bot\",\n    webhook=WebhookConfig(url=\"https://my.site\", path_prefix=\"/webhook\"),\n    auto_failover=AutoFailoverConfig(\n        check_interval=5.0,\n        failure_timeout=15.0,\n        recovery_successes=5,\n    ),\n)\n\n# override برای یک هندلر\nfast = AutoFailoverConfig(failure_timeout=3.0)\n\n@bot.failover_on_message(config=fast)\nasync def handler(msg):\n    await msg.reply(\"سلام ⚡\")"
+  },
+  {
+    "id": "WebhookConfig",
+    "title": "🌐 WebhookConfig",
+    "description": "تنظیمات سرور Webhook داخلی Client. این شیء را از `fast_rub.types` وارد کرده و به پارامتر `webhook` سازندهٔ Client بدهید.",
+    "note": "مسیر import: `from fast_rub.types import WebhookConfig`. احراز درخواست فقط زمانی انجام می‌شود که `use_token_in_url=True` باشد؛ در غیر این صورت routeهای Webhook فاقد احراز توکن هستند.",
+    "class_signature": "@dataclass\nclass WebhookConfig",
+    "init_params": [
+      [
+        "url",
+        "str = ''",
+        "آدرس عمومی پایه‌ای که endpointهای روبیکا روی آن ثبت می‌شوند."
+      ],
+      [
+        "host",
+        "str = '0.0.0.0'",
+        "آدرس/اینترفیس محلی که سرور روی آن گوش می‌دهد."
+      ],
+      [
+        "port",
+        "int = 443",
+        "پورت سرور."
+      ],
+      [
+        "path_prefix",
+        "str = '/webhook'",
+        "پیشوند مسیر endpointها."
+      ],
+      [
+        "backend",
+        "Literal['fastapi', 'flask'] = 'fastapi'",
+        "بک‌اند سرور Webhook."
+      ],
+      [
+        "use_token_in_url",
+        "bool = False",
+        "در صورت True، توکن ربات در مسیر URL قرار می‌گیرد و با توکن Client مقایسه می‌شود."
+      ]
+    ],
+    "properties": [
+      {
+        "name": "url",
+        "type": "str",
+        "description": "آدرس عمومی پایه برای معرفی endpoint به روبیکا."
+      },
+      {
+        "name": "host",
+        "type": "str",
+        "description": "آدرس محلی اتصال سرور."
+      },
+      {
+        "name": "port",
+        "type": "int",
+        "description": "پورت سرور."
+      },
+      {
+        "name": "path_prefix",
+        "type": "str",
+        "description": "پیشوند مسیر Webhook."
+      },
+      {
+        "name": "backend",
+        "type": "Literal['fastapi', 'flask']",
+        "description": "نوع سرور."
+      },
+      {
+        "name": "use_token_in_url",
+        "type": "bool",
+        "description": "فعال‌سازی بررسی توکن در مسیر URL؛ پیش‌فرض خاموش است."
+      }
+    ],
+    "methods": [],
+    "example": "from fast_rub import Client\nfrom fast_rub.types import WebhookConfig\n\nbot = Client(\n    \"my_bot\",\n    webhook=WebhookConfig(\n        url=\"https://example.com\",\n        backend=\"fastapi\",\n        host=\"0.0.0.0\",\n        port=8080,\n        path_prefix=\"/webhook\",\n        use_token_in_url=True,\n    ),\n)\n\n@bot.on_message_updates()\nasync def handler(msg):\n    await msg.reply(\"Webhook received\")\n\nasync def main():\n    await bot.start()\n    await bot.setup_webhooks()\n    await bot.run()\n"
   }
 ]

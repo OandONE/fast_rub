@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>فست‌روب · فریم‌ورک مدرن ربات روبیکا</title>
 
-    <meta name="description" content="فست‌روب (Fast Rub) — سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون با HTTP/2، WaitManager، DataForm، Conversation، ORM داخلی و ۲۰۰+ فیلتر">
-    <meta name="keywords" content="فست روب, Fast Rub, روبیکا, فریم‌ورک روبیکا, کتابخانه روبیکا, ربات روبیکا, Rubika Bot, Python, WaitManager, DataForm, Conversation, HTTP/2, ORM">
+    <meta name="description" content="فست‌روب (Fast Rub) — فریم‌ورک Async-First پایتون برای ساخت ربات روبیکا با WaitManager، DataForm، Conversation و ORM داخلی">
+    <meta name="keywords" content="فست روب, Fast Rub, روبیکا, فریم‌ورک روبیکا, کتابخانه روبیکا, ربات روبیکا, Rubika Bot, Python, WaitManager, DataForm, Conversation, ORM">
     <meta name="author" content="Seyyed Mohamad Hosein Moosavi Raja (OandONE)">
     <meta name="robots" content="index, follow">
     <meta name="language" content="Persian">
     <meta name="theme-color" content="#0a0a0f">
 
     <meta property="og:title" content="فست‌روب · فریم‌ورک مدرن ربات روبیکا">
-    <meta property="og:description" content="سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون">
+    <meta property="og:description" content="فریم‌ورک Async-First پایتون برای ساخت ربات روبیکا">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fast-rub.ParsSource.ir/">
     <meta property="og:image" content="https://fast-rub.ParsSource.ir/icon.jpg">
@@ -22,7 +22,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="فست‌روب · فریم‌ورک مدرن ربات روبیکا">
-    <meta name="twitter:description" content="سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون">
+    <meta name="twitter:description" content="فریم‌ورک Async-First پایتون برای ساخت ربات روبیکا">
 
     <link rel="canonical" href="https://fast-rub.ParsSource.ir/">
     <link rel="icon" type="image/png" href="icon.jpg">
@@ -38,7 +38,7 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Fast Rub",
-        "description": "سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون",
+        "description": "فریم‌ورک Async-First پایتون برای ساخت ربات روبیکا",
         "author": { "@type": "Person", "name": "Seyyed Mohamad Hosein Moosavi Raja" },
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
@@ -901,7 +901,7 @@
             <img src="icon.jpg" alt="Fast Rub Logo" class="hero-logo" loading="lazy"
                  onerror="this.style.display='none'">
             <h1>Fast Rub</h1>
-            <p class="tagline">سریع‌ترین، هوشمندترین و کامل‌ترین فریم‌ورک ربات روبیکا برای پایتون</p>
+            <p class="tagline">فریم‌ورک Async-First پایتون برای ساخت ربات روبیکا</p>
             <div class="hero-actions">
                 <a href="#installation" class="btn btn-primary">📦 نصب</a>
                 <a href="#quickstart" class="btn btn-primary">🚀 شروع سریع</a>
@@ -916,18 +916,13 @@
             <p>
                 <strong>Fast Rub</strong> یک فریم‌ورک مدرن، سریع و سبک برای ساخت ربات‌های
                 <strong>روبیکا</strong> است. با پشتیبانی کامل از <code>sync/async</code>،
-                <strong>HTTP/2</strong>، و معماری <strong>async-native</strong>.
+                با معماری <strong>Async-First</strong> و امکان استفادهٔ همگام و ناهمگام.
             </p>
-            <div class="note-box success">
-                <span class="nb-icon">🪶</span>
-                <span>تست شده روی <strong>۲۵۶ مگابایت رم DDR1</strong> با Alpine Linux — عملکرد فوق‌العاده حتی روی سخت‌افزار ضعیف.</span>
-            </div>
-
             <div class="features-grid">
                 <div class="feature-card">
                     <span class="fc-icon">⚡</span>
-                    <h4>HTTP/2 + Async-First</h4>
-                    <p>سریع‌ترین فریم‌ورک روبیکا با httpx &amp; h2</p>
+                    <h4>Async-First + Network Control</h4>
+                    <p>کلاینت ناهمگام httpx2، استخر اتصال و کنترل هم‌زمانی درخواست‌ها</p>
                 </div>
                 <div class="feature-card">
                     <span class="fc-icon">🧠</span>
@@ -946,7 +941,7 @@
                 </div>
                 <div class="feature-card">
                     <span class="fc-icon">🔍</span>
-                    <h4>۲۰۰+ فیلتر</h4>
+                    <h4>ده‌ها فیلتر</h4>
                     <p>AND/OR/NOT + Inline Filters + Async Filters</p>
                 </div>
                 <div class="feature-card">
@@ -1321,7 +1316,7 @@ bot.add_conversation(register)</script>
         <!-- فیلترها -->
         <div class="section" id="filters">
             <h2>🔍 فیلترها</h2>
-            <p>بیش از ۲۰۰ فیلتر آماده برای محدود کردن هندلرها. ترکیب با <code>&amp;</code>، <code>|</code> و <code>~</code>.</p>
+            <p>ده‌ها فیلتر آماده برای محدود کردن هندلرها. ترکیب با <code>&amp;</code>، <code>|</code> و <code>~</code>.</p>
             <div class="code-block-wrapper">
                 <div class="code-header">
                     <span class="code-lang">python</span>
@@ -1329,43 +1324,53 @@ bot.add_conversation(register)</script>
                 </div>
                 <pre class="language-python"><code class="language-python">from fast_rub import filters
 
-# فیلتر ساده
 @bot.on_message(filters.text("/start"))
+async def start_handler(msg):
+    await msg.reply("سلام!")
 
-# ترکیب (AND)
 @bot.on_message(filters.text("/admin") & filters.is_user)
+async def admin_handler(msg):
+    await msg.reply("دسترسی مدیر")
 
-# ترکیب (OR)
 @bot.on_message(filters.text("/help") | filters.text("راهنما"))
+async def help_handler(msg):
+    await msg.reply("راهنما")
 
-# NOT
-@bot.on_message(~filters.is_group)  # فقط PV
+@bot.on_message(~filters.is_group)  # چت خصوصی
+async def private_handler(msg):
+    await msg.reply("پیام خصوصی")
 
-# Async — چک دیتابیس
-@bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
+# فیلتر دیتابیس را می‌توانید به هندلر اضافه کنید:
+# @bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
 
-# Inline Filters (دکمه‌های شیشه‌ای)
-@bot.on_button(filters.button_id("home") & filters.sender_ids(["admin_id"]))</code></pre>
+@bot.on_button(filters.button_id("home") & filters.sender_ids(["admin_id"]))
+async def home_button(button):
+    await button.send_text("دکمهٔ خانه انتخاب شد.")</code></pre>
             </div>
             <script type="text/plain" id="code-filters">from fast_rub import filters
 
-# فیلتر ساده
 @bot.on_message(filters.text("/start"))
+async def start_handler(msg):
+    await msg.reply("سلام!")
 
-# ترکیب (AND)
 @bot.on_message(filters.text("/admin") & filters.is_user)
+async def admin_handler(msg):
+    await msg.reply("دسترسی مدیر")
 
-# ترکیب (OR)
 @bot.on_message(filters.text("/help") | filters.text("راهنما"))
+async def help_handler(msg):
+    await msg.reply("راهنما")
 
-# NOT
-@bot.on_message(~filters.is_group)  # فقط PV
+@bot.on_message(~filters.is_group)  # چت خصوصی
+async def private_handler(msg):
+    await msg.reply("پیام خصوصی")
 
-# Async — چک دیتابیس
-@bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
+# فیلتر دیتابیس را می‌توانید به هندلر اضافه کنید:
+# @bot.on_message(filters.db_exists("users", lambda u: {"chat_id": u.chat_id}, db=my_db))
 
-# Inline Filters (دکمه‌های شیشه‌ای)
-@bot.on_button(filters.button_id("home") & filters.sender_ids(["admin_id"]))</script>
+@bot.on_button(filters.button_id("home") & filters.sender_ids(["admin_id"]))
+async def home_button(button):
+    await button.send_text("دکمهٔ خانه انتخاب شد.")</script>
         </div>
 
         <!-- Injection Protection -->
@@ -1470,29 +1475,55 @@ await asyncio.gather(
                     <span class="code-lang">python</span>
                     <button class="copy-btn" data-code-target="code-scheduler">📋 کپی</button>
                 </div>
-                <pre class="language-python"><code class="language-python">from fast_rub import Scheduler
+                <pre class="language-python"><code class="language-python">import asyncio
+from fast_rub import Scheduler
 
-scheduler = Scheduler()
+async def main():
+    scheduler = Scheduler()
 
-@scheduler.every(minutes=30)
-async def cleanup():
-    print("🧹 پاک‌سازی خودکار")
+    @scheduler.every(minutes=30)
+    async def cleanup():
+        print("🧹 پاک‌سازی خودکار")
 
-@scheduler.every(at="08:00")
-async def report():
-    print("📊 گزارش صبحگاهی")</code></pre>
+    @scheduler.every(at="08:00")
+    async def report():
+        print("📊 گزارش صبحگاهی")
+
+    @scheduler.cron("*/5 * * * *")
+    async def every_five_minutes():
+        print("اجرای cron")
+
+    try:
+        await asyncio.Event().wait()
+    finally:
+        scheduler.cancel_all()
+
+asyncio.run(main())</code></pre>
             </div>
-            <script type="text/plain" id="code-scheduler">from fast_rub import Scheduler
+            <script type="text/plain" id="code-scheduler">import asyncio
+from fast_rub import Scheduler
 
-scheduler = Scheduler()
+async def main():
+    scheduler = Scheduler()
 
-@scheduler.every(minutes=30)
-async def cleanup():
-    print("🧹 پاک‌سازی خودکار")
+    @scheduler.every(minutes=30)
+    async def cleanup():
+        print("🧹 پاک‌سازی خودکار")
 
-@scheduler.every(at="08:00")
-async def report():
-    print("📊 گزارش صبحگاهی")</script>
+    @scheduler.every(at="08:00")
+    async def report():
+        print("📊 گزارش صبحگاهی")
+
+    @scheduler.cron("*/5 * * * *")
+    async def every_five_minutes():
+        print("اجرای cron")
+
+    try:
+        await asyncio.Event().wait()
+    finally:
+        scheduler.cancel_all()
+
+asyncio.run(main())</script>
         </div>
 
         <!-- Signals -->
@@ -1503,25 +1534,33 @@ async def report():
                     <span class="code-lang">python</span>
                     <button class="copy-btn" data-code-target="code-signals">📋 کپی</button>
                 </div>
-                <pre class="language-python"><code class="language-python">from fast_rub import SignalManager
+                <pre class="language-python"><code class="language-python">import asyncio
+from fast_rub.core.signals import SignalManager
 
-signals = SignalManager()
+async def main():
+    signals = SignalManager()
 
-@signals.on("user_registered")
-async def welcome(user_id, chat_id):
-    print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
+    @signals.on("user_registered")
+    async def welcome(user_id, chat_id):
+        print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
 
-await signals.emit("user_registered", user_id="123", chat_id="456")</code></pre>
+    await signals.emit("user_registered", user_id="u...", chat_id="g...")
+
+asyncio.run(main())</code></pre>
             </div>
-            <script type="text/plain" id="code-signals">from fast_rub import SignalManager
+            <script type="text/plain" id="code-signals">import asyncio
+from fast_rub.core.signals import SignalManager
 
-signals = SignalManager()
+async def main():
+    signals = SignalManager()
 
-@signals.on("user_registered")
-async def welcome(user_id, chat_id):
-    print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
+    @signals.on("user_registered")
+    async def welcome(user_id, chat_id):
+        print(f"👋 کاربر {user_id} ثبت‌نام کرد!")
 
-await signals.emit("user_registered", user_id="123", chat_id="456")</script>
+    await signals.emit("user_registered", user_id="u...", chat_id="g...")
+
+asyncio.run(main())</script>
         </div>
 
         <!-- Plugins -->
@@ -1533,21 +1572,27 @@ await signals.emit("user_registered", user_id="123", chat_id="456")</script>
                     <span class="code-lang">python</span>
                     <button class="copy-btn" data-code-target="code-plugins">📋 کپی</button>
                 </div>
-                <pre class="language-python"><code class="language-python">async def setup(client):
-    @client.on_message(filters.commands(["admin"]))
+                <pre class="language-python"><code class="language-python">from fast_rub import filters
+
+# داخل فایل plugins/admin.py:
+def setup(client):
+    @client.on_message(filters.commands(["/admin"]))
     async def panel(msg):
         await msg.reply("🔧 پنل ادمین")
 
-# لود خودکار
-await bot.load_plugins("plugins")</code></pre>
+# در فایل اصلی برنامه؛ بارگذاری همگام است و await نمی‌خواهد.
+count = bot.load_plugins("plugins")</code></pre>
             </div>
-            <script type="text/plain" id="code-plugins">async def setup(client):
-    @client.on_message(filters.commands(["admin"]))
+            <script type="text/plain" id="code-plugins">from fast_rub import filters
+
+# داخل فایل plugins/admin.py:
+def setup(client):
+    @client.on_message(filters.commands(["/admin"]))
     async def panel(msg):
         await msg.reply("🔧 پنل ادمین")
 
-# لود خودکار
-await bot.load_plugins("plugins")</script>
+# در فایل اصلی برنامه؛ بارگذاری همگام است و await نمی‌خواهد.
+count = bot.load_plugins("plugins")</script>
         </div>
 
         <!-- ORM -->
@@ -1558,21 +1603,37 @@ await bot.load_plugins("plugins")</script>
                     <span class="code-lang">python</span>
                     <button class="copy-btn" data-code-target="code-orm">📋 کپی</button>
                 </div>
-                <pre class="language-python"><code class="language-python">from fast_rub.db import DataBase
+                <pre class="language-python"><code class="language-python">import asyncio
+from fast_rub.db import DataBase
 
-db = DataBase("my_bot.db")
-await db.start({"users": {"chat_id": "TEXT", "name": "TEXT"}})
+async def main():
+    db = DataBase("my_bot.db")
+    await db.start({"users": {"chat_id": "TEXT NOT NULL", "name": "TEXT"}})
+    try:
+        await db.write("users", {"chat_id": "u...", "name": "کاربر نمونه"})
+        user = await db.find("users", "*", {"chat_id": "u..."})
+        print(user)
+        # update/delete به شرط WHERE غیرخالی نیاز دارند.
+    finally:
+        await db.close()
 
-await db.write("users", {"chat_id": "123", "name": "علی"})
-user = await db.find("users", "*", {"chat_id": "123"})</code></pre>
+asyncio.run(main())</code></pre>
             </div>
-            <script type="text/plain" id="code-orm">from fast_rub.db import DataBase
+            <script type="text/plain" id="code-orm">import asyncio
+from fast_rub.db import DataBase
 
-db = DataBase("my_bot.db")
-await db.start({"users": {"chat_id": "TEXT", "name": "TEXT"}})
+async def main():
+    db = DataBase("my_bot.db")
+    await db.start({"users": {"chat_id": "TEXT NOT NULL", "name": "TEXT"}})
+    try:
+        await db.write("users", {"chat_id": "u...", "name": "کاربر نمونه"})
+        user = await db.find("users", "*", {"chat_id": "u..."})
+        print(user)
+        # update/delete به شرط WHERE غیرخالی نیاز دارند.
+    finally:
+        await db.close()
 
-await db.write("users", {"chat_id": "123", "name": "علی"})
-user = await db.find("users", "*", {"chat_id": "123"})</script>
+asyncio.run(main())</script>
         </div>
 
         <!-- داشبورد آمار -->
@@ -1893,7 +1954,7 @@ fastrub docs            # مستندات</script>
                         <tr><td><code>moviepy</code></td><td><code>pip install fastrub[moviepy]</code></td><td>پردازش ویدیو در یوزربات</td></tr>
                         <tr><td><code>userbot-rtc</code></td><td><code>pip install "fastrub[userbot,userbot-rtc]"</code></td><td>پخش صدا و مدیریت Voice Chat در یوزربات (aiortc، PyAV و NumPy)</td></tr>
                         <tr><td><code>userbot</code></td><td><code>pip install fastrub[userbot]</code></td><td>یوزربات (پایروبی + WebSocket + Crypto)</td></tr>
-                        <tr><td><code>userbot-full</code></td><td><code>pip install fastrub[userbot-full]</code></td><td>یوزربات با تمام قابلیت‌ها</td></tr>
+                        <tr><td><code>pyrubi</code></td><td><code>pip install fastrub[pyrubi]</code></td><td>وابستگی‌های پایهٔ UserBot</td></tr>
                         <tr><td><code>full</code></td><td><code>pip install fastrub[full]</code></td><td>همه چیز یک‌جا نصب می‌شه</td></tr>
                     </tbody>
                 </table>
@@ -1901,7 +1962,7 @@ fastrub docs            # مستندات</script>
 
             <div class="note-box">
                 <span class="nb-icon">💡</span>
-                <span>همه extras دارای <strong>alias</strong> هستند — مثلاً <code>pyrubi</code>، <code>pyrubi-rtc</code>، <code>rtc</code> همه معادل <code>aiortc</code> هستن. برای دیدن لیست کامل: <code>pip show fastrub</code> یا فایل <code>pyproject.toml</code>.</span>
+                <span>Extraهای <code>pyrubi</code> و <code>userbot</code> وابستگی‌های پایهٔ یکسانی نصب می‌کنند. Extraهای <code>pyrubi-rtc</code>، <code>userbot-rtc</code>، <code>rtc</code> و <code>aiortc</code> نیز وابستگی‌های RTC یکسانی دارند؛ برای فهرست دقیق، <code>pyproject.toml</code> را ببینید.</span>
             </div>
         </div>
 
@@ -1913,106 +1974,91 @@ fastrub docs            # مستندات</script>
                     <span class="code-lang">tree</span>
                     <button class="copy-btn" data-code-target="code-structure">📋 کپی</button>
                 </div>
-                <pre class="language-text"><code class="language-text">fast_rub
-├── button # KeyPad
-│   ├── __init__.py
-│   └── key_pad.py # KeyPad | InlineKeyPad
-├── cli.py # CLI - fastrub cmd
-├── core # core fastrub
-│   ├── async_sync.py # Converter async to sync funcs
-│   ├── background.py # BackGround tasks
-│   ├── client.py # Client core fastrub
-│   ├── config.py # Config client
-│   ├── conversation.py # Conversation classic and DataForm
-│   ├── forms # Forms for DataForm conversation
-│   │   ├── config.py # Config the DataForm
-│   │   ├── data_form.py # Config the DataForm
-│   │   ├── fields.py # Fields - Number, Text, Choice
-│   │   ├── __init__.py
-│   │   └── manager.py # Manager DataForm in conversation.py
-│   ├── helpers.py # Helpers for client
-│   ├── hotreload.py # Hot reload client
-│   ├── __init__.py
-│   ├── middleware.py # Middleware client
-│   ├── mock.py # Mock Network - Dry Run
-│   ├── plugins.py # Plugins client
-│   ├── scheduler.py # Scheduler for scheduling tasks
-│   ├── signals.py # Signals (like Django Framework)
-│   ├── stats.py # Stats Messages
-│   ├── dashboard.py # Dashboard for stats Messages
-│   └── webhook_server.py # Web Server client for webhook local
-├── db # DataBases
-│   ├── database.py # DataBase ORM fastrub
-│   ├── __init__.py
-│   ├── message_keeper.py # DB Message Keeper
-│   └── session.py # DB Sessions fastrub({name}.faru)
+                <pre class="language-text"><code class="language-text">fast_rub/
+├── button/
+├── core/
+│   ├── client/
+│   │   ├── chats.py
+│   │   ├── client.py
+│   │   ├── files.py
+│   │   ├── handlers.py
+│   │   ├── lifecycle.py
+│   │   ├── messages.py
+│   │   ├── updates.py
+│   │   ├── utils.py
+│   │   └── webhooks.py
+│   ├── forms/
+│   ├── async_sync.py
+│   ├── client_config.py
+│   ├── config.py
+│   ├── conversation.py
+│   ├── hotreload.py
+│   ├── middleware.py
+│   ├── mock.py
+│   ├── plugins.py
+│   ├── signals.py
+│   ├── stats.py
+│   └── webhook_server.py
+├── db/
+├── exceptions/
+├── network/
+├── pyrubi/
+│   ├── client/
+│   ├── crypto/
+│   ├── methods/
+│   ├── network/
+│   ├── sessions/
+│   ├── types/
+│   ├── utils/
+│   └── voice_chat/
+├── types/
+├── utils/
+│   └── template/
 ├── __init__.py
-├── network # Network fastrub
-│   ├── __init__.py
-│   └── network.py # Network fastrub - Httpx HTTP/2
-├── pyrightconfig.json
-├── pyrubi # UserBot - Pyrubi(Forked)
-│   └── ...
-├── type # Conect to types folder
-│   └── __init__.py
-├── types # Types fastrub
-│   ├── errors.py # Exception fastrub
-│   ├── exceptions.py # Alias errors.py
-│   ├── forms.py # Alias fast_rub/core/forms
-│   ├── get_type.py # Utils for Update Class
-│   ├── __init__.py
-│   ├── metadata.py # Utils for Update Class - MetaData Message
-│   ├── models # Models client
-│   ├── props.py
-│   ├── prop_update.py
-│   ├── update_button.py # Inline Message/Update Type fastrub
-│   ├── update.py # Message/Update Type fastrub
-│   └── webhook.py # WebHook config
-└── utils # Utils fastrub
-    ├── antispam.py # Anti Spam client
-    ├── cache.py # Cache client
-    ├── colors.py # Utils for color print client
-    ├── encryption.py # Crypter token bot
-    ├── filters.py # Filters for Messages
-    ├── __init__.py
-    ├── inline_filters.py # InlineFilters for Inline Messages
-    ├── logger.py # Logger client
-    ├── metadata.py # Creator text for format Markdown/HTML
-    ├── snapshot.py # SnapShot JSON client
-    ├── template.py # Anti-XSS in message text
-    ├── text_parser.py # Text Parser MetaData
-    ├── utils.py # More utils
-    ├── version.py # Version fastrub
-    └── wait_manager.py # Manager Waiting for sending request</code></pre>
+└── version.py</code></pre>
             </div>
-            <script type="text/plain" id="code-structure">fast_rub
-├── button # KeyPad
-│   ├── __init__.py
-│   └── key_pad.py # KeyPad | InlineKeyPad
-├── cli.py # CLI - fastrub cmd
-├── core # core fastrub
-│   ├── async_sync.py # Converter async to sync funcs
-│   ├── background.py # BackGround tasks
-│   ├── client.py # Client core fastrub
-│   ├── config.py # Config client
-│   ├── conversation.py # Conversation classic and DataForm
-│   ├── forms # Forms for DataForm conversation
-│   ├── helpers.py # Helpers for client
-│   ├── hotreload.py # Hot reload client
-│   ├── __init__.py
-│   ├── middleware.py # Middleware client
-│   ├── mock.py # Mock Network - Dry Run
-│   ├── plugins.py # Plugins client
-│   ├── scheduler.py # Scheduler for scheduling tasks
-│   ├── signals.py # Signals (like Django Framework)
-│   ├── stats.py # Stats Messages
-│   ├── dashboard.py # Dashboard for stats Messages
-│   └── webhook_server.py # Web Server client for webhook local
-├── db # DataBases
-├── network # Network fastrub
-├── pyrubi # UserBot - Pyrubi(Forked)
-├── types # Types fastrub
-└── utils # Utils fastrub</script>
+            <script type="text/plain" id="code-structure">fast_rub/
+├── button/
+├── core/
+│   ├── client/
+│   │   ├── chats.py
+│   │   ├── client.py
+│   │   ├── files.py
+│   │   ├── handlers.py
+│   │   ├── lifecycle.py
+│   │   ├── messages.py
+│   │   ├── updates.py
+│   │   ├── utils.py
+│   │   └── webhooks.py
+│   ├── forms/
+│   ├── async_sync.py
+│   ├── client_config.py
+│   ├── config.py
+│   ├── conversation.py
+│   ├── hotreload.py
+│   ├── middleware.py
+│   ├── mock.py
+│   ├── plugins.py
+│   ├── signals.py
+│   ├── stats.py
+│   └── webhook_server.py
+├── db/
+├── exceptions/
+├── network/
+├── pyrubi/
+│   ├── client/
+│   ├── crypto/
+│   ├── methods/
+│   ├── network/
+│   ├── sessions/
+│   ├── types/
+│   ├── utils/
+│   └── voice_chat/
+├── types/
+├── utils/
+│   └── template/
+├── __init__.py
+└── version.py</script>
         </div>
 
         <!-- نکته pyrubi -->
@@ -2026,32 +2072,17 @@ fastrub docs            # مستندات</script>
 
         <!-- کارایی -->
         <div class="section" id="benchmark">
-            <h2>⚡ کارایی</h2>
-            <p>بنچمارک: ۱۰ پیام متوالی، در شرایط شبکه ضعیف.</p>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr><th>کتابخانه</th><th>میانگین</th><th>کندترین</th><th>سریع‌ترین</th><th>انحراف</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>fast_rub</td><td>~۰.۱۵s</td><td>۰.۲۵s</td><td>۰.۰۸s</td><td>۰.۱۳s</td></tr>
-                        <tr><td>کتابخانه A</td><td>~۰.۵۱s</td><td>۰.۵۹s</td><td>۰.۴۲s</td><td>۰.۱۷s</td></tr>
-                        <tr><td>کتابخانه B</td><td>~۰.۱۸s</td><td>۰.۳۶s</td><td>۰.۱۲s</td><td>۰.۲۴s</td></tr>
-                        <tr><td>کتابخانه C</td><td>~۰.۷۰s</td><td>۳.۰۷s</td><td>۰.۲۳s</td><td>۲.۸۴s</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="note-box">
-                <span class="nb-icon">📝</span>
-                <span>نام نمونه‌ها به احترام جامعه ناشناس شده.</span>
-            </div>
-
-            <h3>چرا سریع؟</h3>
-            <ul style="color:var(--text-secondary); padding-right:1.2rem;">
-                <li>httpx با مالتی‌پلکسینگ HTTP/2</li>
-                <li>استخر اتصال پایدار</li>
-                <li>async-native (بدون سربار sync/async wrapper)</li>
-            </ul>
+            <h2>⚡ کارایی و شبکه</h2>
+            <p>
+                لایهٔ شبکه بر پایهٔ <code>httpx2.AsyncClient</code> است و از استفادهٔ مجدد
+                اتصال‌ها، تنظیم محدودیت اتصال با <code>network_limits</code> و کنترل
+                هم‌زمانی درخواست‌ها با <code>network_rate_limit</code> پشتیبانی می‌کند.
+            </p>
+            <p>
+                کارایی واقعی به کیفیت شبکه، پاسخ‌گویی سرور روبیکا و الگوی درخواست برنامه
+                بستگی دارد. برای مقایسهٔ نسخه‌ها باید workload و شرایط آزمایش یکسان و
+                قابل‌بازتولید باشد؛ به همین دلیل این صفحه عدد بنچمارک تأییدنشده ارائه نمی‌کند.
+            </p>
         </div>
 
         <!-- مستندات JSON -->

@@ -2,7 +2,7 @@
   {
     "id": "init",
     "title": "__init__ (ورودی‌های اصلی کلاس کلاینت)",
-    "signature": "Client(name_session: str | SessionConfig, token=None, ..., network_config=None, logging_config=None, ...)",
+    "signature": "Client(name_session, token=None, ..., network_config=None, logging_config=None, ...)",
     "desc": "ساخت نمونه اصلی بات. تمام تنظیمات اولیه در اینجا انجام می‌شود. ورودی‌های قدیمی حفظ شده‌اند؛ با ارائهٔ کانفیگ هر گروه، مقدارهای همان کانفیگ اولویت دارند.",
     "params": [
       [
@@ -12,12 +12,12 @@
       ],
       [
         "token",
-        "str | None",
+        "str | None = None",
         "توکن ربات (در صورت نبود، از فایل سشن خوانده می‌شود)"
       ],
       [
         "user_agent",
-        "str | None",
+        "str | None = None",
         "مقدار User-Agent برای درخواست‌های HTTP"
       ],
       [
@@ -32,27 +32,27 @@
       ],
       [
         "save_logs",
-        "bool | None",
+        "bool | None = None",
         "ذخیره لاگ‌ها در فایل"
       ],
       [
         "view_logs",
-        "bool | None",
+        "bool | None = None",
         "نمایش لاگ‌ها در کنسول"
       ],
       [
         "proxy",
-        "str | None",
+        "str | None = None",
         "پراکسی برای ارتباطات شبکه"
       ],
       [
         "main_parse_mode",
-        "'Markdown' | 'HTML' | 'Null' | None",
+        "Literal['Markdown', 'HTML', 'Null', None] = 'Null'",
         "پارس مود پیش‌فرض پیام‌ها (Null = اعمال جداگانه برای هر متد)"
       ],
       [
         "base_urls",
-        "list[str]",
+        "list = ['https://botapi.rubika.ir/']",
         "لیست آدرس‌های اصلی برای ارسال درخواست"
       ],
       [
@@ -62,7 +62,7 @@
       ],
       [
         "show_progress",
-        "bool | None",
+        "bool | None = None",
         "نمایش لاگ‌های پیشرفت آپلود/دانلود فایل"
       ],
       [
@@ -77,12 +77,12 @@
       ],
       [
         "logger",
-        "logging.Logger | None",
+        "logging.Logger | None = None",
         "لاگر اختصاصی برای کتابخانه"
       ],
       [
         "offset_id",
-        "str | None",
+        "str | None = None",
         "آفست آیدی برای شروع گرفتن پیام‌ها (پولینگ)"
       ],
       [
@@ -92,17 +92,17 @@
       ],
       [
         "wait_manager",
-        "WaitManager | None",
+        "WaitManager | None = None",
         "مدیریت هوشمند تأخیر بین ارسال درخواست‌ها"
       ],
       [
         "defult_wait",
-        "float | None",
+        "float | None = None",
         "مقدار پیش‌فرض تأخیر بین درخواست‌ها"
       ],
       [
         "webhook",
-        "WebhookConfig | None",
+        "WebhookConfig | None = None",
         "تنظیمات webhook"
       ],
       [
@@ -117,22 +117,22 @@
       ],
       [
         "cache",
-        "Cache | None",
+        "Cache | None = None",
         "کلاس کش برای مدیریت کش"
       ],
       [
         "max_retries_upload",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش برای آپلود فایل"
       ],
       [
         "max_retries_download",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش برای دانلود فایل"
       ],
       [
         "config",
-        "<a href='../features/index.html#BotConfig'>BotConfig</a> | None",
+        "<a href='../features/index.html#BotConfig'>BotConfig</a> | None = None",
         "شیء پیکربندی اضافی (BotConfig)"
       ],
       [
@@ -177,37 +177,37 @@
       ],
       [
         "network_config",
-        "NetworkConfig | None",
+        "NetworkConfig | None = None",
         "کانفیگ تنظیمات شبکه، timeout، SSL و retryها"
       ],
       [
         "logging_config",
-        "LoggingConfig | None",
+        "LoggingConfig | None = None",
         "کانفیگ لاگ و گزارش خطا"
       ],
       [
         "polling_config",
-        "PollingConfig | None",
+        "PollingConfig | None = None",
         "کانفیگ polling و ذخیره offset"
       ],
       [
         "message_config",
-        "MessageConfig | None",
+        "MessageConfig | None = None",
         "کانفیگ پارس مود و اعلان پیش‌فرض"
       ],
       [
         "storage_config",
-        "StorageConfig | None",
+        "StorageConfig | None = None",
         "کانفیگ نگهداری پیام در RAM و دیتابیس"
       ],
       [
         "stats_config",
-        "StatsConfig | None",
+        "StatsConfig | None = None",
         "کانفیگ آمار و مسیر دیتابیس آن"
       ],
       [
         "wait_config",
-        "WaitConfig | None",
+        "WaitConfig | None = None",
         "کانفیگ WaitManager و تأخیر پیش‌فرض"
       ]
     ],
@@ -241,37 +241,37 @@
   {
     "id": "send_text",
     "title": "ارسال پیام متنی (همراه کیبورد و اینلاین)",
-    "signature": "async send_text(text, chat_id, ...)",
+    "signature": "async send_text(chat_id, text, inline_keypad=None, keypad=None, ...)",
     "desc": "متن ساده، فرمت‌دار (Markdown/HTML) به همراه کیبورد شیشه‌ای یا عادی.",
     "params": [
-      [
-        "text",
-        "str",
-        "متن پیام"
-      ],
       [
         "chat_id",
         "str",
         "چت آیدی"
       ],
       [
+        "text",
+        "str",
+        "متن پیام"
+      ],
+      [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین)"
       ],
       [
         "keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های کیبورد"
       ],
       [
         "resize_keyboard",
-        "bool = True",
+        "bool | None = True",
         "تغییر خودکار سایز کیبورد"
       ],
       [
         "on_time_keyboard",
-        "bool = False",
+        "bool | None = False",
         "کیبورد یک‌بار مصرف (بعد از استفاده مخفی می‌شود)"
       ],
       [
@@ -281,37 +281,32 @@
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "لیست متادیتا برای پیام"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -323,7 +318,7 @@
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
+        "msg_update",
         "اطلاعات پیام ارسال‌شده"
       ]
     ],
@@ -332,7 +327,7 @@
   {
     "id": "send_poll",
     "title": "ارسال نظرسنجی",
-    "signature": "async send_poll(chat_id, question, options, ...)",
+    "signature": "async send_poll(chat_id, question, options, type_poll='Regular', ...)",
     "desc": "نظرسنجی معمولی یا مسابقه‌ای (Quiz).",
     "params": [
       [
@@ -352,7 +347,7 @@
       ],
       [
         "type_poll",
-        "'Regular' | 'Quiz' = 'Regular'",
+        "Literal['Regular', 'Quiz'] = 'Regular'",
         "نوع نظرسنجی (عادی یا آزمونی)"
       ],
       [
@@ -362,7 +357,7 @@
       ],
       [
         "correct_option_index",
-        "int | None",
+        "int | None = None",
         "ایندکس گزینهٔ صحیح (فقط برای Quiz)"
       ],
       [
@@ -372,7 +367,7 @@
       ],
       [
         "hint",
-        "str | None",
+        "str | None = None",
         "راهنمایی برای پاسخ (فقط Quiz)"
       ],
       [
@@ -382,29 +377,24 @@
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
+        "msg_update",
         "اطلاعات پیام نظرسنجی"
       ]
     ],
@@ -413,7 +403,7 @@
   {
     "id": "send_location",
     "title": "ارسال موقعیت مکانی",
-    "signature": "async send_location(chat_id, latitude, longitude, ...)",
+    "signature": "async send_location(chat_id, latitude, longitude, chat_keypad=None, ...)",
     "desc": "نقطه روی نقشه با طول و عرض جغرافیایی.",
     "params": [
       [
@@ -433,7 +423,7 @@
       ],
       [
         "chat_keypad",
-        "str | None",
+        "str | None = None",
         "کیبورد همراه با موقعیت"
       ],
       [
@@ -443,34 +433,29 @@
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
         "chat_keypad_type",
-        "str | None",
+        "str | None = None",
         "نوع کیبورد (مثلاً 'inline' یا 'reply')"
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
+        "msg_update",
         "اطلاعات پیام"
       ]
     ],
@@ -504,22 +489,22 @@
       ],
       [
         "chat_keypad",
-        "str | None",
+        "str | None = None",
         "کیبورد همراه با مخاطب"
       ],
       [
         "chat_keypad_type",
-        "str | None",
+        "str | None = None",
         "نوع کیبورد (مثلاً 'inline' یا 'reply')"
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین) — اضافه شده"
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
@@ -529,24 +514,19 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
+        "msg_update",
         "اطلاعات پیام"
       ]
     ],
@@ -560,17 +540,17 @@
     "params": [
       [
         "filters",
-        "<a href='../models/index.html#filters'>filters</a> | None",
+        "Filter | None = None",
         "فیلتر پیام"
       ],
       [
         "edited_messages",
-        "bool | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "دریافت ویرایش‌شده‌ها"
       ],
       [
         "deleted_messages",
-        "bool | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "دریافت حذف‌شده‌ها"
       ]
     ],
@@ -581,7 +561,7 @@
         "شی اطلاعات پیام"
       ]
     ],
-    "example": "@bot.on_message() # پولینگ - polling\nasync def handler_polling(msg: Message):\n    await msg.reply(\"پاسخ خودکار\")\n    if msg.text == \"/off\":\n        bot.stop()\n\n@bot.on_message_updates() # وبهوک - webhook\nasync def handler_webhook(msg: Message):\n    await msg.reply(\"پاسخ خودکار\")\n    if msg.text == \"/off\":\n        bot.stop()\n\n# سایر دکوراتورها:\n# @bot.on_edit() , @bot.on_delete() , @bot.on_all_message()\n# @bot.on_edit_updates() , @bot.on_delete_updates() , @bot.on_all_message_updates()"
+    "example": "@bot.on_message() # پولینگ - polling\nasync def handler_polling(msg: Message):\n    await msg.reply(\"پاسخ خودکار\")\n    if msg.new_message.text == \"/off\":\n        bot.stop()\n\n@bot.on_message_updates() # وبهوک - webhook\nasync def handler_webhook(msg: Message):\n    await msg.reply(\"پاسخ خودکار\")\n    if msg.new_message.text == \"/off\":\n        bot.stop()\n\n# سایر دکوراتورها:\n# @bot.on_edit() , @bot.on_delete() , @bot.on_all_message()\n# @bot.on_edit_updates() , @bot.on_delete_updates() , @bot.on_all_message_updates()"
   },
   {
     "id": "on_button",
@@ -591,7 +571,7 @@
     "params": [
       [
         "filters",
-        "<a href='../models/index.html#inline_filters'>InlineFilter</a> | None",
+        "<a href='../models/index.html#inline_filters'>InlineFilter</a> | None = None",
         "فیلتر(ها) برای محدود کردن کلیک‌های دریافتی"
       ]
     ],
@@ -612,22 +592,22 @@
     "params": [
       [
         "filters",
-        "<a href='../models/index.html#filters'>filters</a> | None",
+        "Filter | None = None",
         "فیلتر پیام"
       ],
       [
         "edited_messages",
-        "bool | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "دریافت ویرایش‌شده‌ها"
       ],
       [
         "deleted_messages",
-        "bool | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "دریافت حذف‌شده‌ها"
       ],
       [
         "config",
-        "<a href='../models/index.html#auto_failover'>AutoFailoverConfig</a> | None",
+        "<a href='../models/index.html#auto_failover'>AutoFailoverConfig</a> | None = None",
         "تنظیمات زمانی مخصوص این هندلر"
       ]
     ],
@@ -643,7 +623,7 @@
   {
     "id": "run",
     "title": "شروع گرفتن پیام ها",
-    "signature": "await bot.run(poll_interval=0.0, reload=False)",
+    "signature": "async run(poll_interval=0.0, reload=False)",
     "desc": "متود شروع گرفتن پیام های پولینگ/وبهوک. خروجی ندارد.",
     "params": [
       [
@@ -653,7 +633,7 @@
       ],
       [
         "reload",
-        "bool = False",
+        "bool | HotReloadConfig = False",
         "<a href='../features/index.html#HotReload'>ریلود شدن ربات</a>"
       ]
     ],
@@ -684,7 +664,7 @@
   {
     "id": "forward_message",
     "title": "فوروارد پیام",
-    "signature": "async forward_message(from_chat_id, message_id, to_chat_id, ...)",
+    "signature": "async forward_message(from_chat_id, message_id, to_chat_id, disable_notification=None, ...)",
     "desc": "فوروارد یک پیام به چت دیگر.",
     "params": [
       [
@@ -709,25 +689,20 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام فوروارد شده"
+        "msg_update",
+        "پیام فورواردشده"
       ]
     ],
     "example": "fwd = await bot.forward_message(\"from_id\", \"msg_id\", \"to_id\")\nprint(fwd)"
@@ -735,7 +710,7 @@
   {
     "id": "forward_messages",
     "title": "فوروارد چند پیام",
-    "signature": "async forward_messages(from_chat_id, message_ids, to_chat_id, ...)",
+    "signature": "async forward_messages(from_chat_id, message_ids, to_chat_id, disable_notification=None, ...)",
     "desc": "چندین پیام را به صورت همزمان فوروارد می‌کند.",
     "params": [
       [
@@ -760,25 +735,20 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
       ]
     ],
     "returns": [
       [
         "list[msg_update]",
-        "List[<a href='../models/index.html#msg_update'>msg_update</a>]",
-        "لیست پیام‌های فوروارد شده"
+        "list[msg_update]",
+        "فهرست پیام‌های فورواردشده"
       ]
     ],
     "example": "msgs = await bot.forward_messages(\"from_id\", [\"id1\",\"id2\"], \"to_id\")"
@@ -786,7 +756,7 @@
   {
     "id": "edit_message_text",
     "title": "ویرایش متن پیام",
-    "signature": "async edit_message_text(chat_id, message_id, text, ...)",
+    "signature": "async edit_message_text(chat_id, message_id, text, inline_keypad=None, ...)",
     "desc": "متن و دکمه‌های یک پیام را تغییر دهید.",
     "params": [
       [
@@ -806,32 +776,27 @@
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای جدید"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -843,8 +808,8 @@
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام ویرایش شده"
+        "msg_update",
+        "پیام ویرایش‌شده"
       ]
     ],
     "example": "edited = await bot.edit_message_text(\"chat_id\", \"msg_id\", \"متن جدید\")\nprint(edited)"
@@ -852,7 +817,7 @@
   {
     "id": "delete_message",
     "title": "حذف پیام",
-    "signature": "async delete_message(chat_id, message_id, ...)",
+    "signature": "async delete_message(chat_id, message_id, wait_send=None)",
     "desc": "حذف یک پیام از چت.",
     "params": [
       [
@@ -867,20 +832,15 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
       ]
     ],
     "returns": [
       [
-        "dict",
-        "dict",
-        "نتیجه"
+        "result",
+        "props",
+        "پاسخ API روبیکا"
       ]
     ],
     "example": "await bot.delete_message(\"chat_id\", \"msg_id\")"
@@ -889,9 +849,21 @@
     "id": "set_commands",
     "title": "تنظیم دستورات (commands)",
     "signature": "async set_commands(list_commands=None)",
-    "desc": "تنظیم، افزودن یا حذف دستورات پیشنهادی بات.",
-    "params": [],
-    "returns": null,
+    "desc": "فهرست دستورهای پیشنهادی ربات را به روبیکا ارسال می‌کند. اگر list_commands را ندهید، از دستورهایی استفاده می‌شود که قبلاً با add_commands ثبت کرده‌اید.",
+    "params": [
+      [
+        "list_commands",
+        "list | None = None",
+        "فهرست دستورها؛ اگر None باشد از دستورهای ثبت‌شده در Client استفاده می‌شود."
+      ]
+    ],
+    "returns": [
+      [
+        "result",
+        "dict",
+        "پاسخ خام متد setCommands"
+      ]
+    ],
     "example": "await bot.add_commands(\"/help\", \"راهنمای ربات\")\nawait bot.add_commands(\"/start\", \"شروع\")\nawait bot.set_commands()  # اعمال تغییرات\n\n# یا مستقیم\ncmds = [{\"command\": \"help\", \"description\": \"راهنما\"}]\nawait bot.set_commands(cmds)\n\n# حذف همه\nawait bot.delete_commands()"
   },
   {
@@ -907,15 +879,15 @@
       ],
       [
         "type",
-        "Literal[\"ReceiveUpdate\", \"GetSelectionItem\", \"ReceiveInlineMessage\", \"ReceiveQuery\", \"SearchSelectionItems\"]",
+        "Literal['ReceiveUpdate', 'GetSelectionItem', 'ReceiveInlineMessage', 'ReceiveQuery', 'SearchSelectionItems']",
         "نوع آپدیت (ReceiveUpdate, etc)"
       ]
     ],
     "returns": [
       [
-        "dict",
-        "dict",
-        "نتیجه"
+        "result",
+        "props",
+        "پاسخ API روبیکا"
       ]
     ],
     "example": "result = await bot.update_endpoint(\"https://my.site/webhook\", \"ReceiveUpdate\")\nprint(result)"
@@ -923,7 +895,7 @@
   {
     "id": "send_files",
     "title": "ارسال فایل / تصویر / ویدیو / صدا / گیف / ویس",
-    "signature": "async send_file(chat_id, file, ...)  و  send_image, send_video, ...",
+    "signature": "async send_file(chat_id, file, ...), send_image(...), send_video(...), send_voice(...), send_music(...), send_gif(...)",
     "desc": "متدهای مجزا برای هر نوع فایل. پارامترها یکسان هستند.",
     "params": [
       [
@@ -934,21 +906,21 @@
       [
         "file / image / video / voice / music / gif",
         "str | Path | bytes",
-        "فایل ورودی (مسیر یا بایت) — نام پارامتر بسته به متد متفاوت است"
+        "فایل ورودی؛ نام پارامتر برای هر متد متناسب با نوع رسانه تغییر می‌کند"
       ],
       [
         "name_file",
-        "str | None",
+        "str | None = None",
         "نام فایل (پیش‌فرض: 'file')"
       ],
       [
         "text",
-        "str | None",
+        "str | None = None",
         "متن کپشن"
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
@@ -958,37 +930,37 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین)"
       ],
       [
         "keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های کیبورد"
       ],
       [
         "resize_keyboard",
-        "bool = True",
+        "bool | None = True",
         "تغییر خودکار سایز کیبورد"
       ],
       [
         "on_time_keyboard",
-        "bool = False",
+        "bool | None = False",
         "کیبورد یک‌بار مصرف"
       ],
       [
@@ -998,22 +970,17 @@
       ],
       [
         "chunk_size",
-        "int = 1MB (1024*1024)",
+        "int = 1024 * 1024",
         "سایز هر قطعه (chunk) برای آپلود"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -1034,7 +1001,7 @@
   {
     "id": "base_send_file",
     "title": "ارسال پایه فایل (متد مشترک همه ارسال‌های فایل)",
-    "signature": "async base_send_file(chat_id, file, name_file=None, text=None, reply_to_message_id=None, type_file='File', disable_notification=False, auto_delete=None, parse_mode='Markdown', meta_data=None, inline_keypad=None, keypad=None, resize_keyboard=True, on_time_keyboard=False, show_progress=False, chunk_size=1048576, wait_send=None, return_task=False, context=None, auto_escape=True)",
+    "signature": "async base_send_file(chat_id, file, name_file=None, text=None, ...)",
     "desc": "متد پایه و مشترک برای ارسال همهٔ انواع فایل (File / Image / Voice / Music / Gif / Video). متدهای `send_file`، `send_image`، `send_video`، `send_voice`، `send_music` و `send_gif` همگی wrapper نازکی روی این متد هستند و فقط مقدار `type_file` را به آن پاس می‌دهند. همچنین `send_message` وقتی پارامتر `file` داده شود، درون خودش این متد را صدا می‌زند. اگر می‌خواهید کد کمتری بنویسید یا نوع فایل را به صورت پویا (dynamic) تعیین کنید، مستقیماً از همین متد استفاده کنید.",
     "params": [
       [
@@ -1049,22 +1016,22 @@
       ],
       [
         "name_file",
-        "str | None",
+        "str | None = None",
         "نام فایل. اگر None باشد، نام بر اساس نوع فایل (type_file) با Utils.format_file تعیین می‌شود (مثلاً برای Image ممکن است نام پیش‌فرض image قرار گیرد)"
       ],
       [
         "text",
-        "str | None",
+        "str | None = None",
         "متن کپشن"
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
         "type_file",
-        "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+        "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
         "نوع فایل — تعیین می‌کند کدام endpoint روبیکا صدا زده شود"
       ],
       [
@@ -1074,37 +1041,37 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن کپشن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین)"
       ],
       [
         "keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های کیبورد"
       ],
       [
         "resize_keyboard",
-        "bool = True",
+        "bool | None = True",
         "تغییر خودکار سایز کیبورد"
       ],
       [
         "on_time_keyboard",
-        "bool = False",
+        "bool | None = False",
         "کیبورد یک‌بار مصرف"
       ],
       [
@@ -1114,22 +1081,17 @@
       ],
       [
         "chunk_size",
-        "int = 1MB (1024*1024)",
+        "int = 1024 * 1024",
         "سایز هر قطعه (chunk) برای آپلود"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -1141,8 +1103,8 @@
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام ارسال‌شده — علاوه بر فیلدهای استاندارد msg_update، شامل کلیدهای `file_id` (شناسهٔ فایل آپلود شده)، `type_file` (نوع فایل) و `size_file` (حجم فایل به بایت) نیز می‌باشد"
+        "msg_update",
+        "پیام ارسال‌شده"
       ]
     ],
     "example": "# ۱) استفاده مستقیم به عنوان متد پایه\nawait bot.base_send_file(\"chat_id\", \"photo.png\", type_file=\"Image\", text=\"کپشن عکس\")\n\n# ۲) معادل با متدهای اختصاصی (هر دو یک کار را انجام می‌دهند)\nawait bot.send_image(\"chat_id\", \"photo.png\")            # درونش base_send_file با type_file=\"Image\" صدا زده می‌شود\nawait bot.base_send_file(\"chat_id\", \"photo.png\", type_file=\"Image\")\n\n# ۳) تعیین پویا نوع فایل بر اساس پسوند\next = \"mp4\"\ntype_map = {\"jpg\": \"Image\", \"png\": \"Image\", \"mp4\": \"Video\", \"mp3\": \"Music\", \"ogg\": \"Voice\", \"gif\": \"Gif\"}\nawait bot.base_send_file(\"chat_id\", f\"file.{ext}\", type_file=type_map[ext])\n\n# ۴) گرفتن اطلاعات اضافی از خروجی\nsent = await bot.base_send_file(\"chat_id\", \"doc.pdf\", type_file=\"File\")\nprint(sent.file_id)     # شناسه فایل آپلود شده\nprint(sent.type_file)   # \"File\"\nprint(sent.size_file)   # حجم فایل به بایت"
@@ -1155,15 +1117,15 @@
     "params": [
       [
         "type",
-        "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+        "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
         "نوع فایل"
       ]
     ],
     "returns": [
       [
         "upload_url",
-        "str",
-        "آدرس آپلود"
+        "dict",
+        "دادهٔ پاسخ شامل upload_url"
       ]
     ],
     "example": "req = await bot.request_send_file(\"Image\")\nprint(req[\"upload_url\"])"
@@ -1171,7 +1133,7 @@
   {
     "id": "upload_file",
     "title": "آپلود فایل روی سرور روبیکا",
-    "signature": "async upload_file(url, file_name, file, show_progress=False, chunk_size=1MB)",
+    "signature": "async upload_file(url, file_name, file, show_progress=False, chunk_size=1024 * 1024)",
     "desc": "فایل را روی سرور آپلود کرده و اطلاعات آن را برمی‌گرداند.",
     "params": [
       [
@@ -1196,7 +1158,7 @@
       ],
       [
         "chunk_size",
-        "int = 1048576",
+        "int = 1024 * 1024",
         "سایز chunk"
       ]
     ],
@@ -1204,7 +1166,7 @@
       [
         "result",
         "dict",
-        "پاسخ آپلود شامل file_id و غیره"
+        "اطلاعات نتیجهٔ آپلود"
       ]
     ],
     "example": "up = await bot.upload_file(upload_url, \"photo.jpg\", open(\"pic.jpg\",\"rb\").read())"
@@ -1212,7 +1174,7 @@
   {
     "id": "send_file_by_file_id",
     "title": "ارسال فایل با آیدی (file_id)",
-    "signature": "async send_file_by_file_id(chat_id, file_id, text=None, ...)",
+    "signature": "async send_file_by_file_id(chat_id, file_id, text=None, reply_to_message_id=None, ...)",
     "desc": "فایلی که قبلاً آیدی گرفته را بدون آپلود مجدد ارسال کنید.",
     "params": [
       [
@@ -1227,12 +1189,12 @@
       ],
       [
         "text",
-        "str | None",
+        "str | None = None",
         "متن کپشن"
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
@@ -1242,52 +1204,47 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین)"
       ],
       [
         "keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های کیبورد"
       ],
       [
         "resize_keyboard",
-        "bool = True",
+        "bool | None = True",
         "تغییر خودکار سایز کیبورد"
       ],
       [
         "on_time_keyboard",
-        "bool = False",
+        "bool | None = False",
         "کیبورد یک‌بار مصرف"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -1299,8 +1256,8 @@
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام ارسالی"
+        "msg_update",
+        "اطلاعات پیام ارسال‌شده"
       ]
     ],
     "example": "await bot.send_file_by_file_id(\"chat_id\", \"file_id_123...\")"
@@ -1308,7 +1265,7 @@
   {
     "id": "send_sticker",
     "title": "ارسال استیکر",
-    "signature": "async send_sticker(chat_id, id_sticker, ...)",
+    "signature": "async send_sticker(chat_id, id_sticker, reply_to_message_id=None, disable_notification=None, ...)",
     "desc": "استیکر را با آیدی آن ارسال کنید.",
     "params": [
       [
@@ -1323,7 +1280,7 @@
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "در پاسخ به"
       ],
       [
@@ -1333,25 +1290,20 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "پاکسازی خودکار"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام استیکر"
+        "msg_update",
+        "اطلاعات پیام استیکر"
       ]
     ],
     "example": "await bot.send_sticker(\"chat_id\", \"sticker_id_001\")"
@@ -1372,7 +1324,7 @@
       [
         "file_info",
         "props",
-        "دیکشنری اطلاعات فایل (دارای download_url)"
+        "اطلاعات فایل"
       ]
     ],
     "example": "info = await bot.get_file(\"file_id\")\nprint(info[\"download_url\"])"
@@ -1380,7 +1332,7 @@
   {
     "id": "download_file",
     "title": "دانلود فایل",
-    "signature": "async download_file(id_file, path, show_progress=False, max_retries=None, ...)",
+    "signature": "async download_file(id_file, path='file', show_progress=False, wait_send=None, max_retries=None)",
     "desc": "فایل را با file_id دانلود و در مسیر مشخص ذخیره کنید.",
     "params": [
       [
@@ -1400,21 +1352,22 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
-      ],
-      [
         "max_retries",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش‌های دانلود"
       ]
     ],
-    "returns": null,
+    "returns": [
+      [
+        "result",
+        "None",
+        "فایل را ذخیره می‌کند؛ مقدار بازگشتی ندارد"
+      ]
+    ],
     "example": "await bot.download_file(\"file_id\", \"./downloads/test.txt\")"
   },
   {
@@ -1440,17 +1393,23 @@
       ],
       [
         "max_retries",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش‌های دانلود"
       ]
     ],
-    "returns": null,
+    "returns": [
+      [
+        "result",
+        "None",
+        "فایل را ذخیره می‌کند؛ مقدار بازگشتی ندارد"
+      ]
+    ],
     "example": "await bot.download_by_url(\"https://example.com/file.pdf\", \"myfile.pdf\")"
   },
   {
     "id": "get_download_file_url",
     "title": "گرفتن لینک دانلود مستقیم",
-    "signature": "async get_download_file_url(id_file)",
+    "signature": "async get_download_file_url(id_file, wait_send=None)",
     "desc": "لینک قابل مرورگر برای دانلود فایل.",
     "params": [
       [
@@ -1460,20 +1419,15 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
       ]
     ],
     "returns": [
       [
         "url",
         "str",
-        "لینک دانلود"
+        "لینک مستقیم دانلود"
       ]
     ],
     "example": "url = await bot.get_download_file_url(\"file_id\")\nprint(url)"
@@ -1481,7 +1435,7 @@
   {
     "id": "download_me_profile",
     "title": "دانلود پروفایل ربات",
-    "signature": "async download_me_profile(name_file='bot_avatar.jpg', show_progress=False, wait_send=None, return_task=False, max_retries=None)",
+    "signature": "async download_me_profile(name_file='bot_avatar.jpg', show_progress=False, wait_send=None, max_retries=None)",
     "desc": "عکس پروفایل خود ربات را دانلود می‌کند.",
     "params": [
       [
@@ -1496,17 +1450,12 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "max_retries",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش‌های دانلود"
       ]
     ],
@@ -1529,7 +1478,7 @@
       [
         "version",
         "str",
-        "نسخه"
+        "نسخهٔ Bot API"
       ]
     ],
     "example": "ver = await bot.version_botapi()\nprint(ver)"
@@ -1564,8 +1513,8 @@
     "returns": [
       [
         "dict",
-        "dict | None",
-        "نتیجه"
+        "props | None",
+        "نتیجهٔ عملیات حذف"
       ]
     ],
     "example": "await bot.auto_delete(\"b...\", \"msg_id\", 30)"
@@ -1598,17 +1547,17 @@
       ],
       [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای جدید"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list = []",
         "متادیتا برای پیام"
       ],
       [
@@ -1618,7 +1567,7 @@
       ],
       [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -1630,8 +1579,8 @@
     "returns": [
       [
         "dict",
-        "dict | None",
-        "نتیجه"
+        "msg_update | None",
+        "نتیجهٔ آخرین ویرایش یا None"
       ]
     ],
     "example": "await bot.auto_edit(\"b...\", \"msg_id\", \"متن جدید\", 20)"
@@ -1639,17 +1588,17 @@
   {
     "id": "get_message",
     "title": "گرفتن پیام با آیدی",
-    "signature": "async get_message(chat_id, message_id, limit_search=100, search_by='all')",
+    "signature": "async get_message(chat_id=None, message_id=None, limit_search=100, search_by='all', max_attempts=10)",
     "desc": "یک پیام خاص را از تاریخچه یا حافظه کش پیدا کنید.",
     "params": [
       [
         "chat_id",
-        "str | None",
+        "str | None = None",
         "چت آیدی (None = جستجو در همه جا)"
       ],
       [
         "message_id",
-        "str | None",
+        "str | None = None",
         "شناسهٔ پیام هدف"
       ],
       [
@@ -1659,7 +1608,7 @@
       ],
       [
         "search_by",
-        "'messages' | 'get_updates' | 'all' = 'all'",
+        "Literal['messages', 'get_updates', 'all'] = 'all'",
         "روش جستجو: messages (دریافتی)، get_updates (پولینگ)، یا all (همه)"
       ],
       [
@@ -1671,8 +1620,8 @@
     "returns": [
       [
         "Message",
-        "<a href='../models/index.html#update'>Message</a> | None",
-        "پیام یا None"
+        "Update | None",
+        "پیام پیدا‌شده یا None"
       ]
     ],
     "example": "msg = await bot.get_message(\"b...\", \"msg_id\")\nif msg:\n    print(msg.text)"
@@ -1680,8 +1629,8 @@
   {
     "id": "get_messages",
     "title": "گرفتن پیام‌های قبل از یک پیام",
-    "signature": "async get_messages(chat_id, message_id, limit_search=100, get_befor=10, search_by='all')",
-    "desc": "لیستی از پیام‌های قبل از message_id را برمی‌گرداند.",
+    "signature": "async get_messages(chat_id, message_id, limit_search=100, get_before=10, search_by='all', max_attempts=10)",
+    "desc": "فهرست پیام‌های پیش از message_id را با روش جستجوی انتخاب‌شده پیدا می‌کند. تعداد پیام‌های قبلی با پارامتر get_before تعیین می‌شود.",
     "params": [
       [
         "chat_id",
@@ -1699,13 +1648,13 @@
         "محدودیت جستجو"
       ],
       [
-        "get_befor",
+        "get_before",
         "int = 10",
-        "تعداد پیام‌های قبل"
+        "پارامتر `get_before`؛ نوع: `int`، پیش‌فرض: `10`"
       ],
       [
         "search_by",
-        "'messages' | 'get_updates' | 'all' = 'all'",
+        "Literal['messages', 'get_updates', 'all'] = 'all'",
         "جستجو در"
       ],
       [
@@ -1717,16 +1666,16 @@
     "returns": [
       [
         "Messages",
-        "List[<a href='../models/index.html#update'>Message</a>] | None",
-        "لیست پیام‌ها"
+        "list[Update] | None",
+        "فهرست پیام‌ها یا None"
       ]
     ],
-    "example": "msgs = await bot.get_messages(\"b...\", \"msg_id\", get_befor=5)\nfor m in msgs:\n    print(m.text)"
+    "example": "messages = await bot.get_messages(\"b...\", \"msg_id\", get_before=5)\nfor message in messages:\n    print(message.new_message.text)"
   },
   {
     "id": "ban_chat_member",
     "title": "مسدود کردن عضو از چت",
-    "signature": "async ban_chat_member(chat_id, user_id, ...)",
+    "signature": "async ban_chat_member(chat_id, user_id, wait_send=None)",
     "desc": "کاربر را از گروه/کانال حذف و مسدود می‌کند.",
     "params": [
       [
@@ -1741,22 +1690,23 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
       ]
     ],
-    "returns": null,
+    "returns": [
+      [
+        "result",
+        "props",
+        "پاسخ API روبیکا"
+      ]
+    ],
     "example": "await bot.ban_chat_member(\"group_id\", \"user_id\")"
   },
   {
     "id": "unban_chat_member",
     "title": "رفع مسدودیت عضو",
-    "signature": "async unban_chat_member(chat_id, user_id, ...)",
+    "signature": "async unban_chat_member(chat_id, user_id, wait_send=None)",
     "desc": "کاربر را از حالت مسدود خارج می‌کند.",
     "params": [
       [
@@ -1771,22 +1721,23 @@
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "زمان ایستادن برای قبل از ارسال درخواست"
-      ],
-      [
-        "return_task",
-        "bool = False",
-        "برگرشتن تسک جدید"
       ]
     ],
-    "returns": null,
+    "returns": [
+      [
+        "result",
+        "props",
+        "پاسخ API روبیکا"
+      ]
+    ],
     "example": "await bot.unban_chat_member(\"group_id\", \"user_id\")"
   },
   {
     "id": "resend_message",
     "title": "ارسال مجدد پیام (کپی)",
-    "signature": "async resend_message(message_id, from_chat_id, to_chat_id, ...)",
+    "signature": "async resend_message(message_id, from_chat_id, to_chat_id, auto_delete=None, ...)",
     "desc": "پیام را از چت مبدأ دریافت و در چت مقصد دوباره ارسال می‌کند (کپی با دانلود و آپلود مجدد).",
     "params": [
       [
@@ -1806,22 +1757,22 @@
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "name_save_file",
-        "str | None",
+        "str | None = None",
         "نام فایل برای ذخیره (در صورت دانلود)"
       ],
       [
@@ -1831,22 +1782,17 @@
       ],
       [
         "chunk_size",
-        "int = 1MB (1024*1024)",
+        "int = 1024 * 1024",
         "سایز هر قطعه (chunk) برای دانلود"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -1856,15 +1802,15 @@
       ],
       [
         "max_retries",
-        "int | None",
+        "int | None = None",
         "حداکثر تلاش‌های دانلود"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
-        "پیام کپی‌شده"
+        "msg_update",
+        "پیام بازارسال‌شده"
       ]
     ],
     "example": "copied = await bot.resend_message(\"msg_id\", \"from_chat\", \"to_chat\")"
@@ -1872,8 +1818,8 @@
   {
     "id": "add_handler",
     "title": "افزودن هندلر",
-    "signature": "async add_handler(handler, type_handler, filters, ...)",
-    "desc": "یک فانکشن با ورودی msg می تواند به عنوان یک هندلر ثبت شود از انواع پولینگ/وبهوک/دکمه های شیشه ای و سایر رویدادها.",
+    "signature": "sync add_handler(handler, type_handler, filters=None, edited_messages=False, deleted_messages=False, failover_config=None, **values)",
+    "desc": "یک callback را برای نوع رویداد مشخص ثبت می‌کند. این متد همگام است و callback ثبت‌شده می‌تواند async باشد.",
     "params": [
       [
         "handler",
@@ -1882,27 +1828,32 @@
       ],
       [
         "type_handler",
-        "'polling' | 'webhook' | 'failover' | 'button' | 'start' | 'ready' | 'run' | 'live' | 'error' | 'conversation' | 'middleware' | 'shutdown' | 'button_url' | 'webhook_url' | 'before_send' | 'before_send_request' | 'after_send_request' | 'after_send' | 'before_run' | 'after_run' | 'log'",
+        "Literal['polling', 'webhook', 'failover', 'button', 'start', 'ready', 'run', 'live', 'error', 'conversation', 'middleware', 'shutdown', 'closed', 'button_url', 'webhook_url', 'before_send', 'before_send_request', 'after_send_request', 'after_send', 'before_run', 'after_run', 'log']",
         "نوع هندلر"
       ],
       [
         "filters",
-        "Filter | InlineFilter | RequestFilter | None",
+        "Filter | InlineFilter | RequestFilter | None = None",
         "فیلتر(ها) برای محدود کردن پیام‌های دریافتی"
       ],
       [
         "edited_messages",
-        "False | True | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "گرفتن پیام‌های ویرایش‌شده"
       ],
       [
         "deleted_messages",
-        "False | True | 'both' = False",
+        "Literal[False, True, 'both'] = False",
         "گرفتن پیام‌های حذف‌شده"
       ],
       [
+        "failover_config",
+        "AutoFailoverConfig | None = None",
+        "تنظیمات Auto Failover مخصوص این هندلر"
+      ],
+      [
         "**values",
-        "dict",
+        "tuple",
         "پارامترهای اضافی که به handler پاس داده می‌شوند (مثلاً `path_url` برای webhook_url)"
       ]
     ],
@@ -1913,30 +1864,30 @@
         "هندلر"
       ]
     ],
-    "example": "async def my_handler(msg: Message):\n    if msg.text == \"/start\":\n        await msg.reply(\"درود خوش اومدی به ربات من\")\n\nbot.add_handler(my_handler, \"polling\")"
+    "example": "async def my_handler(msg: Message):\n    if msg.new_message.text == \"/start\":\n        await msg.reply(\"درود خوش اومدی به ربات من\")\n\nbot.add_handler(my_handler, \"polling\")"
   },
   {
     "id": "get_updates",
     "title": "گرفتن اولین پیام ها",
-    "signature": "async get_updates(limit, offset_id)",
+    "signature": "async get_updates(limit=None, offset_id=None)",
     "desc": "گرفتن اولین پیام های ربات.",
     "params": [
       [
         "limit",
-        "int | None",
+        "int | None = None",
         "محدودیت تعداد پیام ها"
       ],
       [
         "offset_id",
-        "str | None",
+        "str | None = None",
         "آفست آیدی برای گرفتن پیام ها از جایی به بعد"
       ]
     ],
     "returns": [
       [
-        "dict",
-        "dict",
-        "پیام ها"
+        "updates",
+        "props",
+        "شیء نتیجهٔ پاسخ API؛ شامل فهرست پیام‌ها و offset بعدی در صورت وجود"
       ]
     ],
     "example": "first_updates = await bot.get_updates(100, \"offset_id\")"
@@ -1944,37 +1895,37 @@
   {
     "id": "send_message",
     "title": "ارسال انواع پیام",
-    "signature": "async send_message(chat_id, text, ...)",
-    "desc": "ارسال انواع پیام (متن، فایل، نظرسنجی، موقعیت، مخاطب) با یک متد.",
+    "signature": "async send_message(chat_id, text=None, inline_keypad=None, keypad=None, ...)",
+    "desc": "یک پیام متنی یا محتوای دیگر (فایل، نظرسنجی، موقعیت مکانی یا مخاطب) ارسال می‌کند.",
     "params": [
-      [
-        "text",
-        "str | None",
-        "متن پیام"
-      ],
       [
         "chat_id",
         "str",
         "چت آیدی"
       ],
       [
+        "text",
+        "str | None = None",
+        "متن پیام"
+      ],
+      [
         "inline_keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های شیشه‌ای (اینلاین)"
       ],
       [
         "keypad",
-        "list[dict] | KeyPad | None",
+        "list | KeyPad | None = None",
         "دکمه‌های کیبورد"
       ],
       [
         "resize_keyboard",
-        "bool = True",
+        "bool | None = True",
         "تغییر خودکار سایز کیبورد"
       ],
       [
         "on_time_keyboard",
-        "bool = False",
+        "bool | None = False",
         "کیبورد یک‌بار مصرف"
       ],
       [
@@ -1984,37 +1935,32 @@
       ],
       [
         "reply_to_message_id",
-        "str | None",
+        "str | None = None",
         "آیدی پیامی که به آن پاسخ داده می‌شود"
       ],
       [
         "auto_delete",
-        "int | None",
+        "int | None = None",
         "حذف خودکار پیام بعد از چند ثانیه"
       ],
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | None = 'Markdown'",
+        "Literal['Markdown', 'HTML', None] = 'Markdown'",
         "پارس مود متن"
       ],
       [
         "meta_data",
-        "list | None",
+        "list | None = None",
         "متادیتا برای پیام"
       ],
       [
         "wait_send",
-        "float | None",
+        "float | None = None",
         "تأخیر قبل از ارسال درخواست (ثانیه)"
       ],
       [
-        "return_task",
-        "bool = False",
-        "برگرداندن تسک به جای ارسال مستقیم"
-      ],
-      [
         "context",
-        "dict | None",
+        "dict | None = None",
         "متغیرهای قالب برای جایگزینی در متن (مثل `{{ name }}`)"
       ],
       [
@@ -2024,22 +1970,22 @@
       ],
       [
         "file",
-        "str | Path | bytes | None",
+        "str | Path | bytes | None = None",
         "📎 فایل — مسیر یا بایت فایل"
       ],
       [
         "name_file",
-        "str | None",
+        "str | None = None",
         "📎 فایل — نام فایل (پیش‌فرض: 'file')"
       ],
       [
         "type_file",
-        "'File' | 'Image' | 'Voice' | 'Music' | 'Gif' | 'Video' = 'File'",
+        "Literal['File', 'Image', 'Voice', 'Music', 'Gif', 'Video'] = 'File'",
         "📎 فایل — نوع فایل"
       ],
       [
         "file_id",
-        "str | None",
+        "str | None = None",
         "📎 فایل — آیدی فایل از قبل آپلود شده"
       ],
       [
@@ -2049,22 +1995,22 @@
       ],
       [
         "chunk_size",
-        "int = 1MB (1024*1024)",
+        "int = 1024 * 1024",
         "📎 فایل — سایز هر قطعه (chunk)"
       ],
       [
         "question",
-        "str | None",
+        "str | None = None",
         "📊 نظرسنجی — متن سوال"
       ],
       [
         "options",
-        "list | None",
+        "list | None = None",
         "📊 نظرسنجی — گزینه‌ها"
       ],
       [
         "type_poll",
-        "'Regular' | 'Quiz' = 'Regular'",
+        "Literal['Regular', 'Quiz'] = 'Regular'",
         "📊 نظرسنجی — نوع (عادی یا آزمونی)"
       ],
       [
@@ -2074,7 +2020,7 @@
       ],
       [
         "correct_option_index",
-        "int | None",
+        "int | None = None",
         "📊 نظرسنجی — ایندکس گزینهٔ صحیح (Quiz)"
       ],
       [
@@ -2084,39 +2030,39 @@
       ],
       [
         "hint",
-        "str | None",
+        "str | None = None",
         "📊 نظرسنجی — راهنمایی پاسخ (Quiz)"
       ],
       [
         "latitude",
-        "str | None",
+        "str | None = None",
         "📍 موقعیت — عرض جغرافیایی"
       ],
       [
         "longitude",
-        "str | None",
+        "str | None = None",
         "📍 موقعیت — طول جغرافیایی"
       ],
       [
         "first_name",
-        "str | None",
+        "str | None = None",
         "👤 مخاطب — نام"
       ],
       [
         "last_name",
-        "str | None",
+        "str | None = None",
         "👤 مخاطب — نام خانوادگی"
       ],
       [
         "phone_number",
-        "str | None",
+        "str | None = None",
         "👤 مخاطب — شماره تلفن"
       ]
     ],
     "returns": [
       [
         "msg_update",
-        "<a href='../models/index.html#msg_update'>msg_update</a>",
+        "msg_update",
         "اطلاعات پیام ارسال‌شده"
       ]
     ],
@@ -2126,7 +2072,7 @@
     "id": "check_join",
     "title": "بررسی عضویت در کانال",
     "signature": "async check_join(chat_id, guid_channel, client)",
-    "desc": "بررسی می‌کند که کاربر در کانال مورد نظر عضو هست یا نه (نیاز به کلاینت یوزر بات).",
+    "desc": "با استفاده از Client یوزربات، بررسی می‌کند کاربر موردنظر عضو کانال هست یا نه.",
     "params": [
       [
         "chat_id",
@@ -2148,7 +2094,7 @@
       [
         "is_joined",
         "bool",
-        "True اگر کاربر عضو کانال باشد"
+        "True در صورت عضویت کاربر"
       ]
     ],
     "example": "is_member = await bot.check_join(\"user_chat_id\", \"channel_guid\", pyrubi_client)"
@@ -2156,17 +2102,17 @@
   {
     "id": "add_conversation",
     "title": "افزودن مکالمه (Conversation) به ربات",
-    "signature": "async add_conversation(conversation)",
-    "desc": "یک شیء Conversation را به ربات اضافه می‌کند تا مکالمات چندمرحله‌ای مدیریت شوند.",
+    "signature": "sync add_conversation(conversation)",
+    "desc": "یک شیء Conversation را در Client ثبت می‌کند. این متد همگام است و نیازی به `await` ندارد.",
     "params": [
       [
         "conversation",
-        "Conversation",
+        "'Conversation'",
         "شیء Conversation ساخته‌شده (import از `fast_rub`)"
       ]
     ],
     "returns": null,
-    "example": "from fast_rub import Client, Conversation\n\nbot = Client(\"my_bot\")\nregister = Conversation(name=\"register\")\n\n@register.entry(commands=[\"/register\"])\nasync def ask_name(msg, data):\n    await msg.reply(\"اسمت چیه؟\")\n    return \"waiting_name\"\n\n@register.state(\"waiting_name\")\nasync def get_name(msg, data):\n    data[\"name\"] = msg.text\n    await msg.reply(f\"سلام {msg.text}!\")\n    return Conversation.END\n\nbot.add_conversation(register)"
+    "example": "from fast_rub import Client, Conversation\n\nbot = Client(\"my_bot\")\nregister = Conversation(name=\"register\")\n\n@register.entry(commands=[\"/register\"])\nasync def ask_name(msg, data):\n    await msg.reply(\"اسمت چیه؟\")\n    return \"waiting_name\"\n\n@register.state(\"waiting_name\")\nasync def get_name(msg, data):\n    data[\"name\"] = msg.new_message.text\n    await msg.reply(f\"سلام {msg.new_message.text}!\")\n    return Conversation.END\n\nbot.add_conversation(register)"
   },
   {
     "id": "on_button_url",
@@ -2181,7 +2127,7 @@
       ],
       [
         "filters",
-        "InlineFilter | None",
+        "InlineFilter | None = None",
         "فیلتر(ها) برای محدود کردن کلیک‌های دریافتی"
       ]
     ],
@@ -2238,7 +2184,7 @@
     "params": [
       [
         "error_detail",
-        "'full' | 'message' | 'type' = 'message'",
+        "Literal['full', 'message', 'type'] = 'message'",
         "سطح جزئیات خطا: full (traceback کامل)، message (فقط پیام خطا)، type (فقط نوع خطا)"
       ]
     ],
@@ -2253,18 +2199,18 @@
     "params": [
       [
         "filters",
-        "Filter | None",
+        "Filter | None = None",
         "فیلتر(ها) برای محدود کردن پیام‌هایی که از این middleware عبور می‌کنند"
       ]
     ],
     "returns": null,
-    "example": "@bot.middleware()\nasync def log_middleware(update, next_handler):\n    print(f\"📩 پیام از {update.sender_id}\")\n    return await next_handler(update)"
+    "example": "@bot.middleware()\nasync def log_middleware(update, next_handler):\n    print(f\"📩 پیام از {update.new_message.sender_id}\")\n    return await next_handler(update)"
   },
   {
     "id": "load_plugins",
     "title": "بارگذاری همهٔ پلاگین‌ها از پوشه",
     "signature": "sync load_plugins(folder='plugins')",
-    "desc": "همهٔ فایل‌های `.py` داخل پوشهٔ مشخص‌شده را به‌عنوان پلاگین بارگذاری می‌کند.",
+    "desc": "به‌صورت همگام، فایل‌های پلاگین پوشه را بارگذاری می‌کند. تابع setup(client) در هر پلاگین نیز باید همگام باشد؛ خود هندلرهای ثبت‌شده می‌توانند async باشند.",
     "params": [
       [
         "folder",
@@ -2279,13 +2225,13 @@
         "تعداد پلاگین‌های بارگذاری‌شده"
       ]
     ],
-    "example": "count = bot.load_plugins(\"my_plugins\")\nprint(f\"{count} پلاگین بارگذاری شد.\")"
+    "example": "count = bot.load_plugins(\"plugins\")\nprint(f\"{count} پلاگین بارگذاری شد.\")"
   },
   {
     "id": "load_plugin",
     "title": "بارگذاری یک پلاگین خاص",
     "signature": "sync load_plugin(filepath)",
-    "desc": "یک فایل پلاگین مشخص را بارگذاری می‌کند.",
+    "desc": "به‌صورت همگام، یک فایل پلاگین را بارگذاری می‌کند. تابع setup(client) باید همگام باشد.",
     "params": [
       [
         "filepath",
@@ -2318,7 +2264,7 @@
     "desc": "پس از تلاش برای بستن Stats، Network و Session اجرا می‌شود؛ Network و Session دیگر در Client در دسترس نیستند. دکوراتور on_close نیز alias همین دکوراتور است.",
     "params": [],
     "returns": null,
-    "example": "@bot.on_closed()\\nasync def closed():\\n    print(\"منابع Client آزاد شدند\")"
+    "example": "@bot.on_closed()\nasync def closed():\n    print(\"منابع Client آزاد شدند\")"
   },
   {
     "id": "add_background_task",
@@ -2343,7 +2289,7 @@
       ],
       [
         "**kwargs",
-        "dict",
+        "tuple",
         "آرگومان‌های کلیدی برای تابع"
       ]
     ],
@@ -2351,7 +2297,7 @@
       [
         "task",
         "asyncio.Task",
-        "تسک ساخته‌شده (می‌توانید cancel کنید)"
+        "تسک ساخته‌شده"
       ]
     ],
     "example": "async def periodic_cleanup():\n    while True:\n        await clean_old_logs()\n        await asyncio.sleep(3600)\n\nbot.add_background_task(periodic_cleanup)"
@@ -2359,7 +2305,7 @@
   {
     "id": "start_dashboard",
     "title": "راه‌اندازی داشبورد HTML آمار پیام‌ها",
-    "signature": "async start_dashboard(host='127.0.0.1', port=433, backend='fastapi', path_prefix='/dashboard')",
+    "signature": "async start_dashboard(host='127.0.0.1', port=8080, backend='fastapi', path_prefix='/dashboard')",
     "desc": "داشبورد HTML برای نمایش آمار پیام‌های دریافت‌شده از گروه‌ها و چت‌ها را روی یک سرور وب راه‌اندازی می‌کند. این داشبورد شامل خلاصه آمار (کل پیام‌ها، پیام‌های امروز، چت‌های فعال، مدت فعالیت) و جدول رتبه‌بندی چت‌ها بر اساس تعداد پیام است. برای استفاده ابتدا باید در سازندهٔ Client مقدار enable_stats=True قرار دهید.",
     "params": [
       [
@@ -2374,7 +2320,7 @@
       ],
       [
         "backend",
-        "'fastapi' | 'flask' = 'fastapi'",
+        "Literal['fastapi', 'flask'] = 'fastapi'",
         "کتابخانهٔ وب سرور (پیش‌فرض: fastapi). برای استفاده از fastapi/uvicorn دستور `pip install fastrub[fastapi]` و برای flask دستور `pip install fastrub[flask]` را اجرا کنید"
       ],
       [
@@ -2387,7 +2333,7 @@
       [
         "url",
         "str",
-        "آدرس کامل داشبورد (مثلاً `http://127.0.0.1:8080/dashboard`) — در صورت اجرای قبلی، همان URL قبلی برگردانده می‌شود"
+        "URL داشبورد"
       ]
     ],
     "example": "from fast_rub import Client, filters\nfrom fast_rub.types import Update\n\nasync def main():\n    bot = Client(\n        \"my_bot\",\n        enable_stats=True,                                 # ✅ فعال‌سازی آمار\n        stats_db_path=\"messages_state-fastrub-my_bot.db\",  # اختیاری (پیش‌فرض: messages_state-fastrub-{name}.db)\n    )\n\n    @bot.on_message()\n    async def handler(msg: Update):\n        await msg.reply(\"دریافت شد ✅\")\n\n    @bot.on_run()\n    async def on_run():\n        # راه‌اندازی داشبورد (FastAPI)\n        url = await bot.start_dashboard(\n            host=\"127.0.0.1\",\n            port=8080,\n            backend=\"fastapi\",\n            path_prefix=\"/dashboard\",\n        )\n        bot.logger.info(f\"✅ داشبورد: {url}\")\n\n    await bot.run()\n\nasyncio.run(main())\n\n# یا با Flask:\n# await bot.start_dashboard(backend=\"flask\", port=8080)\n\n# سپس در مرورگر باز کن:\n# http://127.0.0.1:8080/dashboard"
@@ -2395,7 +2341,7 @@
   {
     "id": "start_admin",
     "title": "راه‌اندازی پنل ادمین (لاگ زنده، تنظیمات، آمار و ابزارها)",
-    "signature": "async start_admin(host='127.0.0.1', port=8081, backend='fastapi', path_prefix='/admin', password=None, session_hours=12.0)",
+    "signature": "async start_admin(host='127.0.0.1', port=8081, backend='fastapi', path_prefix='/admin', ...)",
     "desc": "پنل ادمین HTML با احراز هویت داخلی، لاگ لحظه‌ای، تنظیمات زنده، آمار و ابزارهای ارسال پیام را روی یک سرور وب راه‌اندازی می‌کند. برخلاف داشبورد، پنل ادمین به تغییر تنظیمات و ارسال پیام دسترسی دارد؛ پس فقط روی شبکهٔ مطمئن بازش کنید. اگر password را None بگذارید، یک رمز قوی تصادفی ساخته و در کنسول چاپ می‌شود.",
     "params": [
       [
@@ -2410,7 +2356,7 @@
       ],
       [
         "backend",
-        "'fastapi' | 'flask' = 'fastapi'",
+        "Literal['fastapi', 'flask'] = 'fastapi'",
         "کتابخانهٔ وب سرور (پیش‌فرض: fastapi). برای fastapi/uvicorn: `pip install fastrub[fastapi]` و برای flask: `pip install fastrub[flask]`"
       ],
       [
@@ -2433,7 +2379,7 @@
       [
         "url",
         "str",
-        "آدرس کامل پنل ادمین (مثلاً `http://127.0.0.1:8081/admin`) — در صورت اجرای قبلی همان URL قبلی برگردانده می‌شود"
+        "URL پنل ادمین"
       ]
     ],
     "example": "from fast_rub import Client\n\nasync def main():\n    bot = Client(\"my_bot\")\n\n    @bot.on_message()\n    async def handler(msg):\n        await msg.reply(\"دریافت شد ✅\")\n\n    @bot.on_run()\n    async def on_run():\n        url = await bot.start_admin(\n            host=\"127.0.0.1\",\n            port=8081,\n            password=\"my-strong-pass\",  # یا None برای تولید تصادفی\n            session_hours=12.0,\n        )\n        bot.logger.info(f\"🛡️ پنل ادمین: {url}\")\n\n    await bot.run()\n\nasyncio.run(main())\n\n# در مرورگر:\n# http://127.0.0.1:8081/admin"
@@ -2446,7 +2392,7 @@
     "params": [
       [
         "template",
-        "str",
+        "str | Path | FileOpen",
         "قالب متنی (مثلاً `سلام {{ name }}`)"
       ],
       [
@@ -2456,14 +2402,14 @@
       ],
       [
         "**kwargs",
-        "dict",
+        "tuple",
         "متغیرهای قالب (مثلاً `name='علی'`)"
       ]
     ],
     "returns": [
       [
         "rendered_text",
-        "str",
+        "tuple[str, list[dict[str, Any]]]",
         "متن رندر‌شده"
       ],
       [
@@ -2491,7 +2437,7 @@
     "params": [
       [
         "parse_mode",
-        "'Markdown' | 'HTML' | 'Null' | None",
+        "Literal['Markdown', 'HTML', 'Null', None]",
         "پارس مود جدید (Null = اعمال جداگانه برای هر متد)"
       ]
     ],
@@ -2501,8 +2447,8 @@
   {
     "id": "send_requests",
     "title": "ارسال درخواست خام به API",
-    "signature": "async send_requests(method, data_)",
-    "desc": "درخواست مستقیم به Bot API با retry خودکار. مناسب برای متدهایی که کتابخانه پوشش نداده.",
+    "signature": "async send_requests(method, data_=None)",
+    "desc": "درخواست مستقیم به Bot API می‌فرستد. این نام، alias سازگار با send_request است.",
     "params": [
       [
         "method",
@@ -2511,7 +2457,7 @@
       ],
       [
         "data_",
-        "dict | None",
+        "dict[str, Any] | None = None",
         "دیکشنری پارامترها"
       ]
     ],
@@ -2519,7 +2465,7 @@
       [
         "response",
         "dict",
-        "پاسخ خام سرور"
+        "پاسخ خام Bot API"
       ]
     ],
     "example": "resp = await bot.send_requests(\"getMe\")\nprint(resp)"
@@ -2532,7 +2478,7 @@
     "params": [
       [
         "config",
-        "str | dict",
+        "str | dict[str, Any]",
         "مسیر فایل JSON یا دیکشنری شامل پارامترهای Client"
       ]
     ],
@@ -2548,7 +2494,7 @@
   {
     "id": "extra_decorators",
     "title": "دکوراتورهای اضافه (ویرایش، حذف، همه)",
-    "signature": "@bot.on_edit(filters=None)  @bot.on_delete(filters=None)  @bot.on_all_message(filters=None)",
+    "signature": "@bot.on_edit(filters=None), @bot.on_delete(filters=None), @bot.on_all_message(filters=None)",
     "desc": "دکوراتورهای میانبر برای دریافت فقط ویرایش‌ها، حذف‌ها، یا همهٔ پیام‌ها (پولینگ). نسخه‌های webhook هم وجود دارند: `on_edit_updates`, `on_delete_updates`, `on_all_message_updates`.",
     "params": [
       [
@@ -2564,12 +2510,12 @@
         "شی اطلاعات پیام"
       ]
     ],
-    "example": "@bot.on_edit()\nasync def edited(msg: Message):\n    print(\"ویرایش شد:\", msg.text)\n\n@bot.on_delete_updates()\nasync def deleted(msg: Message):\n    print(\"حذف شد:\", msg.message_id)"
+    "example": "@bot.on_edit()\nasync def edited(msg: Message):\n    print(\"ویرایش شد:\", msg.new_message.text)\n\n@bot.on_delete_updates()\nasync def deleted(msg: Message):\n    print(\"حذف شد:\", msg.message_id)"
   },
   {
     "id": "before_after_send",
     "title": "هندلرهای پیش/پس از ارسال",
-    "signature": "@bot.before_send()  @bot.after_send()",
+    "signature": "@bot.before_send(), @bot.after_send()",
     "desc": "قبل از هر ارسال (اگر `before_send` مقدار `False` برگرداند، ارسال لغو می‌شود) و بعد از هر ارسال (با دسترسی به نتیجه) اجرا می‌شوند.",
     "params": [],
     "returns": null,
@@ -2578,7 +2524,7 @@
   {
     "id": "before_after_run",
     "title": "هندلرهای پیش/پس از run",
-    "signature": "@bot.before_run()  @bot.after_run()",
+    "signature": "@bot.before_run(), @bot.after_run()",
     "desc": "قبل از شروع حلقهٔ اصلی (`run()`) و بعد از توقف حلقه اجرا می‌شوند.",
     "params": [],
     "returns": null,
@@ -2601,7 +2547,7 @@
     "params": [
       [
         "filters",
-        "<a href='../models/index.html#RequestFilter'>RequestFilter</a> | None",
+        "<a href='../models/index.html#RequestFilter'>RequestFilter</a> | None = None",
         "فیلتر(ها) برای محدود کردن درخواست‌هایی که این هندلر رویشان اجرا شود (در صورت None، برای همهٔ درخواست‌ها اجرا می‌شود)"
       ]
     ],
@@ -2617,7 +2563,7 @@
     "params": [
       [
         "filters",
-        "<a href='../models/index.html#RequestFilter'>RequestFilter</a> | None",
+        "<a href='../models/index.html#RequestFilter'>RequestFilter</a> | None = None",
         "فیلتر(ها) برای محدود کردن درخواست‌هایی که این هندلر رویشان اجرا شود"
       ]
     ],
@@ -2628,7 +2574,7 @@
   {
     "id": "helpers",
     "title": "متود های کمکی (close و stop)",
-    "signature": "close(type_stop='all') ; stop()",
+    "signature": "async close(type_stop='all'); async stop()",
     "desc": "`stop()` فقط دریافت آپدیت‌ها را متوقف می‌کند. `close()` کل منابع را آزاد کرده و ربات را کاملاً خاموش می‌کند. می‌توانید با `type_stop='running'` فقط حلقه را متوقف کنید (مانند stop).",
     "params": [
       [
