@@ -507,14 +507,14 @@ class LifecycleMethods:
             # Network, Session and Stats available for this hook
             await self._process_on_shutdown()
 
-        if getattr(self, "stats", None) is not None:
-            try:
-                await self.stats.close()  # pyright: ignore[reportOptionalMemberAccess]
-            except Exception:
-                self.logger.exception("خطا در بستن Stats")
-            self.stats = None
-
         if type_stop == "all":
+            if getattr(self, "stats", None) is not None:
+                try:
+                    await self.stats.close()  # pyright: ignore[reportOptionalMemberAccess]
+                except Exception:
+                    self.logger.exception("خطا در بستن Stats")
+                self.stats = None
+
             cleanup_error: Exception | None = None
 
             network = getattr(self, "network", None)
