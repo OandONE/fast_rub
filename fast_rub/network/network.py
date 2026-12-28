@@ -551,6 +551,10 @@ class Network:
         max_retries: int | None = None,
     ) -> dict[str, Any]:
         self.logger.info("در حال آپلود فایل (httpx2 async stream)...")
+
+        if not isinstance(chunk_size, int) or isinstance(chunk_size, bool) or chunk_size <= 0:
+            raise ValueError("chunk_size must be a positive integer")
+
         await self._ensure_client()
 
         retries = self._resolve_retries(
