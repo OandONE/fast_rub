@@ -60,17 +60,41 @@ class Network:
         self._configs = Configs()
 
     async def _get_client(self) -> httpx2.AsyncClient:
-        if self._client is None or self._client.is_closed:
-            async with self._client_lock:
-                if self._client is None or self._client.is_closed:
-                    self._client = httpx2.AsyncClient(timeout=httpx2.Timeout(connect=10.0, read=float(self.time_out), write=10.0, pool=10.0), limits=httpx2.Limits(max_connections=100, max_keepalive_connections=20), http1=True, proxy=self.proxy)
-        return self._client
+        # Serialize client creation and shutdown so a request cannot recreate
+        # the HTTP client after this Network instance has been closed
+        async with self._client_lock:
+            if self._closed:
+                raise RuntimeError("Pyrubi Network is closed")
+
+            if self._client is None or self._client.is_closed:
+                self._client = httpx2.AsyncClient(
+                    timeout=httpx2.Timeout(
+                        connect=10.0,
+                        read=float(self.time_out),
+                        write=10.0,
+                        pool=10.0,
+                    ),
+                    limits=httpx2.Limits(
+                        max_connections=100,
+                        max_keepalive_connections=20,
+                    ),
+                    http1=True,
+                    proxy=self.proxy,
+                )
+
+            return self._client
 
     async def close(self) -> None:
-        self._closed = True
-        if self._client and (not self._client.is_closed):
-            await self._client.aclose()
-            self._client = None
+        """Permanently close this Network instance and its HTTP client."""
+        async with self._client_lock:
+            if self._closed:
+                return
+
+            self._closed = True
+            client, self._client = self._client, None
+
+        if client is not None and not client.is_closed:
+            await client.aclose()
 
     async def get_url_content(self, url: str) -> bytes:
         """Fetch raw URL content using the managed HTTP client"""

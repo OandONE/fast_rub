@@ -410,6 +410,66 @@ class Client:
 
         self.logger.info("Pyrubi client is ready")
 
+    async def stop(self) -> None:
+        """Stop receiving WebSocket updates without closing the HTTP network
+
+        The client remains started and can reconnect by calling ``run()``
+        again. Use ``close()`` to release its network resources as well
+        """
+        socket = getattr(self, "socket", None)
+        if socket is not None:
+            await socket.stop()
+
+    async def close(self) -> None:
+        """Stop the UserBot and release its Network resources
+
+        The session credentials are kept, so ``start()`` can initialize a
+        fresh Network instance later
+        """
+        if self._is_starting:
+            raise RuntimeError("Cannot close Pyrubi client while startup is in progress")
+
+        cleanup_error: Exception | None = None
+
+        try:
+            await self.stop()
+        except Exception as exc:
+            cleanup_error = exc
+            self.logger.exception("Failed to stop Pyrubi WebSocket")
+
+        background = getattr(self, "_background", None)
+        if background is not None:
+            tasks = tuple(getattr(background, "_tasks", ()))
+            try:
+                background.cancel_all()
+                if tasks:
+                    await asyncio.gather(*tasks, return_exceptions=True)
+            except Exception as exc:
+                if cleanup_error is None:
+                    cleanup_error = exc
+                self.logger.exception("Failed to stop Pyrubi background tasks")
+
+        network = getattr(self, "network", None)
+        if network is not None:
+            try:
+                await network.close()
+            except Exception as exc:
+                if cleanup_error is None:
+                    cleanup_error = exc
+                self.logger.exception("Failed to close Pyrubi Network")
+
+        self._is_started = False
+
+        if cleanup_error is not None:
+            raise cleanup_error
+
+    async def __aenter__(self) -> "Client":
+        await self.start()
+        return self
+
+    async def __aexit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        await self.close()
+
     async def _cleanup_failed_start(self) -> None:
         """Release runtime resources created by an unsuccessful startup"""
         background = getattr(self, "_background", None)

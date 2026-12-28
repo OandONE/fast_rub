@@ -41,10 +41,14 @@ class Socket:
 
         try:
             socket_server = await Helper.get_socket_server()
+            if not self._running:
+                return
 
             async with httpx2.AsyncClient() as http:
                 async with http.websocket(socket_server) as ws:
                     self._ws = ws
+                    if not self._running:
+                        return
                     await self.on_open(ws)
 
                     while self._running:

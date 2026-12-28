@@ -87,6 +87,41 @@ class PyrubiSocketLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(socket._keep_alive_task)
         client.get_chats_updates.assert_not_awaited()
 
+    async def test_connect_aborts_if_stopped_while_resolving_socket_server(self):
+        lookup_started = asyncio.Event()
+        allow_lookup_to_finish = asyncio.Event()
+        client = SimpleNamespace(
+            antispam=None,
+            _process_before_run=AsyncMock(),
+            _process_after_run=AsyncMock(),
+            _process_on_error=AsyncMock(),
+        )
+        socket = Socket(client)
+
+        async def resolve_socket_server():
+            lookup_started.set()
+            await allow_lookup_to_finish.wait()
+            return "wss://socket.test"
+
+        with (
+            patch.object(
+                socket_module.Helper,
+                "get_socket_server",
+                new=AsyncMock(side_effect=resolve_socket_server),
+            ),
+            patch.object(socket_module.httpx2, "AsyncClient") as http_factory,
+        ):
+            connecting = asyncio.create_task(socket.connect())
+            await lookup_started.wait()
+            await socket.stop()
+            allow_lookup_to_finish.set()
+            await connecting
+
+        http_factory.assert_not_called()
+        client._process_after_run.assert_awaited_once_with()
+        self.assertFalse(socket._running)
+        self.assertIsNone(socket._ws)
+
     async def test_on_run_callback_supports_sync_and_async_handlers_and_continues_after_error(self):
         events = []
         logger = Mock()
