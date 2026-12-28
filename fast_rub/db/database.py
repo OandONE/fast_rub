@@ -305,6 +305,11 @@ class DataBase:
             self._error("update failed", exc)
 
     async def delete(self, tabel_name: str, where_values: dict) -> bool:
+        if not isinstance(where_values, dict):
+            raise TypeError("where_values must be a non-empty dict")
+        if not where_values:
+            raise ValueError("delete requires at least one WHERE condition")
+
         table = self._table(tabel_name)
         where, values = self._where(where_values)
         try:

@@ -14,6 +14,22 @@ class Scheduler:
         self._tasks: list[asyncio.Task] = []
         self._logger = logger or logging.getLogger("fast_rub.scheduler")
 
+    @staticmethod
+    def _parse_daily_time(time_str: str) -> tuple[int, int]:
+        """Validate and parse a 24-hour HH:MM time string."""
+        if not isinstance(time_str, str):
+            raise TypeError("at must be a string in HH:MM format")
+
+        parts = time_str.split(":")
+        if len(parts) != 2 or not all(part.isdecimal() for part in parts):
+            raise ValueError("at must use HH:MM format")
+
+        hour, minute = map(int, parts)
+        if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+            raise ValueError("at must be a valid 24-hour time (00:00-23:59)")
+
+        return hour, minute
+
     def every(
         self,
         seconds: int = 0,
@@ -26,26 +42,36 @@ class Scheduler:
     ):
         """تعریف یه کار زمان‌بندی شده"""
         interval_parts = (seconds, minutes, hours, days, weeks, months)
-        total_seconds = (
-            seconds +
-            minutes * 60 +
-            hours * 3600 +
-            days * 86400 +
-            weeks * 604800 +
-            months * 2592000
-        )
-
-        if not at:
-            if any(value < 0 for value in interval_parts):
+        for value in interval_parts:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError("Interval components must be integers")
+            if value < 0:
                 raise ValueError("Interval components must be non-negative")
+
+        if at is not None:
+            self._parse_daily_time(at)
+            if any(interval_parts):
+                raise ValueError("Interval components cannot be combined with at")
+            daily_time_text = at
+            total_seconds = 0
+        else:
+            daily_time_text = None
+            total_seconds = (
+                seconds +
+                minutes * 60 +
+                hours * 3600 +
+                days * 86400 +
+                weeks * 604800 +
+                months * 2592000
+            )
             if total_seconds <= 0:
                 raise ValueError("Interval must be greater than zero")
 
         def decorator(
             func: Callable
         ):
-            if at:
-                task = asyncio.create_task(self._run_daily_at(func, at))
+            if daily_time_text is not None:
+                task = asyncio.create_task(self._run_daily_at(func, daily_time_text))
             else:
                 task = asyncio.create_task(self._run_interval(func, total_seconds))
             self._tasks.append(task)
@@ -246,7 +272,7 @@ class Scheduler:
     ):
         """اجرای تکراری با فاصله مشخص"""
         while True:
-            await func()
+            await Utils.run_handler(func)
             await asyncio.sleep(interval)
 
     async def _run_daily_at(
@@ -255,7 +281,7 @@ class Scheduler:
         time_str: str
     ):
         """اجرای هر روز در ساعت مشخص"""
-        hour, minute = map(int, time_str.split(":"))
+        hour, minute = self._parse_daily_time(time_str)
 
         while True:
             now = datetime.now()
