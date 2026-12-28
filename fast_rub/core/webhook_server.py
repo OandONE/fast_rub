@@ -34,7 +34,7 @@ class WebhookServer:
             except ImportError:
                 raise ImportError(
                     "FastAPI not installed !",
-                    "install: pip install fast_rub[fastapi]"
+                    "install: pip install fastrub[fastapi]"
                 )
             self.app = FastAPI(title="Fast Rub Webhook Server", version="1.0.0")
             self._setup_fastapi_routes()
@@ -45,7 +45,7 @@ class WebhookServer:
             except ImportError:
                 raise ImportError(
                     "Flask not installed !",
-                    "install: pip install fast_rub[flask]"
+                    "install: pip install fastrub[flask]"
                 )
             self.app = Flask(__name__)
             self._setup_flask_routes()

@@ -998,7 +998,7 @@ class AdminPanel:
             )
         except ImportError as e:
             raise ImportError(
-                "FastAPI not installed! install: pip install fast_rub[fastapi]"
+                "FastAPI not installed! install: pip install fastrub[fastapi]"
             ) from e
 
         app = FastAPI(
@@ -1153,7 +1153,7 @@ class AdminPanel:
             from flask import Flask, jsonify, redirect, request
         except ImportError as e:
             raise ImportError(
-                "Flask not installed! install: pip install fast_rub[flask]"
+                "Flask not installed! install: pip install fastrub[flask]"
             ) from e
 
         app = Flask("fast_rub_admin")

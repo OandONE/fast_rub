@@ -283,7 +283,7 @@ class Dashboard:
         except ImportError:
             raise ImportError(
                 "FastAPI not installed !",
-                "install: pip install fast_rub[fastapi]"
+                "install: pip install fastrub[fastapi]"
             )
         app = FastAPI(title="FastRub Dashboard")
 
@@ -321,7 +321,7 @@ class Dashboard:
         except ImportError:
             raise ImportError(
                 "Flask not installed !",
-                "install: pip install fast_rub[flask]"
+                "install: pip install fastrub[flask]"
             )
 
         app = Flask(__name__)

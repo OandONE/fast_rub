@@ -14,7 +14,7 @@ except ImportError:
 class Cryption:
     def __init__(self, auth: str, private_key: str | None = None):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         
         self.auth = auth
         
@@ -46,7 +46,7 @@ class Cryption:
 
     def encrypt(self, text):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         raw = pad(text.encode('UTF-8'), AES.block_size) # pyright: ignore[reportPossiblyUnboundVariable]
         aes = AES.new(self.key, AES.MODE_CBC, self.iv) # pyright: ignore[reportPossiblyUnboundVariable]
         enc = aes.encrypt(raw)
@@ -55,7 +55,7 @@ class Cryption:
 
     def decrypt(self, text):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         aes = AES.new(self.key, AES.MODE_CBC, self.iv) # pyright: ignore[reportPossiblyUnboundVariable]
         dec = aes.decrypt(b64d(text.encode('UTF-8')))
         result = unpad(dec, AES.block_size).decode('UTF-8') # pyright: ignore[reportPossiblyUnboundVariable]
@@ -63,7 +63,7 @@ class Cryption:
 
     def makeSignFromData(self, data_enc: str):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         sha_data = SHA256.new(data_enc.encode('UTF-8')) # pyright: ignore[reportPossiblyUnboundVariable]
         signature = pkcs1_15.new(self.keypair).sign(sha_data) # pyright: ignore[reportPossiblyUnboundVariable]
         return b64e(signature).decode('UTF-8')
@@ -71,7 +71,7 @@ class Cryption:
     @staticmethod
     def decryptRsaOaep(private: str, data_enc: str):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         keyPair = RSA.import_key(private.encode('UTF-8')) # pyright: ignore[reportPossiblyUnboundVariable]
         return PKCS1_OAEP.new(keyPair).decrypt(b64decode(data_enc)).decode('UTF-8') # pyright: ignore[reportPossiblyUnboundVariable]
     
@@ -93,7 +93,7 @@ class Cryption:
     
     def rsaKeyGenrate(self):
         if not CRYPTO_AVAILABLE:
-            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pycryptodome]'")
+            raise ImportError("Library 'Crypto' is not installed. for install: 'pip install fastrub[pyrubi]'")
         keyPair = RSA.generate(1024) # pyright: ignore[reportPossiblyUnboundVariable]
         public = self.changeAuthType(b64e(keyPair.publickey().export_key()).decode('UTF-8'))
         privarte = keyPair.export_key().decode('UTF-8')
