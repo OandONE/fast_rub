@@ -86,7 +86,9 @@ class StatsTrackerTests(unittest.IsolatedAsyncioTestCase):
         )
 
         await self.stats.reset()
+        await self.stats.reset()
         self.assertEqual((await self.stats.get_summary())["total_chats"], 0)
+        self.assertEqual(await self.stats.get_chats(), [])
 
     async def test_enrichment_uses_chat_title_and_type_and_clears_guard(self):
         chat_id = "g" + "c" * 31

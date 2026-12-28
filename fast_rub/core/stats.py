@@ -213,5 +213,7 @@ class StatsTracker:
     async def reset(self) -> None:
         """پاک‌سازی تمام آمار"""
         if self._db:
-            await self._db.delete("chat_stats", {})
+            async with self._db._connection() as db:
+                await self._db._execute(db, "DELETE FROM chat_stats")
+                await db.commit()
             self.logger.info("📊 Stats reset")

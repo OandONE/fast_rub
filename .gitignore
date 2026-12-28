@@ -28,6 +28,7 @@ _*.jpg
 _*.png
 fast_rub.zip
 snapshots/
+download.bin
 
 # built docs output
 _site/
