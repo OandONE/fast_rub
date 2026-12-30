@@ -1,5 +1,7 @@
 """Main Bot API Client composed from focused mixins."""
 
+from weakref import WeakValueDictionary
+
 from ._common import *  # noqa: F403
 from .chats import ChatMethods
 from .files import FileMethods
@@ -331,6 +333,8 @@ class Client(
             "failure_timeout": 15.0,
             "recovery_successes": 5,
         }
+        # Keep a lock only while a delivery or a waiter holds a reference to it
+        self._auto_failover_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
         self._auto_failover_pipeline_keys: set[str] = set()
         self._auto_failover_pipeline_order = deque()
         self._auto_failover_conversation_keys: set[str] = set()

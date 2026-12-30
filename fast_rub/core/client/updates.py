@@ -36,10 +36,11 @@ class UpdateMethods:
         return bool(self._message_handlers_failover)
 
     @staticmethod
-    def _auto_failover_update_key(message: dict[str, Any]) -> str:
+    def _auto_failover_update_key(message: dict[str, Any] | props) -> str:
         """Build a stable event key / شناسه‌ای پایدار برای آپدیت می‌سازد"""
-        # Normalize deletion names so Polling and Webhook identify the same event.
-        normalized = dict(message)
+        # get_updates wraps nested fields in props. Hash the same JSON structure
+        # as the Webhook, not the string representation of nested wrappers
+        normalized = message.to_dict() if isinstance(message, props) else dict(message)
         event_type = normalized.get("type", "")
         if event_type in ("RemoveMessage", "RemovedMessage"):
             event_type = "RemovedMessage"
@@ -106,42 +107,57 @@ class UpdateMethods:
         if not handler_infos:
             return False
         key = self._auto_failover_update_key(message)
-        # Conversations take precedence over message callbacks on both transports.
-        if key in self._auto_failover_conversation_keys:
-            return True
-        fresh_infos = []
-        for info in handler_infos:
-            if self._remember_handler_update(info, key):
-                fresh_infos.append(info)
-        if not fresh_infos:
-            return False
+        if source == "webhook":
+            # Acknowledged even if another delivery is still in conversation handling.
+            for info in self._auto_failover_infos():
+                info.get("_auto_failover_pending", {}).pop(key, None)
+        # A second transport must wait for the conversation decision, but only
+        # for this event. Unrelated updates can still run concurrently
+        lock = self._auto_failover_locks.setdefault(key, asyncio.Lock())
+        async with lock:
+            if key in self._auto_failover_conversation_keys:
+                return True
+            fresh_infos = [
+                info for info in handler_infos
+                if self._remember_handler_update(info, key)
+            ]
+            if not fresh_infos:
+                return False
 
-        first_pipeline_delivery = self._remember_pipeline_update(key)
-        deleted_type = message.get("type")
-        if deleted_type not in ("RemoveMessage", "RemovedMessage"):
-            deleted_type = "RemoveMessage" if source == "polling" else "RemovedMessage"
-        consumed = await self._process_message_update(
-            message=message,
-            handler_infos=fresh_infos,
-            deleted_message_type=deleted_type,
-            handle_conversation=first_pipeline_delivery and not normal_pipeline_ran,
-            store_message=first_pipeline_delivery and not normal_pipeline_ran,
-        )
-        if consumed:
-            self._remember_conversation_consumed(key)
-        return consumed
+            # Each registration receives its own callback, but conversation,
+            # traffic accounting, stats and storage belong to the event
+            run_shared = self._remember_pipeline_update(key) and not normal_pipeline_ran
+            deleted_type = message.get("type")
+            if deleted_type not in ("RemoveMessage", "RemovedMessage"):
+                deleted_type = "RemoveMessage" if source == "polling" else "RemovedMessage"
+            consumed = await self._process_message_update(
+                message=message,
+                handler_infos=fresh_infos,
+                deleted_message_type=deleted_type,
+                handle_conversation=run_shared,
+                store_message=run_shared,
+            )
+            if consumed:
+                self._remember_conversation_consumed(key)
+                for info in self._auto_failover_infos():
+                    info.get("_auto_failover_pending", {}).pop(key, None)
+            return consumed
 
     async def _queue_or_dispatch_polling_update(self: "Client", message: dict[str, Any]) -> None:
         """Queue webhook-missing updates or dispatch polling fallback / آپدیت‌های مفقود وب‌هوک را صف یا با Polling ارسال می‌کند"""
         key = self._auto_failover_update_key(message)
+        if key in self._auto_failover_conversation_keys:
+            return
         now = time.monotonic()
         normal_pipeline_ran = bool(self._message_handlers_polling)
 
         for info in self._auto_failover_infos():
             if info.get("active_source") == "polling":
-                await self._dispatch_auto_failover_update(
+                consumed = await self._dispatch_auto_failover_update(
                     message, [info], "polling", normal_pipeline_ran=normal_pipeline_ran
                 )
+                if consumed:
+                    return
             elif key not in info.get("_auto_failover_seen", set()):
                 # The timer is created only once; repeated polling batches must not reset it.
                 info.setdefault("_auto_failover_pending", {}).setdefault(
@@ -300,19 +316,18 @@ class UpdateMethods:
                         await self._process_on_live()
                         self._is_live = True
 
-                    normal_pipeline_ran = bool(self._message_handlers_polling)
-                    if normal_pipeline_ran:
-                        consumed = await self._process_message_update(
+                    if auto_failover_enabled:
+                        consumed = await self._dispatch_auto_failover_update(
+                            message, self._message_handlers_polling, "polling"
+                        )
+                        if not consumed:
+                            await self._queue_or_dispatch_polling_update(message)
+                    elif self._message_handlers_polling:
+                        await self._process_message_update(
                             message=message,
                             handler_infos=self._message_handlers_polling,
                             deleted_message_type="RemoveMessage",
                         )
-                        if consumed:
-                            self._remember_conversation_consumed(self._auto_failover_update_key(message))
-                    if auto_failover_enabled:
-                        await self._queue_or_dispatch_polling_update(message)
-                    elif not normal_pipeline_ran:
-                        continue
                 if auto_failover_enabled:
                     await self._flush_auto_failover_pending()
 
@@ -362,23 +377,15 @@ class UpdateMethods:
                 continue
             supported_updates.append(result)
 
-            normal_pipeline_ran = bool(self._message_handlers_webhook)
-            if normal_pipeline_ran:
-                consumed = await self._process_message_update(
+            if failover_infos:
+                await self._dispatch_auto_failover_update(
+                    result, self._message_handlers_webhook + failover_infos, "webhook"
+                )
+            elif self._message_handlers_webhook:
+                await self._process_message_update(
                     message=result,
                     handler_infos=self._message_handlers_webhook,
                     deleted_message_type="RemovedMessage",
-                )
-                if consumed:
-                    self._remember_conversation_consumed(self._auto_failover_update_key(result))
-
-            # Always accept Webhook deliveries; deduplication rejects anything Polling handled already.
-            if failover_infos:
-                await self._dispatch_auto_failover_update(
-                    result,
-                    failover_infos,
-                    "webhook",
-                    normal_pipeline_ran=normal_pipeline_ran,
                 )
 
         if not supported_updates:
