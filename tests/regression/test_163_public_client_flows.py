@@ -242,6 +242,31 @@ class PublicClientFlowsTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("run", events)
         self.assertIn("after", events)
 
+    async def test_run_starts_polling_for_conversation_only_clients(self):
+        events = []
+        conversation = Conversation(name="conversation-only-registration")
+
+        @conversation.entry(commands=["/register"])
+        async def start(message, data):
+            events.append(message.new_message.text)
+            await self.bot.stop()
+            return Conversation.END
+
+        self.bot.add_conversation(conversation)
+
+        @self.bot.on_run()
+        async def enqueue_registration():
+            self.bot.mock.enqueue_text(
+                chat_id=CHAT_ID,
+                sender_id=USER_ID,
+                text="/register",
+                message_id=MESSAGE_ID,
+            )
+
+        await asyncio.wait_for(self.bot.run(), timeout=2)
+
+        self.assertEqual(events, ["/register"])
+
     async def test_resend_message_copies_a_stored_text_message_to_another_chat(self):
         await self.bot.mock.receive_text(
             chat_id=CHAT_ID,

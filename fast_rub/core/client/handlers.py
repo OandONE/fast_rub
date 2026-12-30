@@ -15,6 +15,7 @@ class HandlerMethods:
         conversation: 'Conversation'
     ):
         self._conversation_manager.add(conversation)
+        self._fetch_messages_polling = True
 
     def on_message(self: "Client",
         filters: Filter | None = None,
@@ -503,8 +504,8 @@ class HandlerMethods:
                 self._after_run_handlers.append(handler)
         else:
             if type_handler == "conversation":
-                name, conv = handler
-                self._conversation_manager.add(conv)
+                _name, conv = handler
+                self.add_conversation(conv)
 
     # endregion
 

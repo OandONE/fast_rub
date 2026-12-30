@@ -52,8 +52,11 @@ class LifecycleMethods:
         # Rebuild these flags from registered handlers. Resetting them here made
         # handlers registered before run() disappear from run-time validation.
         failover_enabled = bool(self._message_handlers_failover)
+        conversations_enabled = bool(self._conversation_manager._conversations)
         self._fetch_messages_webhook = bool(self._message_handlers_webhook or failover_enabled)
-        self._fetch_messages_polling = bool(self._message_handlers_polling or failover_enabled)
+        self._fetch_messages_polling = bool(
+            self._message_handlers_polling or failover_enabled or conversations_enabled
+        )
         self._fetch_buttons = bool(self._button_handlers)
         self._fetch_edit = any(
             info.get("edited_messages") for info in
@@ -351,7 +354,11 @@ class LifecycleMethods:
         ):
             receiver_factories.append(("webhook", self._webhook_server.start))
 
-        if self._fetch_messages_polling and (self._message_handlers_polling or auto_failover_enabled):
+        if self._fetch_messages_polling and (
+            self._message_handlers_polling
+            or auto_failover_enabled
+            or self._conversation_manager._conversations
+        ):
             receiver_factories.append(("polling", self._process_messages_polling))
         
         if not receiver_factories:
@@ -389,10 +396,16 @@ class LifecycleMethods:
                 raise ValueError("No update types selected. Use decorator first.")
 
             has_failover_handlers = bool(self._message_handlers_failover)
+            has_conversations = bool(self._conversation_manager._conversations)
             if (
                 self._fetch_messages_webhook and not (self._message_handlers_webhook or has_failover_handlers)
             ) or (
-                self._fetch_messages_polling and not (self._message_handlers_polling or has_failover_handlers)
+                self._fetch_messages_polling
+                and not (
+                    self._message_handlers_polling
+                    or has_failover_handlers
+                    or has_conversations
+                )
             ):
                 raise ValueError(
                     "Message handlers registered but no message callbacks defined."

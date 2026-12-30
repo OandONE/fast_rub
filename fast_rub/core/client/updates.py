@@ -322,7 +322,7 @@ class UpdateMethods:
                         )
                         if not consumed:
                             await self._queue_or_dispatch_polling_update(message)
-                    elif self._message_handlers_polling:
+                    elif self._message_handlers_polling or self._conversation_manager._conversations:
                         await self._process_message_update(
                             message=message,
                             handler_infos=self._message_handlers_polling,
