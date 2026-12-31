@@ -6,6 +6,7 @@ defaults, so callers only need to override the values they want to change.
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -50,11 +51,23 @@ class LoggingConfig:
 
 @dataclass
 class PollingConfig:
-    """Polling interval and offset persistence settings."""
+    """Polling offsets, startup backlog and optional age limit in seconds for updates to be processed"""
 
     poll_interval: float = 0.0
     offset_id: str | None = None
     save_offset_id: bool = True
+    drop_pending_updates: bool = True
+    max_update_age: float | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.drop_pending_updates, bool):
+            raise TypeError("drop_pending_updates must be a bool")
+        age = self.max_update_age
+        if age is not None:
+            if isinstance(age, bool) or not isinstance(age, (int, float)):
+                raise TypeError("max_update_age must be a number or None")
+            if age <= 0 or not math.isfinite(age):
+                raise ValueError("max_update_age must be positive and finite")
 
 
 @dataclass

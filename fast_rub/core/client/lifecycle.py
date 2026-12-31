@@ -1,6 +1,7 @@
 """LifecycleMethods: lifecycle responsibilities for the Bot API Client."""
 
 import asyncio
+from functools import partial
 from typing import Any, Callable, Coroutine, TYPE_CHECKING
 
 from ._common import *  # noqa: F403
@@ -341,7 +342,7 @@ class LifecycleMethods:
                 await asyncio.gather(*remaining_tasks, return_exceptions=True)
             raise
 
-    async def _run_all(self: "Client"):
+    async def _run_all(self: "Client", *, started_at: float | None = None):
         """Start configured receiver tasks / راه‌اندازی مسیرهای دریافت آپدیت"""
         receiver_factories = []
         
@@ -359,16 +360,17 @@ class LifecycleMethods:
             or auto_failover_enabled
             or self._conversation_manager._conversations
         ):
-            receiver_factories.append(("polling", self._process_messages_polling))
-        
+            poll = self._process_messages_polling
+            if self.drop_pending_updates:
+                # Finish the startup scan before on_run can enqueue live updates
+                cutoff = started_at if started_at is not None else time.time()
+                first_page = await self._skip_pending_updates(cutoff)
+                if first_page is not None:
+                    poll = partial(poll, first_page=first_page)
+            receiver_factories.append(("polling", poll))
+
         if not receiver_factories:
             raise ValueError("No handlers registered. Use decorator first.")
-        
-        try:
-            messages = await self.get_updates(limit=100)
-            self.next_offset_id_get_message = messages["next_offset_id"]
-        except KeyError:
-            pass
         
         await self._process_on_run()
         await self._run_receiver_tasks(receiver_factories, auto_failover_enabled)
@@ -383,6 +385,7 @@ class LifecycleMethods:
         if await run_hot_reload_if_enabled(reload, logger=self.logger):
             return
 
+        started_at = time.time() if self.drop_pending_updates else None
         try:
             if not self._is_started:
                 await self.start()
@@ -446,7 +449,7 @@ class LifecycleMethods:
             if self.display_welcome:
                 Utils.print_time("Start", color=Colors.BLUE)
 
-            await self._run_all()
+            await self._run_all(started_at=started_at)
 
         except KeyboardInterrupt:
             self.logger.info("Ctrl+C received")

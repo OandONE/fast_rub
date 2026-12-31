@@ -71,7 +71,7 @@ bot = Client(
 - `SessionConfig`: `name_session` و `token`؛ این کانفیگ می‌تواند ورودی اول Client باشد. رشتهٔ معمولی نیز پذیرفته می‌شود و خودکار به SessionConfig تبدیل می‌شود.
 - `NetworkConfig`: تنظیمات HTTP، SSL، محدودیت شبکه و تعداد retryهای معمولی/آپلود/دانلود.
 - `LoggingConfig`: تنظیمات لاگ و گزارش خطا.
-- `PollingConfig`: `poll_interval`، `offset_id` و `save_offset_id`.
+- `PollingConfig`: `poll_interval`، `offset_id`، `save_offset_id`، `drop_pending_updates` و `max_update_age`.
 - `MessageConfig`: پارس مود و اعلان پیش‌فرض.
 - `StorageConfig`: ظرفیت نگهداری پیام‌ها در RAM و دیتابیس.
 - `StatsConfig`: فعال‌سازی آمار و مسیر دیتابیس.

@@ -1,5 +1,6 @@
 """UpdateMethods: updates responsibilities for the Bot API Client."""
 
+import math
 from typing import TYPE_CHECKING
 
 from ._common import *  # noqa: F403
@@ -288,29 +289,88 @@ class UpdateMethods:
                 await self.messages_db.append(update)
         return False
 
-    async def _process_messages_polling(self: "Client"):
+    @staticmethod
+    def _polling_timestamp(message: dict[str, Any] | props) -> float | None:
+        """Prefer the event time for edits and deletions over the original send time"""
+        value = message.get("update_time")
+        if value is None:
+            payload = message.get("new_message") or message.get("updated_message")
+            if not isinstance(payload, (dict, props)):
+                return None
+            value = payload.get("time")
+        if isinstance(value, bool):
+            return None
+        try:
+            timestamp = float(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return timestamp if math.isfinite(timestamp) else None
+
+    async def _advance_polling_offset(self: "Client", offset: str | None) -> None:
+        if offset is None or offset == self.next_offset_id:
+            return
+        if self.save_offset_id:
+            previous = self.session.offset_id
+            self.session.offset_id = offset
+            try:
+                await self.session.save()
+            except BaseException:
+                self.session.offset_id = previous
+                raise
+        self.next_offset_id = offset
+
+    async def _skip_pending_updates(self: "Client", cutoff: float) -> dict[str, Any] | None:
+        """Skip complete backlog pages. Dispatch the boundary page before committing it"""
+        # Rubika timestamps have second precision. Keep ambiguous events in
+        # the startup second rather than dropping a message sent during run()
+        cutoff = math.floor(cutoff)
+        while self._running:
+            page = await self.get_updates(limit=100, offset_id=self.next_offset_id)
+            offset = page.get("next_offset_id")
+            updates = page.get("updates") or []
+            keep = []
+            for message in updates:
+                timestamp = self._polling_timestamp(message)
+                # A missing time in an old page must not expose the rest of
+                # the history. Only a dated live event establishes the boundary
+                if timestamp is None:
+                    if keep:
+                        keep.append(message)
+                elif timestamp >= cutoff:
+                    keep.append(message)
+            if keep:
+                return {"updates": keep, "next_offset_id": offset}
+            if not offset or offset == self.next_offset_id:
+                if updates:
+                    raise RuntimeError("Cannot skip pending updates: polling offset did not advance")
+                break
+            await self._advance_polling_offset(offset)
+            if not updates:
+                break
+        return None
+
+    async def _process_messages_polling(
+        self: "Client", *, first_page: dict[str, Any] | None = None
+    ):
         """Poll updates and monitor Webhook delivery / دریافت Polling و پایش وب‌هوک"""
         while self._running:
             auto_failover_enabled = self._auto_failover_enabled() and bool(self._webhook_server)
             try:
-                messages = await self.get_updates(
-                    limit=100,
-                    offset_id=self.next_offset_id
-                )
+                messages = first_page
+                if messages is None:
+                    messages = await self.get_updates(limit=100, offset_id=self.next_offset_id)
                 updates = messages["updates"]
                 self._on_polling_success() if auto_failover_enabled else None
                 new_offset_id = messages.get("next_offset_id")
 
-                now = time.time()
+                cutoff = time.time() - self.max_update_age if self.max_update_age is not None else None
                 for message in updates:
                     if message.get("type") not in ("NewMessage", "UpdatedMessage", "RemoveMessage"):
                         continue
-                    # Keep existing Polling behavior: discard updates older than five seconds.
-                    try:
-                        if not int(message["new_message"]["time"]) + 5 > now:
+                    if cutoff is not None:
+                        timestamp = self._polling_timestamp(message)
+                        if timestamp is not None and timestamp <= cutoff:
                             continue
-                    except (KeyError, TypeError, ValueError):
-                        continue
 
                     if not self._is_live:
                         await self._process_on_live()
@@ -331,17 +391,8 @@ class UpdateMethods:
                 if auto_failover_enabled:
                     await self._flush_auto_failover_pending()
 
-                if new_offset_id is not None:
-                    if self.save_offset_id:
-                        old_session_offset = getattr(self.session, "offset_id", None)
-                        self.session.offset_id = new_offset_id
-                        try:
-                            await self.session.save()
-                        except Exception:
-                            self.session.offset_id = old_session_offset
-                            raise
-
-                    self.next_offset_id = new_offset_id
+                await self._advance_polling_offset(new_offset_id)
+                first_page = None
 
             except (httpx2.ReadError, httpx2.ConnectError) as e:
                 if auto_failover_enabled:

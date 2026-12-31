@@ -92,6 +92,16 @@
                     "ذخیره شدن آفست آیدی در دیتابیس"
                 ],
                 [
+                    "drop_pending_updates",
+                    "bool = True",
+                    "در آغاز هر run، تاریخچهٔ Polling را صفحه‌به‌صفحه بدون اجرای هندلر رد می‌کند. پیام‌های هم‌ثانیه با شروع حفظ می‌شوند. برای پردازش پیام‌های معوق از offset سشن، False بگذارید."
+                ],
+                [
+                    "max_update_age",
+                    "float | None = None",
+                    "در Polling آپدیت‌هایی با عمر برابر یا بیشتر از این تعداد ثانیه رد می‌شوند. مقدار باید مثبت و متناهی باشد. پیش‌فرض بدون محدودیت است و نبود زمان معتبر باعث حذف نمی‌شود."
+                ],
+                [
                     "wait_manager",
                     "WaitManager | None = None",
                     "مدیریت هوشمند تأخیر بین ارسال درخواست‌ها"
@@ -189,7 +199,7 @@
                 [
                     "polling_config",
                     "PollingConfig | None = None",
-                    "کانفیگ polling و ذخیره offset"
+                    "تنظیمات Polling، ذخیره offset، drop_pending_updates و max_update_age؛ بر ورودی‌های جداگانه اولویت دارد"
                 ],
                 [
                     "message_config",

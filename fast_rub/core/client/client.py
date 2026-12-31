@@ -123,6 +123,12 @@ class Client(
     poll_interval: float = 0.0
         زمان ایستادن بین گرفتن پیام ها
     
+    drop_pending_updates: bool = True
+        نادیده گرفتن آپدیت‌های معوق فقط هنگام شروع هر اجرای Polling
+
+    max_update_age: float | None = None
+        حداکثر عمر آپدیت Polling به ثانیه؛ پیش‌فرض بدون محدودیت است
+
     ssl_verify: bool = True
         احراز هویت SSL
     
@@ -214,6 +220,8 @@ class Client(
         network_rate_limit: int = 20,
         error_reporting: Literal["auto", "full", "quiet"] = "auto",
         *,
+        drop_pending_updates: bool = True,
+        max_update_age: float | None = None,
         network_config: NetworkConfig | None = None,
         logging_config: LoggingConfig | None = None,
         polling_config: PollingConfig | None = None,
@@ -260,10 +268,12 @@ class Client(
         )
         polling_settings = _select_config(
             polling_config,
-            PollingConfig(
+            PollingConfig() if polling_config is not None else PollingConfig(
                 poll_interval=poll_interval,
                 offset_id=offset_id,
                 save_offset_id=save_offset_id,
+                drop_pending_updates=drop_pending_updates,
+                max_update_age=max_update_age,
             ),
             "polling_config",
         )
@@ -320,6 +330,8 @@ class Client(
         self.base_urls: list[str] = network_settings.base_urls
         self.offset_id = polling_settings.offset_id
         self.save_offset_id = polling_settings.save_offset_id
+        self.drop_pending_updates = polling_settings.drop_pending_updates
+        self.max_update_age = polling_settings.max_update_age
         self.keeper_messages_db = storage_settings.keeper_messages_db
         self.wait_manager = wait_settings.wait_manager
         self.defult_wait = wait_settings.defult_wait
